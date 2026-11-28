@@ -712,6 +712,8 @@ function kreativ_render_dynamic_font_collection_page( $config = array() ) {
                 </section>
             <?php endif; ?>
 
+            <?php if ( $has_main_posts || $has_free_picks ) { echo function_exists( 'kreativ_ads_markup' ) ? kreativ_ads_markup( get_queried_object() ) : ''; } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+
             <?php if ( ! empty( $config['guide_sections'] ) && is_array( $config['guide_sections'] ) ) : ?>
                 <div class="kreativ-collection-guide" aria-label="Collection guide">
                     <?php foreach ( $config['guide_sections'] as $guide_section ) : ?>

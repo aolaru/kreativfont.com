@@ -166,8 +166,10 @@ if ( $page_summary && preg_match( '/view\\s*&?\\s*purchase|important notice/i', 
         <?php endif; ?>
 
         <article class="kreativ-post-content">
-            <?php the_content(); ?>
+            <?php ob_start(); the_content(); $font_content = ob_get_clean(); echo $font_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
         </article>
+
+        <?php echo function_exists( 'kreativ_ads_markup' ) ? kreativ_ads_markup( get_post(), 80, $font_content ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
         <?php if ( ! empty( $related_collections ) ) : ?>
             <section class="kreativ-single-collections" aria-labelledby="kreativ-single-collections-title">

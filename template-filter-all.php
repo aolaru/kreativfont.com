@@ -220,6 +220,7 @@ foreach ( kreativ_get_font_collection_links() as $collection ) {
 }
 ?>
 
+<div class="container"><?php echo function_exists( 'kreativ_ads_markup' ) ? kreativ_ads_markup( get_queried_object() ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 <section class="container kreativ-section kreativ-collections-section">
     <div class="kreativ-section-header">
         <div class="kreativ-section-heading">

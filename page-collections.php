@@ -78,6 +78,7 @@ foreach ( $kreativ_collection_links as $collection ) {
     </section>
 
     <section class="kreativ-page-content kreativ-collections-content" aria-label="Font collection groups">
+        <?php echo function_exists( 'kreativ_ads_markup' ) ? kreativ_ads_markup( get_queried_object() ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
         <div class="kreativ-collection-groups">
             <?php foreach ( $kreativ_collection_groups as $group_key => $group ) : ?>
                 <?php if ( empty( $kreativ_grouped_collections[ $group_key ] ) ) { continue; } ?>

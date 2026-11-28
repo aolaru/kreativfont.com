@@ -148,6 +148,7 @@ $related_groups  = kreativ_get_tag_archive_related_groups( $tag_name, 6 );
     </div>
 <?php endif; ?>
 
+<?php if ( $query->found_posts >= 6 ) : ?><div class="container"><?php echo function_exists( 'kreativ_ads_markup' ) ? kreativ_ads_markup() : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div><?php endif; ?>
 <div class="container kreativ-category-grid kreativ-category-bg">
     <div class="row">
 

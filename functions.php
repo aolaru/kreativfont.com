@@ -7,6 +7,7 @@ $kreativ_includes = array(
     '/inc/login.php',
     '/inc/admin.php',
     '/inc/shortcodes.php',
+    '/inc/ads.php',
     '/inc/template-helpers.php',
     '/inc/tools.php',
     '/inc/font-taxonomy.php',

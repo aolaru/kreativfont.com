@@ -130,8 +130,18 @@ $show_article_hero_image = 225572 === (int) $post->ID && has_post_thumbnail( $po
         <?php endif; ?>
 
         <article class="kreativ-post-content">
-            <?php the_content(); ?>
+            <?php
+            if ( 'article' === $content_kind && function_exists( 'kreativ_ads_article_content' ) ) {
+                ob_start();
+                the_content();
+                echo kreativ_ads_article_content( ob_get_clean(), $post ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            } else {
+                the_content();
+            }
+            ?>
         </article>
+
+        <?php if ( 'tool' === $content_kind ) { echo function_exists( 'kreativ_ads_markup' ) ? kreativ_ads_markup( $post ) : ''; } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
         <?php edit_post_link( 'Edit', '<p class="kreativ-post-meta-item kreativ-post-meta-edit">', '</p>' ); ?>
     </section>

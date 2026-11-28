@@ -77,6 +77,7 @@ if ( $is_tool_page ) {
     <section class="kreativ-page-content">
         <?php edit_post_link( 'Edit', '<p>', '</p>' ); ?>
         <?php the_content( 'Read the rest of this page &larr;' ); ?>
+        <?php echo function_exists( 'kreativ_ads_markup' ) ? kreativ_ads_markup( get_post(), $is_tool_page ? 0 : 120 ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
     </section>
 </div>
 

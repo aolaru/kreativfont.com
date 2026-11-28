@@ -238,6 +238,7 @@ $archive_count_label = sprintf(
         </div>
     </div>
 <?php endif; ?>
+<?php if ( $query->found_posts >= 6 ) : ?><div class="container"><?php echo function_exists( 'kreativ_ads_markup' ) ? kreativ_ads_markup() : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div><?php endif; ?>
 <div class="container kreativ-category-grid kreativ-category-bg<?php echo $is_tools_archive ? ' kreativ-tools-grid' : ''; ?>">
     <div class="row">
 

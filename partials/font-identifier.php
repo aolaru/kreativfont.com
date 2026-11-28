@@ -17,5 +17,6 @@
             <li>Compare distinctive letters and spacing. Suggestions are not verified identifications.</li>
         </ul>
     </details>
+    <?php echo function_exists( 'kreativ_ads_markup' ) ? kreativ_ads_markup( get_queried_object() ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
     <?php edit_post_link( 'Edit this tool', '<p class="kfi-edit-link">', '</p>' ); ?>
 </div>

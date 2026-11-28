@@ -34,6 +34,7 @@ Template Name: Wide page
     <section class="kreativ-page-content">
         <?php edit_post_link( 'Edit', '<p>', '</p>' ); ?>
         <?php the_content(); ?>
+        <?php echo function_exists( 'kreativ_ads_markup' ) ? kreativ_ads_markup( get_post(), 120 ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
     </section>
 </div>
 

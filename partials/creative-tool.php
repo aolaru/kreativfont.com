@@ -36,6 +36,7 @@ $research_pair = 'pairing' === $tool_config['kind'] && function_exists( 'kreativ
             <a href="<?php echo esc_url( home_url( '/fonts' ) ); ?>">Explore the font library <span aria-hidden="true">→</span></a>
         </aside>
     </div>
+    <?php echo function_exists( 'kreativ_ads_markup' ) ? kreativ_ads_markup( $post ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
     <nav class="kreativ-tool-more" aria-label="More font tools">
         <span>Try another tool</span>
         <?php foreach ( kreativ_get_tool_catalogue() as $tool_slug => $other_tool ) : ?>

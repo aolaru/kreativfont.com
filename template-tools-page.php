@@ -87,6 +87,7 @@ $research_pair = 'kreativ-font-pairing-tools' === get_post_field( 'post_name', g
         <?php endif; ?>
 
         <?php the_content(); ?>
+        <?php echo function_exists( 'kreativ_ads_markup' ) ? kreativ_ads_markup( get_post() ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
     </section>
 </div>
 
