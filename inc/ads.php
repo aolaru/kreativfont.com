@@ -13,7 +13,7 @@ function kreativ_ads_allowed( $post = null, $minimum_words = 0, $rendered_conten
         return false;
     }
     if ( $post instanceof WP_Post ) {
-        $excluded = array( 'about', 'contact', 'privacy-policy', 'terms-of-use', 'terms-of-use-privacy-policy', 'faq', 'sitemap' );
+        $excluded = array( 'about', 'contact', 'privacy-policy', 'terms-of-use', 'terms-of-use-privacy-policy', 'kreativ-font-simple-license', 'faq', 'sitemap' );
         if ( 'publish' !== $post->post_status || ! empty( $post->post_password ) || in_array( $post->post_name, $excluded, true ) || '1' === get_post_meta( $post->ID, '_kreativ_ads_disabled', true ) ) {
             return false;
         }

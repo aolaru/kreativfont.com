@@ -20,6 +20,7 @@ foreach ( array( 'preview', 'search', 'admin' ) as $flag ) { $flags[$flag] = tru
 $flags['option'] = '0'; check( ! kreativ_ads_allowed( $post ), 'central switch' ); unset( $flags['option'] );
 $flags['disabled'] = '1'; check( ! kreativ_ads_allowed( $post ), 'per-post exclusion' ); unset( $flags['disabled'] );
 $post->post_name = 'contact'; check( ! kreativ_ads_allowed( $post ), 'contact excluded' ); $post->post_name = 'sample';
+$post->post_name = 'kreativ-font-simple-license'; check( ! kreativ_ads_allowed( $post ), 'license page excluded' ); $post->post_name = 'sample';
 $post->post_password = 'secret'; check( ! kreativ_ads_allowed( $post ), 'password protected excluded' ); $post->post_password = '';
 check( ! kreativ_ads_allowed( $post, 200 ), 'short content excluded' );
 check( ! kreativ_ads_allowed( $post, 0, '<ins class="adsbygoogle">' ), 'rendered ad excluded' );
