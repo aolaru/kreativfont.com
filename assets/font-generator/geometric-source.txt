@@ -1,0 +1,59 @@
+"""Draw a tiny original geometric sans from coordinates. No source font or AI."""
+from io import BytesIO
+from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.pens.transformPen import TransformPen
+
+UNITS = 1000
+CHARS = {'H':'H', 'O':'O', 'A':'A', 'n':'n', 'o':'o', 'a':'a'}
+
+def rect(p, x0, y0, x1, y1):
+    p.moveTo((x0,y0)); p.lineTo((x0,y1)); p.lineTo((x1,y1)); p.lineTo((x1,y0)); p.closePath()
+
+def oval(p, left, bottom, right, top, reverse=False):
+    cx=(left+right)/2; cy=(bottom+top)/2
+    p.moveTo((cx,top))
+    if reverse:
+        p.qCurveTo((left,top),(left,cy)); p.qCurveTo((left,bottom),(cx,bottom)); p.qCurveTo((right,bottom),(right,cy)); p.qCurveTo((right,top),(cx,top))
+    else:
+        p.qCurveTo((right,top),(right,cy)); p.qCurveTo((right,bottom),(cx,bottom)); p.qCurveTo((left,bottom),(left,cy)); p.qCurveTo((left,top),(cx,top))
+    p.closePath()
+
+def glyph(name, weight, width):
+    pen=TTGlyphPen(None); p=TransformPen(pen,(width/100,0,0,1,0,0)); t=weight
+    if name == 'H':
+        p.moveTo((60,0)); p.lineTo((60,700)); p.lineTo((60+t,700)); p.lineTo((60+t,350+t/2)); p.lineTo((620-t,350+t/2)); p.lineTo((620-t,700)); p.lineTo((620,700)); p.lineTo((620,0)); p.lineTo((620-t,0)); p.lineTo((620-t,350-t/2)); p.lineTo((60+t,350-t/2)); p.lineTo((60+t,0)); p.closePath()
+    elif name == 'O':
+        oval(p,35,-10,685,710); oval(p,35+t,-10+t,685-t,710-t,True)
+    elif name == 'A':
+        p.moveTo((20,0)); p.lineTo((260,700)); p.lineTo((420,700)); p.lineTo((660,0)); p.lineTo((660-t,0)); p.lineTo((570-t*.55,180)); p.lineTo((110+t*.55,180)); p.lineTo((20+t,0)); p.closePath()
+        p.moveTo((145+t*.5,180+t)); p.lineTo((535-t*.5,180+t)); p.lineTo((340,700-t*1.1)); p.closePath()
+    elif name == 'o':
+        oval(p,35,-10,545,510); oval(p,35+t,-10+t,545-t,510-t,True)
+    elif name == 'n':
+        p.moveTo((55,0)); p.lineTo((55,500)); p.lineTo((55+t,500)); p.lineTo((55+t,440)); p.qCurveTo((55+t,510),(290,510)); p.qCurveTo((510,510),(510,290)); p.lineTo((510,0)); p.lineTo((510-t,0)); p.lineTo((510-t,290)); p.qCurveTo((510-t,510-t),(290,510-t)); p.qCurveTo((55+t,510-t),(55+t,290)); p.lineTo((55+t,0)); p.closePath()
+    elif name == 'a':
+        # Single-storey a: one closed outer shape and a counter, with an upright terminal.
+        p.moveTo((525,500)); p.lineTo((525,0)); p.lineTo((525-t,0)); p.lineTo((525-t,45)); p.qCurveTo((455,-10),(290,-10)); p.qCurveTo((35,-10),(35,250)); p.qCurveTo((35,510),(290,510)); p.qCurveTo((455,510),(525-t,455)); p.lineTo((525-t,500)); p.closePath()
+        oval(p,35+t,-10+t,525-t,510-t,True)
+    elif name == '.notdef':
+        rect(p,50,0,550,700)
+        p.moveTo((100,50)); p.lineTo((500,50)); p.lineTo((500,650)); p.lineTo((100,650)); p.closePath()
+    return pen.glyph()
+
+def make_font(weight=90,width=100):
+    if type(weight) is not int or type(width) is not int or not 60<=weight<=145 or not 75<=width<=125:
+        raise ValueError('unsupported settings')
+    fb=FontBuilder(UNITS,isTTF=True)
+    order=['.notdef','space',*CHARS.values()]; fb.setupGlyphOrder(order)
+    fb.setupCharacterMap({32:'space', **{ord(k):v for k,v in CHARS.items()}})
+    fb.setupGlyf({n:glyph(n,weight,width) for n in order})
+    base={'.notdef':600,'space':300,'H':680,'O':720,'A':680,'n':565,'o':580,'a':580}
+    fb.setupHorizontalMetrics({n:(round(base[n]*width/100),0) for n in order})
+    fb.setupHorizontalHeader(ascent=800,descent=-200)
+    family=f'Kreativ Geometry Test {weight} {width}'
+    fb.setupNameTable({'familyName':family,'styleName':'Regular','uniqueFontIdentifier':family,'fullName':family,'psName':f'KreativGeometryTest-{weight}-{width}','version':'Version 0.1'})
+    fb.setupOS2(sTypoAscender=800,sTypoDescender=-200,usWinAscent=800,usWinDescent=200,usWeightClass=max(100,min(900,round((weight-60)/85*800+100))))
+    fb.setupPost(); fb.setupMaxp()
+    out=BytesIO(); fb.font.save(out); return out.getvalue()
+
