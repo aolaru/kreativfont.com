@@ -1,17 +1,82 @@
+// Curated examples; other covered languages can still be previewed with custom text.
+const kreativLanguageSamples = {
+  en: ['The quick brown fox jumps over the lazy dog.', ''],
+  ro: ['În fiecare dimineață, soarele strălucește peste oraș.', 'ăâîșțĂÂÎȘȚ'],
+  fr: ['Portez ce vieux whisky au juge blond qui fume.', 'àâæçéèêëîïôœùûüÿÀÂÆÇÉÈÊËÎÏÔŒÙÛÜŸ'],
+  de: ['Franz jagt im komplett verwahrlosten Taxi quer durch Bayern.', 'äöüßÄÖÜẞ'],
+  es: ['El veloz murciélago hindú comía feliz cardillo y kiwi.', 'áéíñóúüÁÉÍÑÓÚÜ'],
+  pt: ['À noite, vovô João vê a música e o coração da cidade.', 'áâãàçéêíóôõúüÁÂÃÀÇÉÊÍÓÔÕÚÜ'],
+  it: ['La città è bella, perché ogni giorno c’è più luce.', 'àèéìíîòóùúÀÈÉÌÍÎÒÓÙÚ'],
+  nl: ['Pa’s wijze lynx bezag vroom het fikse aquaduct.', 'éëïĳÉËÏĲ'],
+  pl: ['Pchnąć w tę łódź jeża lub ośm skrzyń fig.', 'ąćęłńóśźżĄĆĘŁŃÓŚŹŻ'],
+  cs: ['Příliš žluťoučký kůň úpěl ďábelské ódy.', 'áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ'],
+  sk: ['Kŕdeľ ďatľov učí koňa žrať kôru.', 'áäčďéíĺľňóôŕšťúýžÁÄČĎÉÍĹĽŇÓÔŔŠŤÚÝŽ'],
+  hu: ['Árvíztűrő tükörfúrógép.', 'áéíóöőúüűÁÉÍÓÖŐÚÜŰ'],
+  tr: ['Pijamalı hasta yağız şoföre çabucak güvendi.', 'çğıİöşüÇĞIÖŞÜ'],
+  da: ['Høj bly gom vandt fræk sexquiz på wc.', 'æøåÆØÅ'],
+  nb: ['Vår kjære blåbærøy er vakker i høst.', 'æøåÆØÅ'],
+  nn: ['Vår kjære blåbærøy er vakker om hausten.', 'æøåÆØÅ'],
+  sv: ['Flygande bäckasiner söka hwila på mjuka tuvor.', 'åäöÅÄÖ'],
+  fi: ['Törkylempijävongahdus säväyttää.', 'äöåÄÖÅ'],
+  is: ['Kæmi ný öxi hér ykist þjófum nú bæði víl og ádrepa.', 'áðéíóúýþæöÁÐÉÍÓÚÝÞÆÖ'],
+  hr: ['Čista voda žubori kroz šumu i polje.', 'čćđšžČĆĐŠŽ'],
+  sl: ['Šerif bo za vajo spet kuhal domače žgance.', 'čšžČŠŽ'],
+  et: ['Põdur Zagrebi tšellomängija-följetonist Ciqo külmetas kehvas garaažis.', 'šžõäöüŠŽÕÄÖÜ'],
+  lt: ['Įlinkdama fechtuotojo špaga blykčioja gręžtuvėlio šviesoje.', 'ąčęėįšųūžĄČĘĖĮŠŲŪŽ'],
+  lv: ['Muļķa hipiji mēģina nogaršot svešu jūras zālīti.', 'āčēģīķļņšūžĀČĒĢĪĶĻŅŠŪŽ'],
+  ca: ['L’excel·lent música omple la plaça de llum.', 'àçèéíïòóúüÀÇÈÉÍÏÒÓÚÜ'],
+  id: ['Pagi yang cerah membawa semangat baru.', ''],
+  sw: ['Asubuhi njema, dunia ina mwanga na rangi.', '']
+};
+
 /** Display Fontconfig's language matches without treating them as a shaping guarantee. */
 function kreativLanguageCoverage(target, codes, state) {
   const previous = target.querySelector('.kpl-language-coverage');
-  const priorSearch = previous && previous.querySelector('input');
-  state = state || (previous ? {open: previous.open, query: priorSearch ? priorSearch.value : ''} : {});
+  state = state || kreativLanguageState(previous);
   target.replaceChildren();
   if (!Array.isArray(codes)) { target.textContent = 'Language coverage is unavailable for this style.'; return; }
   const block = document.createElement('details'); block.className = 'kpl-language-coverage'; block.open = Boolean(state.open);
   const summary = document.createElement('summary'); summary.textContent = `Language coverage · ${codes.length} entries`;
   const note = document.createElement('p'); note.className = 'kpl-language-note';
-  note.textContent = 'Estimated from Fontconfig’s language character requirements. This checks mapped characters, not shaping or design quality. Languages not listed may still be usable.';
+  note.textContent = 'Estimated from Fontconfig’s language character requirements. This checks mapped characters, not shaping or design quality. Languages not listed may still be usable. Select a language to preview it.';
   const searchLabel = document.createElement('label'); searchLabel.textContent = 'Find a language';
   const search = document.createElement('input'); search.type = 'search'; search.placeholder = 'Search by name or code'; search.value = state.query || ''; searchLabel.append(search);
   const list = document.createElement('ul'); list.className = 'kpl-language-list';
+  const preview = document.createElement('section'); preview.className = 'kpl-language-preview'; preview.hidden = true;
+  const title = document.createElement('h4');
+  const hint = document.createElement('p'); hint.className = 'kpl-language-note';
+  const textLabel = document.createElement('label'); textLabel.textContent = 'Preview text';
+  const input = document.createElement('textarea'); input.rows = 3; input.className = 'kpl-language-text';
+  textLabel.append(input);
+  const rendered = document.createElement('div'); rendered.className = target.classList.contains('kpl-andrei-languages') ? 'kpl-language-rendered kpl-font-preview' : 'kpl-language-rendered kpl-original-language-sample';
+  const key = document.createElement('p'); key.className = 'kpl-language-note';
+  preview.append(title, hint, textLabel, rendered, key);
+  let selected = codes.includes(state.selected) ? state.selected : null;
+  function displayText() {
+    const example = kreativLanguageSamples[selected] || kreativLanguageSamples[(selected || '').split('-')[0]];
+    const distinctive = new Set(Array.from(example ? example[1] : ''));
+    rendered.replaceChildren();
+    Array.from(input.value).forEach(char => {
+      if (distinctive.has(char)) { const mark = document.createElement('mark'); mark.textContent = char; rendered.append(mark); }
+      else rendered.append(document.createTextNode(char));
+    });
+    key.textContent = distinctive.size ? 'Highlighted characters are distinctive to this language’s sample.' : '';
+  }
+  function selectLanguage(entry, preserveText) {
+    selected = entry.code; preview.hidden = false; preview.dataset.language = entry.code;
+    preview.dataset.name = entry.name; title.textContent = `${entry.name} (${entry.code}) preview`;
+    const example = kreativLanguageSamples[entry.code] || kreativLanguageSamples[entry.code.split('-')[0]];
+    hint.textContent = example ? 'Edit the sample text to explore this style.' : 'No sample sentence is available yet. Enter your own text to preview this language.';
+    input.value = preserveText ? state.text : (example ? example[0] : '');
+    input.lang = entry.code; rendered.lang = entry.code;
+    input.dir = 'auto'; rendered.dir = 'auto';
+    const card = target.closest('[data-original-font]');
+    const source = target.classList.contains('kpl-andrei-languages') ? document.querySelector('#kpl-sample') : card && card.querySelector('.kpl-original-preview');
+    if (source) { rendered.style.fontFamily = source.style.fontFamily; rendered.style.fontWeight = source.style.fontWeight; rendered.style.fontStyle = source.style.fontStyle; }
+    displayText();
+    list.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === selected)));
+  }
+  input.addEventListener('input', displayText);
   const empty = document.createElement('p'); empty.className = 'kpl-language-note'; empty.hidden = true;
   let names;
   try { names = new Intl.DisplayNames(['en'], {type: 'language'}); } catch (_) { names = null; }
@@ -23,11 +88,20 @@ function kreativLanguageCoverage(target, codes, state) {
   function update() {
     const query = search.value.trim().toLocaleLowerCase(); list.replaceChildren();
     const matching = entries.filter(entry => `${entry.name} ${entry.code}`.toLocaleLowerCase().includes(query));
-    matching.forEach(entry => { const item = document.createElement('li'); item.textContent = `${entry.name} (${entry.code})`; list.append(item); });
+    matching.forEach(entry => { const item = document.createElement('li'); const button = document.createElement('button'); button.type = 'button'; button.dataset.language = entry.code; button.textContent = `${entry.name} (${entry.code})`; button.setAttribute('aria-pressed', String(selected === entry.code)); button.addEventListener('click', () => selectLanguage(entry, false)); item.append(button); list.append(item); });
     empty.hidden = matching.length !== 0; empty.textContent = query ? 'No matching language entries.' : 'No language entries matched this font.';
   }
   search.addEventListener('input', update); update();
-  block.append(summary, note, searchLabel, list, empty); target.append(block);
+  if (selected) selectLanguage(entries.find(entry => entry.code === selected), true);
+  block.append(summary, note, searchLabel, list, empty, preview); target.append(block);
+}
+
+function kreativLanguageState(block) {
+  if (!block) return {};
+  const search = block.querySelector('input[type="search"]');
+  const preview = block.querySelector('.kpl-language-preview');
+  const text = block.querySelector('.kpl-language-text');
+  return {open: block.open, query: search ? search.value : '', selected: preview && !preview.hidden ? preview.dataset.language : null, text: text ? text.value : ''};
 }
 
 /** Build one inspector per character set; copy the selected Unicode character itself. */
@@ -150,8 +224,7 @@ function kreativCharacterInspector(scope, mount, glyphClass, onSelect) {
     }
     function renderAnalysis() {
       const previousCoverage = panel.querySelector('.kpl-language-coverage');
-      const previousSearch = previousCoverage && previousCoverage.querySelector('input');
-      const languageState = previousCoverage ? {open: previousCoverage.open, query: previousSearch ? previousSearch.value : ''} : {};
+      const languageState = kreativLanguageState(previousCoverage);
       panel.replaceChildren();
       if (!details.open) return;
       const data = analysis[select.value];
@@ -227,7 +300,7 @@ function kreativCharacterInspector(scope, mount, glyphClass, onSelect) {
         }
         await loaded.get(name);
         if (select.value === option.value) {
-          [preview, ...panel.querySelectorAll('.kpl-original-glyph, .kpl-original-feature-sample')].forEach(el => { el.style.fontFamily = `"${name}", sans-serif`; });
+          [preview, ...panel.querySelectorAll('.kpl-original-glyph, .kpl-original-feature-sample, .kpl-original-language-sample')].forEach(el => { el.style.fontFamily = `"${name}", sans-serif`; });
         }
       } catch (_) {
         loaded.delete(name);
