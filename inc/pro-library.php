@@ -97,6 +97,33 @@ function kreativ_pro_library_page() {
       <section class="kpl-setup"><h2>Set up the release package</h2><p>Upload the original Andrei-Pro-2.0.zip to enable previews and downloads. It will be stored in private site storage, outside the public web directory.</p><?php $setup_status = isset( $_GET['library_setup'] ) ? sanitize_key( wp_unslash( $_GET['library_setup'] ) ) : ''; $setup_errors = array( 'storage' => 'Private storage is unavailable or cannot be created outside the web directory.', 'upload' => 'The server did not receive the package. Check its upload size limit.', 'checksum' => 'The uploaded file does not match the original Andrei Pro 2.0 package.', 'error' => 'The package could not be saved to private storage.' ); if ( isset( $setup_errors[ $setup_status ] ) ) : ?><p role="alert"><?php echo esc_html( $setup_errors[ $setup_status ] ); ?></p><?php endif; ?><form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" enctype="multipart/form-data"><input type="hidden" name="action" value="kreativ_pro_install_andrei"><?php wp_nonce_field( 'kreativ_pro_install_andrei' ); ?><label for="kpl-archive">Andrei Pro 2.0 release ZIP</label><input id="kpl-archive" name="andrei_archive" type="file" accept=".zip,application/zip" required><button type="submit">Install private package</button></form></section>
       <?php elseif ( ! $preview_ready ) : ?><p class="kpl-notice" role="status">The package is ready to download. Font previews require the server’s PHP ZIP extension.</p><?php endif; ?>
       <section class="kpl-specimen" aria-labelledby="kpl-specimen-title"><div class="kpl-section-top"><div><p class="kpl-eyebrow">TRY THE FAMILY</p><h2 id="kpl-specimen-title">Make it yours.</h2></div><p>Type your own words and explore each style.</p></div><div class="kpl-controls"><label>Style <select id="kpl-style"><option value="regular">Regular</option><option value="bold">Bold</option><option value="italic">Italic</option></select></label><label>Size <input id="kpl-size" type="range" min="30" max="120" value="64"> <output id="kpl-size-output">64 px</output></label></div><label class="kpl-sample-label" for="kpl-sample">Preview text</label><textarea id="kpl-sample" class="kpl-sample" rows="3"<?php echo $preview_ready ? '' : ' disabled'; ?>>Ideas become something beautiful.</textarea><?php if ( ! $preview_ready ) : ?><p>The preview will be available when the package and font engine are ready.</p><?php endif; ?></section>
+      <?php if ( $preview_ready ) : ?>
+      <section class="kpl-features" aria-labelledby="kpl-features-title">
+        <div class="kpl-section-top"><div><p class="kpl-eyebrow">A CLOSER LOOK</p><h2 id="kpl-features-title">The details in the type.</h2></div><p>Compare OpenType features and try them in your own text above. The selected style applies throughout.</p></div>
+        <div class="kpl-feature-list">
+          <?php
+          $features = array(
+              array( 'liga', 'Standard ligatures', 'fi fl ff ffi ffl', 'Five common letter combinations.', true ),
+              array( 'dlig', 'Discretionary ligatures', 'tt ft st ct', 'Four optional letter combinations.', false ),
+              array( 'ss01', 'Simple capital A', 'A À Á Â Ã Ä Å Ā Ă Ą', 'An alternate capital A and supported accented forms.', false ),
+              array( 'frac', 'Fractions', '1/2 1/4 3/4', 'Three built-in fraction substitutions.', false ),
+          );
+          foreach ( $features as $feature ) : ?>
+          <article class="kpl-feature"><div class="kpl-feature-description"><p class="kpl-eyebrow"><?php echo esc_html( strtoupper( $feature[0] ) ); ?></p><h3><?php echo esc_html( $feature[1] ); ?></h3><p><?php echo esc_html( $feature[3] ); ?></p><label><input class="kpl-feature-toggle" type="checkbox" value="<?php echo esc_attr( $feature[0] ); ?>" <?php checked( $feature[4] ); ?>> Apply to your preview</label></div><div class="kpl-feature-examples"><div><span>OFF</span><p class="kpl-font-preview kpl-feature-off"><?php echo esc_html( $feature[2] ); ?></p></div><div><span>ON</span><p class="kpl-font-preview kpl-feature-on kpl-feature-<?php echo esc_attr( $feature[0] ); ?>"><?php echo esc_html( $feature[2] ); ?></p></div></div></article>
+          <?php endforeach; ?>
+        </div>
+      </section>
+      <section class="kpl-characters" aria-labelledby="kpl-characters-title">
+        <div class="kpl-section-top"><div><p class="kpl-eyebrow">CHARACTER SET / 362</p><h2 id="kpl-characters-title">Every character, in view.</h2></div><p>Browse the mapped characters in all three styles. Combining marks are shown with a dotted circle; spaces are labelled.</p></div>
+        <?php $character_groups = require __DIR__ . '/andrei-pro-charset.php'; foreach ( $character_groups as $group => $characters ) : ?>
+        <details class="kpl-character-group"<?php echo 'Uppercase' === $group ? ' open' : ''; ?>><summary><?php echo esc_html( $group ); ?> <span><?php echo esc_html( count( $characters ) ); ?> characters</span></summary><div class="kpl-character-grid">
+          <?php foreach ( $characters as $character ) : $code = sprintf( 'U+%04X', $character[0] ); ?>
+          <div class="kpl-character" title="<?php echo esc_attr( $code . ' ' . $character[1] ); ?>" aria-label="<?php echo esc_attr( $character[1] . ', ' . $code ); ?>"><span class="kpl-font-preview" aria-hidden="true"><?php if ( 'Zs' === $character[2] ) : ?><small>SPACE</small><?php else : ?><?php if ( 'Mn' === $character[2] ) : ?>◌<?php endif; ?>&#x<?php echo esc_html( strtoupper( dechex( $character[0] ) ) ); ?>;<?php endif; ?></span><span class="kpl-character-code" aria-hidden="true"><?php echo esc_html( $code ); ?></span></div>
+          <?php endforeach; ?>
+        </div></details>
+        <?php endforeach; ?>
+      </section>
+      <?php endif; ?>
       <section class="kpl-details"><div><p class="kpl-eyebrow">ABOUT THIS RELEASE</p><h2>Thoughtfully made<br>to stand out.</h2><p>Andrei Pro 2.0 includes extended Latin, nine ligatures, and a simple capital A alternate. The family includes Regular, Bold and Italic; no Bold Italic or variable font is supplied.</p></div><div class="kpl-facts"><p><span>STYLES</span> Regular · Bold · Italic</p><p><span>FORMATS</span> OTF · TTF · WOFF2</p><p><span>CHARACTER COVERAGE</span> 362 mapped codepoints per style</p><p><span>RELEASE</span> Version 2.000</p><p><span>LICENSE</span> Pro membership license included</p><?php if ( $ready ) : ?><a class="kpl-download" href="<?php echo esc_url( kreativ_pro_library_resource_url( 'download' ) ); ?>">Download release package ↗</a><p class="kpl-small">Includes fonts, license, specimen, manual and checksums. Review the included license for its exact terms.</p><?php endif; ?></div></section>
     </div>
     <?php
