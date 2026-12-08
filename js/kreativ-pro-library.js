@@ -1,0 +1,16 @@
+(() => {
+  const sample = document.querySelector('#kpl-sample');
+  const style = document.querySelector('#kpl-style');
+  const size = document.querySelector('#kpl-size');
+  const output = document.querySelector('#kpl-size-output');
+  if (!sample || !style || !size || !output) return;
+  function update() {
+    sample.style.fontWeight = style.value === 'bold' ? '700' : '400';
+    sample.style.fontStyle = style.value === 'italic' ? 'italic' : 'normal';
+    sample.style.fontSize = `${size.value}px`;
+    output.value = `${size.value} px`;
+  }
+  style.addEventListener('change', update);
+  size.addEventListener('input', update);
+  update();
+})();

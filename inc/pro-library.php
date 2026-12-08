@@ -1,0 +1,108 @@
+<?php
+/** Andrei Pro's private archive stays outside the web root and is served only to administrators. */
+function kreativ_pro_library_directory() {
+    $parent = defined( 'KREATIV_PRO_PRIVATE_DIR' ) ? KREATIV_PRO_PRIVATE_DIR : dirname( untrailingslashit( ABSPATH ) ) . '/kreativfont-private';
+    $root = realpath( isset( $_SERVER['DOCUMENT_ROOT'] ) ? $_SERVER['DOCUMENT_ROOT'] : '' );
+    $resolved_parent = realpath( dirname( $parent ) );
+    if ( ! $root || ! $resolved_parent || '/' === $root || $resolved_parent === $root || 0 === strpos( $resolved_parent . '/', rtrim( $root, '/' ) . '/' ) || is_link( $parent ) ) {
+        return false;
+    }
+    if ( ! is_dir( $parent ) && ! wp_mkdir_p( $parent ) ) {
+        return false;
+    }
+    $resolved = realpath( $parent );
+    if ( ! $resolved || $resolved === $root || 0 === strpos( $resolved . '/', rtrim( $root, '/' ) . '/' ) ) {
+        return false;
+    }
+    return $resolved;
+}
+function kreativ_pro_library_archive() {
+    $dir = kreativ_pro_library_directory();
+    return $dir ? $dir . '/Andrei-Pro-2.0.zip' : false;
+}
+function kreativ_pro_library_valid_archive( $path ) {
+    return $path && is_file( $path ) && hash_equals( '14b5d4ca6ebbb4e32da54598f522d39c5b1e41338450399557d71f8e25745ec2', hash_file( 'sha256', $path ) );
+}
+function kreativ_pro_library_authorize() {
+    nocache_headers();
+    header( 'X-Robots-Tag: noindex, nofollow', true );
+    header( 'X-Content-Type-Options: nosniff', true );
+    if ( ! current_user_can( 'manage_options' ) ) {
+        wp_die( esc_html__( 'You are not allowed to access this resource.', 'kreativfont' ), '', array( 'response' => 403 ) );
+    }
+}
+function kreativ_pro_library_install() {
+    kreativ_pro_library_authorize();
+    check_admin_referer( 'kreativ_pro_install_andrei' );
+    $file = isset( $_FILES['andrei_archive'] ) ? $_FILES['andrei_archive'] : array();
+    $path = kreativ_pro_library_archive();
+    $result = 'error';
+    if ( $path && ! empty( $file['tmp_name'] ) && isset( $file['error'] ) && UPLOAD_ERR_OK === $file['error'] && is_uploaded_file( $file['tmp_name'] ) && kreativ_pro_library_valid_archive( $file['tmp_name'] ) && ( ! file_exists( $path ) || kreativ_pro_library_valid_archive( $path ) ) ) {
+        if ( kreativ_pro_library_valid_archive( $path ) || move_uploaded_file( $file['tmp_name'], $path ) ) {
+            chmod( $path, 0600 );
+            $result = 'installed';
+        }
+    }
+    wp_safe_redirect( add_query_arg( 'library_setup', $result, home_url( '/pro/library/' ) ) );
+    exit;
+}
+add_action( 'admin_post_kreativ_pro_install_andrei', 'kreativ_pro_library_install' );
+function kreativ_pro_library_resource() {
+    kreativ_pro_library_authorize();
+    check_admin_referer( 'kreativ_pro_andrei_resource' );
+    $path = kreativ_pro_library_archive();
+    if ( ! kreativ_pro_library_valid_archive( $path ) ) {
+        wp_die( esc_html__( 'The Andrei Pro release package is unavailable.', 'kreativfont' ), '', array( 'response' => 404 ) );
+    }
+    $resource = isset( $_GET['resource'] ) ? sanitize_key( wp_unslash( $_GET['resource'] ) ) : '';
+    if ( 'download' === $resource ) {
+        header( 'Content-Type: application/zip' );
+        header( 'Content-Disposition: attachment; filename="Andrei-Pro-2.0.zip"' );
+        header( 'Content-Length: ' . filesize( $path ) );
+        readfile( $path );
+        exit;
+    }
+    $styles = array( 'regular' => 'Regular', 'bold' => 'Bold', 'italic' => 'Italic' );
+    if ( ! isset( $styles[ $resource ] ) || ! class_exists( 'ZipArchive' ) ) {
+        wp_die( esc_html__( 'The requested font preview is unavailable.', 'kreativfont' ), '', array( 'response' => 404 ) );
+    }
+    $zip = new ZipArchive();
+    if ( true !== $zip->open( $path ) ) {
+        wp_die( esc_html__( 'The font archive could not be opened.', 'kreativfont' ), '', array( 'response' => 500 ) );
+    }
+    $font = $zip->getFromName( 'Andrei-Pro-2.0/webfonts/AndreiPro-' . $styles[ $resource ] . '.woff2' );
+    $zip->close();
+    if ( false === $font ) {
+        wp_die( esc_html__( 'The requested font preview is unavailable.', 'kreativfont' ), '', array( 'response' => 404 ) );
+    }
+    header( 'Content-Type: font/woff2' );
+    header( 'Content-Length: ' . strlen( $font ) );
+    echo $font; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- binary font data.
+    exit;
+}
+add_action( 'admin_post_kreativ_pro_andrei_resource', 'kreativ_pro_library_resource' );
+add_action( 'admin_post_nopriv_kreativ_pro_andrei_resource', 'kreativ_pro_library_resource' );
+function kreativ_pro_library_resource_url( $resource ) {
+    return wp_nonce_url( add_query_arg( array( 'action' => 'kreativ_pro_andrei_resource', 'resource' => $resource ), admin_url( 'admin-post.php' ) ), 'kreativ_pro_andrei_resource' );
+}
+function kreativ_pro_library_page() {
+    if ( ! current_user_can( 'manage_options' ) ) { wp_die( '', '', array( 'response' => 403 ) ); }
+    $ready = kreativ_pro_library_valid_archive( kreativ_pro_library_archive() );
+    $preview_ready = $ready && class_exists( 'ZipArchive' );
+    ?>
+    <div class="kpl-page">
+      <a class="kpl-back" href="<?php echo esc_url( home_url( '/pro/' ) ); ?>">← Pro workspace</a>
+      <header class="kpl-hero"><div><p class="kpl-eyebrow">KREATIV FONT PRO / FONT LIBRARY</p><h1>Andrei <em>Pro.</em></h1><p>A distinctive typeface for expressive ideas. Explore the original family and its three styles.</p><span class="kpl-badge">PRIVATE ADMINISTRATOR PREVIEW</span></div><div class="kpl-hero-art" aria-hidden="true">Aa<span>.</span></div></header>
+      <?php if ( ! $ready ) : ?>
+      <section class="kpl-setup"><h2>Set up the release package</h2><p>Upload the original Andrei-Pro-2.0.zip to enable previews and downloads. It will be stored outside the public web directory.</p><?php if ( isset( $_GET['library_setup'] ) && 'error' === sanitize_key( wp_unslash( $_GET['library_setup'] ) ) ) : ?><p role="alert">The package could not be installed. Check that the original ZIP was selected and that private storage is writable.</p><?php endif; ?><form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" enctype="multipart/form-data"><input type="hidden" name="action" value="kreativ_pro_install_andrei"><?php wp_nonce_field( 'kreativ_pro_install_andrei' ); ?><label for="kpl-archive">Andrei Pro 2.0 release ZIP</label><input id="kpl-archive" name="andrei_archive" type="file" accept=".zip,application/zip" required><button type="submit">Install private package</button></form></section>
+      <?php elseif ( ! $preview_ready ) : ?><p class="kpl-notice" role="status">The package is ready to download. Font previews require the server’s PHP ZIP extension.</p><?php endif; ?>
+      <?php if ( $preview_ready ) : ?><style>
+      @font-face{font-family:AndreiProPrivate;src:url('<?php echo esc_url( kreativ_pro_library_resource_url( 'regular' ) ); ?>') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+      @font-face{font-family:AndreiProPrivate;src:url('<?php echo esc_url( kreativ_pro_library_resource_url( 'bold' ) ); ?>') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+      @font-face{font-family:AndreiProPrivate;src:url('<?php echo esc_url( kreativ_pro_library_resource_url( 'italic' ) ); ?>') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+      </style><?php endif; ?>
+      <section class="kpl-specimen" aria-labelledby="kpl-specimen-title"><div class="kpl-section-top"><div><p class="kpl-eyebrow">TRY THE FAMILY</p><h2 id="kpl-specimen-title">Make it yours.</h2></div><p>Type your own words and explore each style.</p></div><div class="kpl-controls"><label>Style <select id="kpl-style"><option value="regular">Regular</option><option value="bold">Bold</option><option value="italic">Italic</option></select></label><label>Size <input id="kpl-size" type="range" min="30" max="120" value="64"> <output id="kpl-size-output">64 px</output></label></div><label class="kpl-sample-label" for="kpl-sample">Preview text</label><textarea id="kpl-sample" class="kpl-sample" rows="3"<?php echo $preview_ready ? '' : ' disabled'; ?>>Ideas become something beautiful.</textarea><?php if ( ! $preview_ready ) : ?><p>The preview will be available when the package and font engine are ready.</p><?php endif; ?></section>
+      <section class="kpl-details"><div><p class="kpl-eyebrow">ABOUT THIS RELEASE</p><h2>Thoughtfully made<br>to stand out.</h2><p>Andrei Pro 2.0 includes extended Latin, nine ligatures, and a simple capital A alternate. The family includes Regular, Bold and Italic; no Bold Italic or variable font is supplied.</p></div><div class="kpl-facts"><p><span>STYLES</span> Regular · Bold · Italic</p><p><span>FORMATS</span> OTF · TTF · WOFF2</p><p><span>CHARACTER COVERAGE</span> 362 mapped codepoints per style</p><p><span>RELEASE</span> Version 2.000</p><p><span>LICENSE</span> Commercial family license included</p><?php if ( $ready ) : ?><a class="kpl-download" href="<?php echo esc_url( kreativ_pro_library_resource_url( 'download' ) ); ?>">Download release package ↗</a><p class="kpl-small">Includes fonts, license, specimen, manual and checksums. Review the included license for its exact terms.</p><?php endif; ?></div></section>
+    </div>
+    <?php
+}

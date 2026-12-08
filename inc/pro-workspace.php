@@ -24,14 +24,14 @@ function kreativ_pro_workspace_page() {
         <section class="kfp-intro"><p class="kfp-kicker">A CREATIVE SPACE IN THE MAKING</p><h1>More room for <em>your ideas.</em></h1><p>Explore the fonts, tools, and experiments taking shape for Kreativ Font Pro.</p><span class="kfp-pill">ADMINISTRATOR PREVIEW</span></section>
         <div class="kfp-section-heading"><div><p class="kfp-kicker">YOUR PRO WORKSPACE</p><h2>Three ways to create.</h2></div><p>Each area is at a different stage of development.</p></div>
         <div class="kfp-grid">
-            <article class="kfp-card"><div class="kfp-card-top"><span>01 / TYPE</span><span aria-hidden="true">✳</span></div><div class="kfp-art kfp-type" aria-hidden="true">Ag<span>.</span></div><h3>Exclusive fonts</h3><p>A home for original Kreativ Font typefaces, beginning with Andrei Pro.</p><span class="kfp-state">IN PLANNING</span></article>
+            <article class="kfp-card"><div class="kfp-card-top"><span>01 / TYPE</span><span aria-hidden="true">✳</span></div><div class="kfp-art kfp-type" aria-hidden="true">Ag<span>.</span></div><h3>Exclusive fonts</h3><p>A home for original Kreativ Font typefaces, beginning with Andrei Pro.</p><a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/library/' ) ); ?>">Open font library <span aria-hidden="true">→</span></a><span class="kfp-state">PRIVATE PREVIEW</span></article>
             <article class="kfp-card"><div class="kfp-card-top"><span>02 / TOOLS</span><span aria-hidden="true">↗</span></div><div class="kfp-art kfp-tools" aria-hidden="true"><span>Find</span><span>Pair</span><span>Create</span></div><h3>Pro typography tools</h3><p>Explore the existing tools while we develop ideas for more capable workflows.</p><a class="kfp-link" href="<?php echo esc_url( home_url( '/tools/' ) ); ?>">Explore current tools <span aria-hidden="true">→</span></a><span class="kfp-state">PRO FEATURES IN PLANNING</span></article>
             <article class="kfp-card"><div class="kfp-card-top"><span>03 / CREATE</span><span aria-hidden="true">✦</span></div><div class="kfp-art kfp-create" aria-hidden="true">a <span>→</span> A<span>✦</span></div><h3>Font generator</h3><p>Experiment with sliders, previews, and downloadable test fonts.</p><a class="kfp-link" href="<?php echo esc_url( kreativ_pro_workspace_link( 'geometric' ) ); ?>">Open geometric study <span aria-hidden="true">→</span></a><a class="kfp-link kfp-secondary" href="<?php echo esc_url( kreativ_pro_workspace_link( 'generator' ) ); ?>">Open Roboto Flex prototype <span aria-hidden="true">→</span></a><span class="kfp-state">PRIVATE PROTOTYPES</span></article>
         </div>
         <section class="kfp-roadmap" aria-labelledby="kfp-roadmap-title">
             <div class="kfp-section-heading"><div><p class="kfp-kicker">THE ROAD AHEAD</p><h2 id="kfp-roadmap-title">Ideas taking shape.</h2></div><p>Directions to explore as Pro develops. These features are not available yet.</p></div>
             <div class="kfp-roadmap-list">
-                <article class="kfp-roadmap-item"><span class="kfp-roadmap-number">01</span><div><h3>Original font library</h3><p>Explore a curated collection of Kreativ Font typefaces, with clear licensing and downloads for each release.</p></div><span class="kfp-roadmap-tag">EXPLORING</span></article>
+                <article class="kfp-roadmap-item"><span class="kfp-roadmap-number">01</span><div><h3>Original font library</h3><p>Start with Andrei Pro and explore how future releases could be presented and delivered.</p></div><span class="kfp-roadmap-tag">PRIVATE PREVIEW</span></article>
                 <article class="kfp-roadmap-item"><span class="kfp-roadmap-number">02</span><div><h3>A more capable type toolkit</h3><p>Develop workflows for testing, comparing and pairing typography across real projects.</p></div><span class="kfp-roadmap-tag">EXPLORING</span></article>
                 <article class="kfp-roadmap-item"><span class="kfp-roadmap-number">03</span><div><h3>Build your own type</h3><p>Grow the geometric study from its first six characters into a broader, carefully drawn font with adjustable proportions and exports.</p></div><span class="kfp-roadmap-tag">EARLY STUDY</span></article>
             </div>
@@ -48,7 +48,7 @@ function kreativ_pro_front_route() {
     $base_path = '/' . trim( (string) $base_path, '/' );
     $base_path = '/' === $base_path ? '' : $base_path;
     $path = rtrim( (string) $request_path, '/' );
-    $routes = array( $base_path . '/pro' => 'overview', $base_path . '/pro/geometric' => 'geometric', $base_path . '/pro/generator' => 'generator' );
+    $routes = array( $base_path . '/pro' => 'overview', $base_path . '/pro/geometric' => 'geometric', $base_path . '/pro/generator' => 'generator', $base_path . '/pro/library' => 'library' );
     return $routes[ $path ] ?? '';
 }
 
@@ -82,6 +82,9 @@ function kreativ_pro_front_assets() {
     $uri = get_template_directory_uri();
     if ( 'overview' === $route ) {
         wp_enqueue_style( 'kreativ-pro-workspace', $uri . '/css/kreativ-pro-workspace.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-workspace.css' ) );
+    } elseif ( 'library' === $route ) {
+        wp_enqueue_style( 'kreativ-pro-library', $uri . '/css/kreativ-pro-library.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-library.css' ) );
+        wp_enqueue_script( 'kreativ-pro-library', $uri . '/js/kreativ-pro-library.js', array(), kreativ_asset_version( '/js/kreativ-pro-library.js' ), true );
     } elseif ( 'geometric' === $route ) {
         wp_enqueue_style( 'kreativ-geometric-study', $uri . '/css/kreativ-geometric-study.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-geometric-study.css' ) );
         wp_enqueue_script( 'kreativ-geometric-study', $uri . '/js/kreativ-geometric-study.js', array(), kreativ_asset_version( '/js/kreativ-geometric-study.js' ), true );
@@ -102,7 +105,8 @@ function kreativ_pro_front_render() {
     nocache_headers();
     header( 'X-Robots-Tag: noindex, nofollow', true );
     if ( ! is_user_logged_in() ) {
-        wp_safe_redirect( wp_login_url( home_url( 'overview' === $route ? '/pro/' : ( 'geometric' === $route ? '/pro/geometric/' : '/pro/generator/' ) ) ) );
+        $paths = array( 'overview' => '/pro/', 'geometric' => '/pro/geometric/', 'generator' => '/pro/generator/', 'library' => '/pro/library/' );
+        wp_safe_redirect( wp_login_url( home_url( $paths[ $route ] ) ) );
         exit;
     }
     if ( ! current_user_can( 'manage_options' ) ) {
@@ -114,6 +118,8 @@ function kreativ_pro_front_render() {
     get_header();
     if ( 'overview' === $route ) {
         kreativ_pro_workspace_page();
+    } elseif ( 'library' === $route ) {
+        kreativ_pro_library_page();
     } elseif ( 'geometric' === $route ) {
         kreativ_geometric_study_admin_page();
     } else {
