@@ -92,6 +92,8 @@ function kreativ_original_url( $slug, $resource ) {
 }
 function kreativ_original_library_section() {
     $catalog = kreativ_original_catalog();
+    $analysis = json_decode( file_get_contents( __DIR__ . '/original-font-analysis.json' ), true );
+    if ( ! is_array( $analysis ) ) { $analysis = array(); }
     $installed = 0;
     foreach ( $catalog as $family ) { if ( is_array( get_option( kreativ_original_key( $family['slug'] ), false ) ) ) { ++$installed; } }
     ?>
@@ -105,7 +107,7 @@ function kreativ_original_library_section() {
       <div class="kpl-original-grid">
       <?php foreach ( $catalog as $family ) : $ready = is_array( get_option( kreativ_original_key( $family['slug'] ), false ) ); ?>
         <article class="kpl-original-card" data-original-font="<?php echo esc_attr( $family['slug'] ); ?>"><div class="kpl-original-card-head"><h3><?php echo esc_html( $family['name'] ); ?></h3><span><?php echo esc_html( count( $family['styles'] ) ); ?> <?php echo 1 === count( $family['styles'] ) ? 'style' : 'styles'; ?></span></div>
-          <?php if ( $ready ) : ?><label>Style <select class="kpl-original-style"><?php foreach ( $family['styles'] as $style ) : ?><option value="<?php echo esc_attr( $style['id'] ); ?>" data-font-url="<?php echo esc_url( kreativ_original_url( $family['slug'], $style['id'] ) ); ?>"><?php echo esc_html( $style['name'] ); ?></option><?php endforeach; ?></select></label><label class="kpl-original-preview-label">Preview text <textarea class="kpl-original-preview" rows="2"><?php echo esc_textarea( $family['name'] . ' makes an impression.' ); ?></textarea></label><a href="<?php echo esc_url( kreativ_original_url( $family['slug'], 'download' ) ); ?>">Download font files ↗</a>
+          <?php if ( $ready ) : ?><label>Style <select class="kpl-original-style"><?php foreach ( $family['styles'] as $style ) : ?><option value="<?php echo esc_attr( $style['id'] ); ?>" data-font-url="<?php echo esc_url( kreativ_original_url( $family['slug'], $style['id'] ) ); ?>"><?php echo esc_html( $style['name'] ); ?></option><?php endforeach; ?></select></label><label class="kpl-original-preview-label">Preview text <textarea class="kpl-original-preview" rows="2"><?php echo esc_textarea( $family['name'] . ' makes an impression.' ); ?></textarea></label><details class="kpl-original-details" data-analysis="<?php echo esc_attr( wp_json_encode( isset( $analysis[ $family['slug'] ] ) ? $analysis[ $family['slug'] ] : array() ) ); ?>"><summary>Character set &amp; OpenType features</summary><div class="kpl-original-analysis"></div></details><a href="<?php echo esc_url( kreativ_original_url( $family['slug'], 'download' ) ); ?>">Download font files ↗</a>
           <?php else : ?><p>Preview and download available after installation.</p><?php endif; ?>
         </article>
       <?php endforeach; ?>
