@@ -1,3 +1,64 @@
+/** Build one inspector per character set; copy the selected Unicode character itself. */
+function kreativCharacterInspector(scope, mount, glyphClass, onSelect) {
+  const inspector = document.createElement('div');
+  inspector.className = 'kpl-inspector';
+  inspector.hidden = true;
+  const visual = document.createElement('span');
+  visual.className = `kpl-inspector-glyph ${glyphClass}`;
+  visual.setAttribute('aria-hidden', 'true');
+  const info = document.createElement('div');
+  const code = document.createElement('strong');
+  const name = document.createElement('p');
+  const manualLabel = document.createElement('label');
+  manualLabel.textContent = 'Character to copy';
+  const manual = document.createElement('input');
+  manual.type = 'text'; manual.readOnly = true;
+  manualLabel.append(manual);
+  const copy = document.createElement('button');
+  copy.type = 'button'; copy.className = 'kpl-inspector-copy'; copy.textContent = 'Copy character';
+  const status = document.createElement('span');
+  status.className = 'kpl-inspector-status'; status.setAttribute('role', 'status');
+  info.append(code, name, manualLabel, copy, status);
+  inspector.append(visual, info); mount.append(inspector);
+  let selected = null;
+  function select(button) {
+    const value = Number(button.dataset.codepoint);
+    if (!Number.isInteger(value) || value < 0 || value > 0x10ffff) return;
+    scope.querySelectorAll('[data-codepoint][aria-pressed="true"]').forEach(el => el.setAttribute('aria-pressed', 'false'));
+    button.setAttribute('aria-pressed', 'true');
+    const category = button.dataset.category || '';
+    selected = String.fromCodePoint(value);
+    const invisible = category.startsWith('Z') || category === 'Cc' || category === 'Cf';
+    visual.textContent = category.startsWith('Z') ? 'SPACE' : invisible ? 'CONTROL' : `${category.startsWith('M') ? '◌' : ''}${selected}`;
+    visual.classList.toggle('kpl-inspector-space', invisible);
+    code.textContent = `U+${value.toString(16).toUpperCase().padStart(4, '0')}`;
+    name.textContent = button.dataset.name || '';
+    manual.value = selected;
+    status.textContent = '';
+    inspector.hidden = false;
+    if (onSelect) onSelect(value, visual);
+  }
+  scope.addEventListener('click', event => {
+    const button = event.target.closest('button[data-codepoint]');
+    if (button && scope.contains(button)) {
+      select(button);
+      inspector.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    }
+  });
+  copy.addEventListener('click', async () => {
+    if (selected === null) return;
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(selected);
+      status.textContent = 'Copied';
+    } catch (_) {
+      manual.focus(); manual.select();
+      status.textContent = 'Press copy to copy the selected character.';
+    }
+  });
+  return {select};
+}
+
 (() => {
   const sample = document.querySelector('#kpl-sample');
   const style = document.querySelector('#kpl-style');
@@ -21,6 +82,9 @@
     sample.style.fontFeatureSettings = featureToggles.map(input => `'${input.value}' ${input.checked ? 1 : 0}`).join(', ');
     output.value = `${size.value} px`;
   }
+  const characters = document.querySelector('.kpl-characters');
+  const inspectorMount = characters && characters.querySelector('.kpl-character-inspector-mount');
+  if (characters && inspectorMount) kreativCharacterInspector(characters, inspectorMount, 'kpl-font-preview', update);
   style.addEventListener('change', update);
   size.addEventListener('input', update);
   featureToggles.forEach(input => input.addEventListener('change', update));
@@ -36,6 +100,7 @@
     if (!select || !preview || !details || !panel || !window.FontFace) return;
     const loaded = new Map();
     let analysis = {};
+    let selectedCode = null;
     try { analysis = JSON.parse(details.dataset.analysis); } catch (_) { /* Keep preview usable. */ }
     function make(tag, className, value) {
       const node = document.createElement(tag);
@@ -49,7 +114,14 @@
       const data = analysis[select.value];
       if (!data) { panel.append(make('p', '', 'Character and feature information is unavailable.')); return; }
       const head = make('h4', '', `Character set · ${data.characters.length}`);
-      panel.append(head, make('p', 'kpl-original-note', 'Select a group to browse the mapped characters for this style.'));
+      panel.append(head, make('p', 'kpl-original-note', 'Select a group, then choose a character to inspect.'));
+      const characterArea = make('div', 'kpl-original-character-area');
+      const mount = make('div', 'kpl-character-inspector-mount');
+      characterArea.append(mount); panel.append(characterArea);
+      const inspector = kreativCharacterInspector(characterArea, mount, 'kpl-original-glyph', (value, visual) => {
+        selectedCode = value;
+        visual.style.fontFamily = preview.style.fontFamily;
+      });
       const groups = new Map([['Uppercase', []], ['Lowercase', []], ['Numbers', []], ['Punctuation', []], ['Symbols', []], ['Marks and spaces', []]]);
       data.characters.forEach(item => {
         const cat = item[2];
@@ -63,16 +135,21 @@
         const grid = make('div', 'kpl-original-characters');
         items.forEach(([code, name, category]) => {
           const codepoint = `U+${code.toString(16).toUpperCase().padStart(4, '0')}`;
-          const cell = make('div', 'kpl-original-character');
+          const cell = make('button', 'kpl-original-character');
+          cell.type = 'button'; cell.dataset.codepoint = String(code); cell.dataset.name = name; cell.dataset.category = category; cell.setAttribute('aria-pressed', 'false');
           cell.title = `${codepoint} ${name}`;
           cell.setAttribute('aria-label', `${name}, ${codepoint}`);
-          const glyph = make('span', 'kpl-original-glyph', category[0] === 'Z' ? 'SPACE' : `${category[0] === 'M' ? '◌' : ''}${String.fromCodePoint(code)}`);
+          const glyph = make('span', 'kpl-original-glyph', category[0] === 'Z' ? 'SPACE' : category === 'Cc' || category === 'Cf' ? 'CONTROL' : `${category[0] === 'M' ? '◌' : ''}${String.fromCodePoint(code)}`);
+          if (category[0] === 'Z' || category === 'Cc' || category === 'Cf') glyph.classList.add('kpl-original-invisible');
           glyph.setAttribute('aria-hidden', 'true');
           const label = make('small', '', codepoint); label.setAttribute('aria-hidden', 'true');
           cell.append(glyph, label); grid.append(cell);
         });
-        group.append(grid); panel.append(group);
+        group.append(grid); characterArea.append(group);
       });
+      const selectedButton = selectedCode === null ? null : characterArea.querySelector(`button[data-codepoint="${selectedCode}"]`);
+      if (selectedButton) inspector.select(selectedButton);
+      else selectedCode = null;
       panel.append(make('h4', '', 'OpenType features'));
       if (data.kerning.length) {
         panel.append(make('p', 'kpl-original-note', 'Kerning adjusts the spacing of these pairs.'));

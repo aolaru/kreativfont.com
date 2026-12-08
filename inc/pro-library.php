@@ -115,11 +115,12 @@ function kreativ_pro_library_page() {
         </div>
       </section>
       <section class="kpl-characters" aria-labelledby="kpl-characters-title">
-        <div class="kpl-section-top"><div><p class="kpl-eyebrow">CHARACTER SET / 362</p><h2 id="kpl-characters-title">Every character, in view.</h2></div><p>Browse the mapped characters in all three styles. Combining marks are shown with a dotted circle; spaces are labelled.</p></div>
+        <div class="kpl-section-top"><div><p class="kpl-eyebrow">CHARACTER SET / 362</p><h2 id="kpl-characters-title">Every character, in view.</h2></div><p>Select a character to inspect and copy it. Combining marks are shown with a dotted circle; spaces are labelled.</p></div>
+        <div class="kpl-character-inspector-mount"></div>
         <?php $character_groups = require __DIR__ . '/andrei-pro-charset.php'; foreach ( $character_groups as $group => $characters ) : ?>
         <details class="kpl-character-group"<?php echo 'Uppercase' === $group ? ' open' : ''; ?>><summary><?php echo esc_html( $group ); ?> <span><?php echo esc_html( count( $characters ) ); ?> characters</span></summary><div class="kpl-character-grid">
           <?php foreach ( $characters as $character ) : $code = sprintf( 'U+%04X', $character[0] ); ?>
-          <div class="kpl-character" title="<?php echo esc_attr( $code . ' ' . $character[1] ); ?>" aria-label="<?php echo esc_attr( $character[1] . ', ' . $code ); ?>"><span class="kpl-font-preview" aria-hidden="true"><?php if ( 'Zs' === $character[2] ) : ?><small>SPACE</small><?php else : ?><?php if ( 'Mn' === $character[2] ) : ?>◌<?php endif; ?>&#x<?php echo esc_html( strtoupper( dechex( $character[0] ) ) ); ?>;<?php endif; ?></span><span class="kpl-character-code" aria-hidden="true"><?php echo esc_html( $code ); ?></span></div>
+          <button type="button" class="kpl-character" data-codepoint="<?php echo esc_attr( $character[0] ); ?>" data-name="<?php echo esc_attr( $character[1] ); ?>" data-category="<?php echo esc_attr( $character[2] ); ?>" aria-pressed="false" title="<?php echo esc_attr( $code . ' ' . $character[1] ); ?>" aria-label="<?php echo esc_attr( $character[1] . ', ' . $code ); ?>"><span class="kpl-font-preview" aria-hidden="true"><?php if ( 'Zs' === $character[2] ) : ?><small>SPACE</small><?php else : ?><?php if ( 'Mn' === $character[2] ) : ?>◌<?php endif; ?>&#x<?php echo esc_html( strtoupper( dechex( $character[0] ) ) ); ?>;<?php endif; ?></span><span class="kpl-character-code" aria-hidden="true"><?php echo esc_html( $code ); ?></span></button>
           <?php endforeach; ?>
         </div></details>
         <?php endforeach; ?>
