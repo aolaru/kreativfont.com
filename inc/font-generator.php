@@ -41,7 +41,7 @@ function kreativ_font_generator_admin_page() {
     ?>
     <div class="wrap kfg-wrap">
         <header class="kfg-top"><span>KREATIV FONT <b>PRO</b></span><span>PRIVATE PROTOTYPE</span></header>
-        <section class="kfg-intro"><p class="kfg-label">A TYPE EXPERIMENT</p><h1>Make type <em>your own.</em></h1><p>Start with a preset, find your balance, and download a font to try in your projects.</p><p><a href="<?php echo esc_url( admin_url( 'tools.php?page=kreativ-geometric-study' ) ); ?>">Explore the original geometric type study →</a></p></section>
+        <section class="kfg-intro"><p class="kfg-label">A TYPE EXPERIMENT</p><h1>Make type <em>your own.</em></h1><p>Start with a preset, find your balance, and download a font to try in your projects.</p><p><a href="<?php echo esc_url( kreativ_pro_workspace_link( 'geometric' ) ); ?>">Explore the original geometric type study →</a></p></section>
         <div class="kfg-workspace">
             <section class="kfg-controls" aria-label="Font controls">
                 <p class="kfg-label">01 / STARTING POINT</p>
@@ -79,7 +79,7 @@ function kreativ_geometric_study_admin_page() {
     ?>
     <div class="wrap kfg-wrap kfg-geometry">
         <header class="kfg-top"><span>KREATIV FONT <b>PRO</b></span><span>PRIVATE TYPE STUDY / 01</span></header>
-        <section class="kfg-intro"><p class="kfg-label">A FONT FROM THE GROUND UP</p><h1>Geometry, <em>in motion.</em></h1><p>An original type study built from geometric rules. Adjust its proportions and explore six early characters.</p><p><a href="<?php echo esc_url( admin_url( 'tools.php?page=kreativ-font-generator' ) ); ?>">← Back to Font Generator</a></p></section>
+        <section class="kfg-intro"><p class="kfg-label">A FONT FROM THE GROUND UP</p><h1>Geometry, <em>in motion.</em></h1><p>An original type study built from geometric rules. Adjust its proportions and explore six early characters.</p><p><a href="<?php echo esc_url( kreativ_pro_workspace_link( 'generator' ) ); ?>">← Back to Font Generator</a></p></section>
         <div class="kfg-workspace">
             <section class="kfg-controls" aria-label="Font controls">
                 <p class="kfg-label">01 / FINE TUNE</p>
