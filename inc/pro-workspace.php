@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/pro-fancy-text.php';
+require_once __DIR__ . '/pro-pairing.php';
 /** Private overview for the Kreativ Font Pro work in progress. */
 function kreativ_pro_workspace_menu() {
     add_menu_page( 'Kreativ Font Pro', 'Kreativ Font Pro', 'manage_options', 'kreativ-pro-workspace', 'kreativ_pro_workspace_page', 'dashicons-art', 59 );
@@ -26,7 +27,7 @@ function kreativ_pro_workspace_page() {
         <div class="kfp-section-heading"><div><p class="kfp-kicker">YOUR PRO WORKSPACE</p><h2>Three ways to create.</h2></div><p>Each area is at a different stage of development.</p></div>
         <div class="kfp-grid">
             <article class="kfp-card"><div class="kfp-card-top"><span>01 / TYPE</span><span aria-hidden="true">✳</span></div><div class="kfp-art kfp-type" aria-hidden="true">Ag<span>.</span></div><h3>Exclusive fonts</h3><p>A home for original Kreativ Font typefaces, beginning with Andrei Pro.</p><a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/library/' ) ); ?>">Open font library <span aria-hidden="true">→</span></a><span class="kfp-state">PRIVATE PREVIEW</span></article>
-            <article class="kfp-card"><div class="kfp-card-top"><span>02 / TOOLS</span><span aria-hidden="true">↗</span></div><div class="kfp-art kfp-tools" aria-hidden="true"><span>Find</span><span>Pair</span><span>Create</span></div><h3>Pro typography tools</h3><p>Create shareable text and graphics with your original fonts.</p><a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/fancy-text/' ) ); ?>">Open Fancy Text Pro <span aria-hidden="true">→</span></a><a class="kfp-link kfp-secondary" href="<?php echo esc_url( home_url( '/tools/' ) ); ?>">Explore free tools →</a><span class="kfp-state">PRIVATE PREVIEW</span></article>
+            <article class="kfp-card"><div class="kfp-card-top"><span>02 / TOOLS</span><span aria-hidden="true">↗</span></div><div class="kfp-art kfp-tools" aria-hidden="true"><span>Find</span><span>Pair</span><span>Create</span></div><h3>Pro typography tools</h3><p>Create shareable graphics and explore font pairings using your original fonts.</p><a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/fancy-text/' ) ); ?>">Open Fancy Text Pro <span aria-hidden="true">→</span></a><a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/pairing/' ) ); ?>">Open Font Pairing Pro <span aria-hidden="true">→</span></a><a class="kfp-link kfp-secondary" href="<?php echo esc_url( home_url( '/tools/' ) ); ?>">Explore free tools →</a><span class="kfp-state">PRIVATE PREVIEW</span></article>
             <article class="kfp-card"><div class="kfp-card-top"><span>03 / CREATE</span><span aria-hidden="true">✦</span></div><div class="kfp-art kfp-create" aria-hidden="true">a <span>→</span> A<span>✦</span></div><h3>Font generator</h3><p>Experiment with sliders, previews, and downloadable test fonts.</p><a class="kfp-link" href="<?php echo esc_url( kreativ_pro_workspace_link( 'geometric' ) ); ?>">Open geometric study <span aria-hidden="true">→</span></a><a class="kfp-link kfp-secondary" href="<?php echo esc_url( kreativ_pro_workspace_link( 'generator' ) ); ?>">Open Roboto Flex prototype <span aria-hidden="true">→</span></a><span class="kfp-state">PRIVATE PROTOTYPES</span></article>
         </div>
         <section class="kfp-roadmap" aria-labelledby="kfp-roadmap-title">
@@ -49,7 +50,7 @@ function kreativ_pro_front_route() {
     $base_path = '/' . trim( (string) $base_path, '/' );
     $base_path = '/' === $base_path ? '' : $base_path;
     $path = rtrim( (string) $request_path, '/' );
-    $routes = array( $base_path . '/pro' => 'overview', $base_path . '/pro/geometric' => 'geometric', $base_path . '/pro/generator' => 'generator', $base_path . '/pro/library' => 'library', $base_path . '/pro/fancy-text' => 'fancy-text' );
+    $routes = array( $base_path . '/pro' => 'overview', $base_path . '/pro/geometric' => 'geometric', $base_path . '/pro/generator' => 'generator', $base_path . '/pro/library' => 'library', $base_path . '/pro/fancy-text' => 'fancy-text', $base_path . '/pro/pairing' => 'pairing' );
     return $routes[ $path ] ?? '';
 }
 
@@ -87,6 +88,9 @@ function kreativ_pro_front_assets() {
         wp_enqueue_style( 'kreativ-pro-library', $uri . '/css/kreativ-pro-library.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-library.css' ) );
         wp_enqueue_script( 'kreativ-pro-library', $uri . '/js/kreativ-pro-library.js', array(), kreativ_asset_version( '/js/kreativ-pro-library.js' ), true );
         wp_localize_script( 'kreativ-pro-library', 'kreativProLibrary', array( 'fonts' => array( 'regular' => html_entity_decode( kreativ_pro_library_resource_url( 'regular' ), ENT_QUOTES, 'UTF-8' ), 'bold' => html_entity_decode( kreativ_pro_library_resource_url( 'bold' ), ENT_QUOTES, 'UTF-8' ), 'italic' => html_entity_decode( kreativ_pro_library_resource_url( 'italic' ), ENT_QUOTES, 'UTF-8' ) ) ) );
+    } elseif ( 'pairing' === $route ) {
+        wp_enqueue_style( 'kreativ-pro-pairing', $uri . '/css/kreativ-pro-pairing.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-pairing.css' ) );
+        wp_enqueue_script( 'kreativ-pro-pairing', $uri . '/js/kreativ-pro-pairing.js', array(), kreativ_asset_version( '/js/kreativ-pro-pairing.js' ), true );
     } elseif ( 'fancy-text' === $route ) {
         wp_enqueue_style( 'kreativ-pro-fancy-text', $uri . '/css/kreativ-pro-fancy-text.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-fancy-text.css' ) );
         wp_enqueue_script( 'kreativ-pro-fancy-text', $uri . '/js/kreativ-pro-fancy-text.js', array(), kreativ_asset_version( '/js/kreativ-pro-fancy-text.js' ), true );
@@ -110,7 +114,7 @@ function kreativ_pro_front_render() {
     nocache_headers();
     header( 'X-Robots-Tag: noindex, nofollow', true );
     if ( ! is_user_logged_in() ) {
-        $paths = array( 'overview' => '/pro/', 'geometric' => '/pro/geometric/', 'generator' => '/pro/generator/', 'library' => '/pro/library/', 'fancy-text' => '/pro/fancy-text/' );
+        $paths = array( 'overview' => '/pro/', 'geometric' => '/pro/geometric/', 'generator' => '/pro/generator/', 'library' => '/pro/library/', 'fancy-text' => '/pro/fancy-text/', 'pairing' => '/pro/pairing/' );
         wp_safe_redirect( wp_login_url( home_url( $paths[ $route ] ) ) );
         exit;
     }
@@ -125,6 +129,8 @@ function kreativ_pro_front_render() {
         kreativ_pro_workspace_page();
     } elseif ( 'library' === $route ) {
         kreativ_pro_library_page();
+    } elseif ( 'pairing' === $route ) {
+        kreativ_pro_pairing_page();
     } elseif ( 'fancy-text' === $route ) {
         kreativ_pro_fancy_text_page();
     } elseif ( 'geometric' === $route ) {
