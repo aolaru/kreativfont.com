@@ -4,7 +4,7 @@ function kreativ_pro_library_bytes() {
     $encoded = get_option( 'kreativ_pro_andrei_archive_v2', '' );
     if ( ! is_string( $encoded ) || '' === $encoded ) { return false; }
     $bytes = base64_decode( $encoded, true );
-    return false !== $bytes && hash_equals( '14b5d4ca6ebbb4e32da54598f522d39c5b1e41338450399557d71f8e25745ec2', hash( 'sha256', $bytes ) ) ? $bytes : false;
+    return false !== $bytes && hash_equals( '53904571a7ed1a98df54836cf277b41c8f6666f01ca7411ce92cf94bc15e8cc4', hash( 'sha256', $bytes ) ) ? $bytes : false;
 }
 function kreativ_pro_library_authorize() {
     nocache_headers();
@@ -22,7 +22,7 @@ function kreativ_pro_library_install() {
     if ( ! empty( $file['tmp_name'] ) && isset( $file['error'] ) && UPLOAD_ERR_OK === $file['error'] && is_uploaded_file( $file['tmp_name'] ) ) {
         $bytes = file_get_contents( $file['tmp_name'] );
         $result = 'checksum';
-        if ( false !== $bytes && hash_equals( '14b5d4ca6ebbb4e32da54598f522d39c5b1e41338450399557d71f8e25745ec2', hash( 'sha256', $bytes ) ) ) {
+        if ( false !== $bytes && hash_equals( '53904571a7ed1a98df54836cf277b41c8f6666f01ca7411ce92cf94bc15e8cc4', hash( 'sha256', $bytes ) ) ) {
             $existing = get_option( 'kreativ_pro_andrei_archive_v2', '' );
             $result = 'error';
             if ( '' === $existing || kreativ_pro_library_bytes() !== false ) {
@@ -102,7 +102,7 @@ function kreativ_pro_library_page() {
       @font-face{font-family:AndreiProPrivate;src:url('<?php echo esc_url( kreativ_pro_library_resource_url( 'italic' ) ); ?>') format('woff2');font-weight:400;font-style:italic;font-display:swap}
       </style><?php endif; ?>
       <section class="kpl-specimen" aria-labelledby="kpl-specimen-title"><div class="kpl-section-top"><div><p class="kpl-eyebrow">TRY THE FAMILY</p><h2 id="kpl-specimen-title">Make it yours.</h2></div><p>Type your own words and explore each style.</p></div><div class="kpl-controls"><label>Style <select id="kpl-style"><option value="regular">Regular</option><option value="bold">Bold</option><option value="italic">Italic</option></select></label><label>Size <input id="kpl-size" type="range" min="30" max="120" value="64"> <output id="kpl-size-output">64 px</output></label></div><label class="kpl-sample-label" for="kpl-sample">Preview text</label><textarea id="kpl-sample" class="kpl-sample" rows="3"<?php echo $preview_ready ? '' : ' disabled'; ?>>Ideas become something beautiful.</textarea><?php if ( ! $preview_ready ) : ?><p>The preview will be available when the package and font engine are ready.</p><?php endif; ?></section>
-      <section class="kpl-details"><div><p class="kpl-eyebrow">ABOUT THIS RELEASE</p><h2>Thoughtfully made<br>to stand out.</h2><p>Andrei Pro 2.0 includes extended Latin, nine ligatures, and a simple capital A alternate. The family includes Regular, Bold and Italic; no Bold Italic or variable font is supplied.</p></div><div class="kpl-facts"><p><span>STYLES</span> Regular · Bold · Italic</p><p><span>FORMATS</span> OTF · TTF · WOFF2</p><p><span>CHARACTER COVERAGE</span> 362 mapped codepoints per style</p><p><span>RELEASE</span> Version 2.000</p><p><span>LICENSE</span> Commercial family license included</p><?php if ( $ready ) : ?><a class="kpl-download" href="<?php echo esc_url( kreativ_pro_library_resource_url( 'download' ) ); ?>">Download release package ↗</a><p class="kpl-small">Includes fonts, license, specimen, manual and checksums. Review the included license for its exact terms.</p><?php endif; ?></div></section>
+      <section class="kpl-details"><div><p class="kpl-eyebrow">ABOUT THIS RELEASE</p><h2>Thoughtfully made<br>to stand out.</h2><p>Andrei Pro 2.0 includes extended Latin, nine ligatures, and a simple capital A alternate. The family includes Regular, Bold and Italic; no Bold Italic or variable font is supplied.</p></div><div class="kpl-facts"><p><span>STYLES</span> Regular · Bold · Italic</p><p><span>FORMATS</span> OTF · TTF · WOFF2</p><p><span>CHARACTER COVERAGE</span> 362 mapped codepoints per style</p><p><span>RELEASE</span> Version 2.000</p><p><span>LICENSE</span> Pro membership license included</p><?php if ( $ready ) : ?><a class="kpl-download" href="<?php echo esc_url( kreativ_pro_library_resource_url( 'download' ) ); ?>">Download release package ↗</a><p class="kpl-small">Includes fonts, license, specimen, manual and checksums. Review the included license for its exact terms.</p><?php endif; ?></div></section>
     </div>
     <?php
 }
