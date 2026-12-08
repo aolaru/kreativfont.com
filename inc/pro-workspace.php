@@ -28,6 +28,14 @@ function kreativ_pro_workspace_page() {
             <article class="kfp-card"><div class="kfp-card-top"><span>02 / TOOLS</span><span aria-hidden="true">↗</span></div><div class="kfp-art kfp-tools" aria-hidden="true"><span>Find</span><span>Pair</span><span>Create</span></div><h3>Pro typography tools</h3><p>Explore the existing tools while we develop ideas for more capable workflows.</p><a class="kfp-link" href="<?php echo esc_url( home_url( '/tools/' ) ); ?>">Explore current tools <span aria-hidden="true">→</span></a><span class="kfp-state">PRO FEATURES IN PLANNING</span></article>
             <article class="kfp-card"><div class="kfp-card-top"><span>03 / CREATE</span><span aria-hidden="true">✦</span></div><div class="kfp-art kfp-create" aria-hidden="true">a <span>→</span> A<span>✦</span></div><h3>Font generator</h3><p>Experiment with sliders, previews, and downloadable test fonts.</p><a class="kfp-link" href="<?php echo esc_url( kreativ_pro_workspace_link( 'geometric' ) ); ?>">Open geometric study <span aria-hidden="true">→</span></a><a class="kfp-link kfp-secondary" href="<?php echo esc_url( kreativ_pro_workspace_link( 'generator' ) ); ?>">Open Roboto Flex prototype <span aria-hidden="true">→</span></a><span class="kfp-state">PRIVATE PROTOTYPES</span></article>
         </div>
+        <section class="kfp-roadmap" aria-labelledby="kfp-roadmap-title">
+            <div class="kfp-section-heading"><div><p class="kfp-kicker">THE ROAD AHEAD</p><h2 id="kfp-roadmap-title">Ideas taking shape.</h2></div><p>Directions to explore as Pro develops. These features are not available yet.</p></div>
+            <div class="kfp-roadmap-list">
+                <article class="kfp-roadmap-item"><span class="kfp-roadmap-number">01</span><div><h3>Original font library</h3><p>Explore a curated collection of Kreativ Font typefaces, with clear licensing and downloads for each release.</p></div><span class="kfp-roadmap-tag">EXPLORING</span></article>
+                <article class="kfp-roadmap-item"><span class="kfp-roadmap-number">02</span><div><h3>A more capable type toolkit</h3><p>Develop workflows for testing, comparing and pairing typography across real projects.</p></div><span class="kfp-roadmap-tag">EXPLORING</span></article>
+                <article class="kfp-roadmap-item"><span class="kfp-roadmap-number">03</span><div><h3>Build your own type</h3><p>Grow the geometric study from its first six characters into a broader, carefully drawn font with adjustable proportions and exports.</p></div><span class="kfp-roadmap-tag">EARLY STUDY</span></article>
+            </div>
+        </section>
         <p class="kfp-footer">PRO IS IN DEVELOPMENT <span>TYPE · TOOLS · POSSIBILITY</span></p>
     </div>
     <?php
