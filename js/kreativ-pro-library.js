@@ -26,3 +26,35 @@
   featureToggles.forEach(input => input.addEventListener('change', update));
   update();
 })();
+
+(() => {
+  document.querySelectorAll('[data-original-font]').forEach(card => {
+    const select = card.querySelector('.kpl-original-style');
+    const preview = card.querySelector('.kpl-original-preview');
+    if (!select || !preview || !window.FontFace) return;
+    const loaded = new Map();
+    async function updateFont() {
+      const option = select.selectedOptions[0];
+      if (!option || !option.dataset.fontUrl) return;
+      const name = `KreativOriginal-${card.dataset.originalFont}-${option.value}`;
+      try {
+        if (!loaded.has(name)) {
+          const face = new FontFace(name, `url(${JSON.stringify(option.dataset.fontUrl)})`);
+          loaded.set(name, face.load().then(font => { document.fonts.add(font); return font; }));
+        }
+        await loaded.get(name);
+        if (select.value === option.value) preview.style.fontFamily = `"${name}", sans-serif`;
+      } catch (_) {
+        loaded.delete(name);
+        preview.setAttribute('aria-label', 'Font preview unavailable');
+      }
+    }
+    select.addEventListener('change', updateFont);
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); updateFont(); }
+      }, {rootMargin: '300px'});
+      observer.observe(card);
+    } else { updateFont(); }
+  });
+})();

@@ -1,0 +1,366 @@
+[
+  {
+    "name": "Dumitra",
+    "slug": "dumitra",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Medium",
+        "coverage": 197,
+        "file": "Dumitra.ttf",
+        "entry": "preview/dumitra/style-1.ttf"
+      }
+    ],
+    "entry": "packages/dumitra.zip"
+  },
+  {
+    "name": "Erini",
+    "slug": "erini",
+    "styles": [
+      {
+        "id": "style-2",
+        "name": "Regular",
+        "coverage": 211,
+        "file": "Erini font.ttf",
+        "entry": "preview/erini/style-2.ttf"
+      },
+      {
+        "id": "style-1",
+        "name": "Bold",
+        "coverage": 211,
+        "file": "Erini Bold font.ttf",
+        "entry": "preview/erini/style-1.ttf"
+      }
+    ],
+    "entry": "packages/erini.zip"
+  },
+  {
+    "name": "GaGoo",
+    "slug": "gagoo",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Medium",
+        "coverage": 104,
+        "file": "GaGoo_by_KreativFont.com.ttf",
+        "entry": "preview/gagoo/style-1.ttf"
+      }
+    ],
+    "entry": "packages/gagoo.zip"
+  },
+  {
+    "name": "GaGoo Pro",
+    "slug": "gagoo-pro",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Normal Regular",
+        "coverage": 111,
+        "file": "GaGoo_Pro.ttf",
+        "entry": "preview/gagoo-pro/style-1.ttf"
+      }
+    ],
+    "entry": "packages/gagoo-pro.zip"
+  },
+  {
+    "name": "Gross",
+    "slug": "gross",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Medium",
+        "coverage": 100,
+        "file": "Gross_by_KreativFont.com.ttf",
+        "entry": "preview/gross/style-1.ttf"
+      }
+    ],
+    "entry": "packages/gross.zip"
+  },
+  {
+    "name": "Handa",
+    "slug": "handa",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Medium",
+        "coverage": 263,
+        "file": "Handa_Pro.ttf",
+        "entry": "preview/handa/style-1.ttf"
+      }
+    ],
+    "entry": "packages/handa.zip"
+  },
+  {
+    "name": "Kreativ Imperfect Bold Serif",
+    "slug": "kreativ-imperfect-bold-serif",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Bold",
+        "coverage": 99,
+        "file": "Kreativ Imperfect Bold Serif.ttf",
+        "entry": "preview/kreativ-imperfect-bold-serif/style-1.ttf"
+      }
+    ],
+    "entry": "packages/kreativ-imperfect-bold-serif.zip"
+  },
+  {
+    "name": "Kreativ Imperfect Display",
+    "slug": "kreativ-imperfect-display",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Book",
+        "coverage": 99,
+        "file": "Kreativ Imperfect Display.ttf",
+        "entry": "preview/kreativ-imperfect-display/style-1.ttf"
+      }
+    ],
+    "entry": "packages/kreativ-imperfect-display.zip"
+  },
+  {
+    "name": "Kreativ Imperfect Italic",
+    "slug": "kreativ-imperfect-italic",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Italic",
+        "coverage": 99,
+        "file": "Kreativ Imperfect Italic.ttf",
+        "entry": "preview/kreativ-imperfect-italic/style-1.ttf"
+      }
+    ],
+    "entry": "packages/kreativ-imperfect-italic.zip"
+  },
+  {
+    "name": "Kreativ Imperfect Narrow",
+    "slug": "kreativ-imperfect-narrow",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Book",
+        "coverage": 99,
+        "file": "Kreativ Imperfect Narrow.ttf",
+        "entry": "preview/kreativ-imperfect-narrow/style-1.ttf"
+      }
+    ],
+    "entry": "packages/kreativ-imperfect-narrow.zip"
+  },
+  {
+    "name": "Kreativ Imperfect Olden",
+    "slug": "kreativ-imperfect-olden",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Book",
+        "coverage": 99,
+        "file": "Kreativ Imperfect Olden.ttf",
+        "entry": "preview/kreativ-imperfect-olden/style-1.ttf"
+      }
+    ],
+    "entry": "packages/kreativ-imperfect-olden.zip"
+  },
+  {
+    "name": "Kreativ Imperfect Serif",
+    "slug": "kreativ-imperfect-serif",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Book",
+        "coverage": 99,
+        "file": "Kreativ Imperfect Serif.ttf",
+        "entry": "preview/kreativ-imperfect-serif/style-1.ttf"
+      }
+    ],
+    "entry": "packages/kreativ-imperfect-serif.zip"
+  },
+  {
+    "name": "Kreativ Imperfect Western",
+    "slug": "kreativ-imperfect-western",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Book",
+        "coverage": 99,
+        "file": "Kreativ Imperfect Western.ttf",
+        "entry": "preview/kreativ-imperfect-western/style-1.ttf"
+      }
+    ],
+    "entry": "packages/kreativ-imperfect-western.zip"
+  },
+  {
+    "name": "Maria",
+    "slug": "maria",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Medium",
+        "coverage": 206,
+        "file": "Maria.ttf",
+        "entry": "preview/maria/style-1.ttf"
+      }
+    ],
+    "entry": "packages/maria.zip"
+  },
+  {
+    "name": "Monomine",
+    "slug": "monomine",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Regular",
+        "coverage": 625,
+        "file": "Monomine.ttf",
+        "entry": "preview/monomine/style-1.ttf"
+      },
+      {
+        "id": "style-2",
+        "name": "Bold",
+        "coverage": 619,
+        "file": "MonomineBold.ttf",
+        "entry": "preview/monomine/style-2.ttf"
+      },
+      {
+        "id": "style-3",
+        "name": "Light",
+        "coverage": 619,
+        "file": "MonomineLight.ttf",
+        "entry": "preview/monomine/style-3.ttf"
+      }
+    ],
+    "entry": "packages/monomine.zip"
+  },
+  {
+    "name": "Muralio",
+    "slug": "muralio",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Regular",
+        "coverage": 203,
+        "file": "Muralio.ttf",
+        "entry": "preview/muralio/style-1.ttf"
+      }
+    ],
+    "entry": "packages/muralio.zip"
+  },
+  {
+    "name": "NewParty",
+    "slug": "newparty",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Regular",
+        "coverage": 419,
+        "file": "NewParty.ttf",
+        "entry": "preview/newparty/style-1.ttf"
+      },
+      {
+        "id": "style-2",
+        "name": "Bold",
+        "coverage": 419,
+        "file": "NewPartyBold.ttf",
+        "entry": "preview/newparty/style-2.ttf"
+      },
+      {
+        "id": "style-3",
+        "name": "Light",
+        "coverage": 419,
+        "file": "NewPartyLight.ttf",
+        "entry": "preview/newparty/style-3.ttf"
+      }
+    ],
+    "entry": "packages/newparty.zip"
+  },
+  {
+    "name": "Oceania",
+    "slug": "oceania",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Medium",
+        "coverage": 195,
+        "file": "Oceania_by_KreativFont.com.ttf",
+        "entry": "preview/oceania/style-1.ttf"
+      }
+    ],
+    "entry": "packages/oceania.zip"
+  },
+  {
+    "name": "Papira",
+    "slug": "papira",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Regular",
+        "coverage": 369,
+        "file": "Papira.ttf",
+        "entry": "preview/papira/style-1.ttf"
+      }
+    ],
+    "entry": "packages/papira.zip"
+  },
+  {
+    "name": "Toranaga",
+    "slug": "toranaga",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Medium",
+        "coverage": 119,
+        "file": "Toranaga_by_KreativFont.com.ttf",
+        "entry": "preview/toranaga/style-1.ttf"
+      }
+    ],
+    "entry": "packages/toranaga.zip"
+  },
+  {
+    "name": "Ultra DM",
+    "slug": "ultra-dm",
+    "styles": [
+      {
+        "id": "style-2",
+        "name": "Ultra",
+        "coverage": 110,
+        "file": "UltraDM_by_KreativFont.com.ttf",
+        "entry": "preview/ultra-dm/style-2.ttf"
+      },
+      {
+        "id": "style-1",
+        "name": "Ultra DM",
+        "coverage": 113,
+        "file": "KF_UltraDM.ttf",
+        "entry": "preview/ultra-dm/style-1.ttf"
+      }
+    ],
+    "entry": "packages/ultra-dm.zip"
+  },
+  {
+    "name": "Andrei Lite 2.0",
+    "slug": "andrei-lite-2-0",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Regular",
+        "coverage": 138,
+        "file": "AndreiLite-Regular.ttf",
+        "entry": "preview/andrei-lite-2-0/style-1.ttf"
+      }
+    ],
+    "entry": "packages/andrei-lite-2-0.zip"
+  },
+  {
+    "name": "Andrei Sketch",
+    "slug": "andrei-sketch",
+    "styles": [
+      {
+        "id": "style-1",
+        "name": "Book",
+        "coverage": 99,
+        "file": "AndreiSketch-Regular.ttf",
+        "entry": "preview/andrei-sketch/style-1.ttf"
+      }
+    ],
+    "entry": "packages/andrei-sketch.zip"
+  }
+]
