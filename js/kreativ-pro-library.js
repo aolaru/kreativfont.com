@@ -1,3 +1,35 @@
+/** Display Fontconfig's language matches without treating them as a shaping guarantee. */
+function kreativLanguageCoverage(target, codes, state) {
+  const previous = target.querySelector('.kpl-language-coverage');
+  const priorSearch = previous && previous.querySelector('input');
+  state = state || (previous ? {open: previous.open, query: priorSearch ? priorSearch.value : ''} : {});
+  target.replaceChildren();
+  if (!Array.isArray(codes)) { target.textContent = 'Language coverage is unavailable for this style.'; return; }
+  const block = document.createElement('details'); block.className = 'kpl-language-coverage'; block.open = Boolean(state.open);
+  const summary = document.createElement('summary'); summary.textContent = `Language coverage · ${codes.length} entries`;
+  const note = document.createElement('p'); note.className = 'kpl-language-note';
+  note.textContent = 'Estimated from Fontconfig’s language character requirements. This checks mapped characters, not shaping or design quality. Languages not listed may still be usable.';
+  const searchLabel = document.createElement('label'); searchLabel.textContent = 'Find a language';
+  const search = document.createElement('input'); search.type = 'search'; search.placeholder = 'Search by name or code'; search.value = state.query || ''; searchLabel.append(search);
+  const list = document.createElement('ul'); list.className = 'kpl-language-list';
+  const empty = document.createElement('p'); empty.className = 'kpl-language-note'; empty.hidden = true;
+  let names;
+  try { names = new Intl.DisplayNames(['en'], {type: 'language'}); } catch (_) { names = null; }
+  const entries = codes.map(code => {
+    let name = code;
+    try { if (names) name = names.of(code) || code; } catch (_) { /* Keep the Fontconfig code. */ }
+    return {code, name};
+  }).sort((a, b) => a.name.localeCompare(b.name) || a.code.localeCompare(b.code));
+  function update() {
+    const query = search.value.trim().toLocaleLowerCase(); list.replaceChildren();
+    const matching = entries.filter(entry => `${entry.name} ${entry.code}`.toLocaleLowerCase().includes(query));
+    matching.forEach(entry => { const item = document.createElement('li'); item.textContent = `${entry.name} (${entry.code})`; list.append(item); });
+    empty.hidden = matching.length !== 0; empty.textContent = query ? 'No matching language entries.' : 'No language entries matched this font.';
+  }
+  search.addEventListener('input', update); update();
+  block.append(summary, note, searchLabel, list, empty); target.append(block);
+}
+
 /** Build one inspector per character set; copy the selected Unicode character itself. */
 function kreativCharacterInspector(scope, mount, glyphClass, onSelect) {
   const inspector = document.createElement('div');
@@ -82,6 +114,12 @@ function kreativCharacterInspector(scope, mount, glyphClass, onSelect) {
     sample.style.fontFeatureSettings = featureToggles.map(input => `'${input.value}' ${input.checked ? 1 : 0}`).join(', ');
     output.value = `${size.value} px`;
   }
+  const languageBox = document.querySelector('.kpl-andrei-languages');
+  let coverage = {};
+  try { if (languageBox) coverage = JSON.parse(languageBox.dataset.coverage); } catch (_) { /* Show an unavailable message. */ }
+  function updateLanguages() { if (languageBox) kreativLanguageCoverage(languageBox, coverage[style.value]); }
+  style.addEventListener('change', updateLanguages);
+  updateLanguages();
   const characters = document.querySelector('.kpl-characters');
   const inspectorMount = characters && characters.querySelector('.kpl-character-inspector-mount');
   if (characters && inspectorMount) kreativCharacterInspector(characters, inspectorMount, 'kpl-font-preview', update);
@@ -100,6 +138,8 @@ function kreativCharacterInspector(scope, mount, glyphClass, onSelect) {
     if (!select || !preview || !details || !panel || !window.FontFace) return;
     const loaded = new Map();
     let analysis = {};
+    let coverage = {};
+    try { coverage = JSON.parse(details.dataset.coverage); } catch (_) { /* Show an unavailable message. */ }
     let selectedCode = null;
     try { analysis = JSON.parse(details.dataset.analysis); } catch (_) { /* Keep preview usable. */ }
     function make(tag, className, value) {
@@ -109,10 +149,16 @@ function kreativCharacterInspector(scope, mount, glyphClass, onSelect) {
       return node;
     }
     function renderAnalysis() {
+      const previousCoverage = panel.querySelector('.kpl-language-coverage');
+      const previousSearch = previousCoverage && previousCoverage.querySelector('input');
+      const languageState = previousCoverage ? {open: previousCoverage.open, query: previousSearch ? previousSearch.value : ''} : {};
       panel.replaceChildren();
       if (!details.open) return;
       const data = analysis[select.value];
       if (!data) { panel.append(make('p', '', 'Character and feature information is unavailable.')); return; }
+      const languageBox = make('div', 'kpl-original-languages');
+      kreativLanguageCoverage(languageBox, coverage[select.value], languageState);
+      panel.append(languageBox);
       const head = make('h4', '', `Character set · ${data.characters.length}`);
       panel.append(head, make('p', 'kpl-original-note', 'Select a group, then choose a character to inspect.'));
       const characterArea = make('div', 'kpl-original-character-area');
