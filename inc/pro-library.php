@@ -1,27 +1,10 @@
 <?php
 /** Andrei Pro's private archive stays outside the web root and is served only to administrators. */
-function kreativ_pro_library_directory() {
-    $parent = defined( 'KREATIV_PRO_PRIVATE_DIR' ) ? KREATIV_PRO_PRIVATE_DIR : dirname( untrailingslashit( ABSPATH ) ) . '/kreativfont-private';
-    $root = realpath( isset( $_SERVER['DOCUMENT_ROOT'] ) ? $_SERVER['DOCUMENT_ROOT'] : '' );
-    $resolved_parent = realpath( dirname( $parent ) );
-    if ( ! $root || ! $resolved_parent || '/' === $root || $resolved_parent === $root || 0 === strpos( $resolved_parent . '/', rtrim( $root, '/' ) . '/' ) || is_link( $parent ) ) {
-        return false;
-    }
-    if ( ! is_dir( $parent ) && ! wp_mkdir_p( $parent ) ) {
-        return false;
-    }
-    $resolved = realpath( $parent );
-    if ( ! $resolved || $resolved === $root || 0 === strpos( $resolved . '/', rtrim( $root, '/' ) . '/' ) ) {
-        return false;
-    }
-    return $resolved;
-}
-function kreativ_pro_library_archive() {
-    $dir = kreativ_pro_library_directory();
-    return $dir ? $dir . '/Andrei-Pro-2.0.zip' : false;
-}
-function kreativ_pro_library_valid_archive( $path ) {
-    return $path && is_file( $path ) && hash_equals( '14b5d4ca6ebbb4e32da54598f522d39c5b1e41338450399557d71f8e25745ec2', hash_file( 'sha256', $path ) );
+function kreativ_pro_library_bytes() {
+    $encoded = get_option( 'kreativ_pro_andrei_archive_v2', '' );
+    if ( ! is_string( $encoded ) || '' === $encoded ) { return false; }
+    $bytes = base64_decode( $encoded, true );
+    return false !== $bytes && hash_equals( '14b5d4ca6ebbb4e32da54598f522d39c5b1e41338450399557d71f8e25745ec2', hash( 'sha256', $bytes ) ) ? $bytes : false;
 }
 function kreativ_pro_library_authorize() {
     nocache_headers();
@@ -35,12 +18,17 @@ function kreativ_pro_library_install() {
     kreativ_pro_library_authorize();
     check_admin_referer( 'kreativ_pro_install_andrei' );
     $file = isset( $_FILES['andrei_archive'] ) ? $_FILES['andrei_archive'] : array();
-    $path = kreativ_pro_library_archive();
-    $result = ! $path ? 'storage' : ( empty( $file['tmp_name'] ) || ! isset( $file['error'] ) || UPLOAD_ERR_OK !== $file['error'] ? 'upload' : ( ! kreativ_pro_library_valid_archive( $file['tmp_name'] ) ? 'checksum' : 'error' ) );
-    if ( $path && ! empty( $file['tmp_name'] ) && isset( $file['error'] ) && UPLOAD_ERR_OK === $file['error'] && is_uploaded_file( $file['tmp_name'] ) && kreativ_pro_library_valid_archive( $file['tmp_name'] ) && ( ! file_exists( $path ) || kreativ_pro_library_valid_archive( $path ) ) ) {
-        if ( kreativ_pro_library_valid_archive( $path ) || move_uploaded_file( $file['tmp_name'], $path ) ) {
-            chmod( $path, 0600 );
-            $result = 'installed';
+    $result = 'upload';
+    if ( ! empty( $file['tmp_name'] ) && isset( $file['error'] ) && UPLOAD_ERR_OK === $file['error'] && is_uploaded_file( $file['tmp_name'] ) ) {
+        $bytes = file_get_contents( $file['tmp_name'] );
+        $result = 'checksum';
+        if ( false !== $bytes && hash_equals( '14b5d4ca6ebbb4e32da54598f522d39c5b1e41338450399557d71f8e25745ec2', hash( 'sha256', $bytes ) ) ) {
+            $existing = get_option( 'kreativ_pro_andrei_archive_v2', '' );
+            $result = 'error';
+            if ( '' === $existing || kreativ_pro_library_bytes() !== false ) {
+                update_option( 'kreativ_pro_andrei_archive_v2', base64_encode( $bytes ), false );
+                if ( kreativ_pro_library_bytes() !== false ) { $result = 'installed'; }
+            }
         }
     }
     wp_safe_redirect( add_query_arg( 'library_setup', $result, home_url( '/pro/library/' ) ) );
@@ -50,28 +38,40 @@ add_action( 'admin_post_kreativ_pro_install_andrei', 'kreativ_pro_library_instal
 function kreativ_pro_library_resource() {
     kreativ_pro_library_authorize();
     check_admin_referer( 'kreativ_pro_andrei_resource' );
-    $path = kreativ_pro_library_archive();
-    if ( ! kreativ_pro_library_valid_archive( $path ) ) {
+    $bytes = kreativ_pro_library_bytes();
+    if ( false === $bytes ) {
         wp_die( esc_html__( 'The Andrei Pro release package is unavailable.', 'kreativfont' ), '', array( 'response' => 404 ) );
     }
     $resource = isset( $_GET['resource'] ) ? sanitize_key( wp_unslash( $_GET['resource'] ) ) : '';
     if ( 'download' === $resource ) {
         header( 'Content-Type: application/zip' );
         header( 'Content-Disposition: attachment; filename="Andrei-Pro-2.0.zip"' );
-        header( 'Content-Length: ' . filesize( $path ) );
-        readfile( $path );
+        header( 'Content-Length: ' . strlen( $bytes ) );
+        echo $bytes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- binary archive data.
         exit;
     }
     $styles = array( 'regular' => 'Regular', 'bold' => 'Bold', 'italic' => 'Italic' );
     if ( ! isset( $styles[ $resource ] ) || ! class_exists( 'ZipArchive' ) ) {
         wp_die( esc_html__( 'The requested font preview is unavailable.', 'kreativfont' ), '', array( 'response' => 404 ) );
     }
+    $temp_dir = realpath( sys_get_temp_dir() );
+    $web_root = realpath( isset( $_SERVER['DOCUMENT_ROOT'] ) ? $_SERVER['DOCUMENT_ROOT'] : '' );
+    if ( ! $temp_dir || ! $web_root || '/' === $web_root || $temp_dir === $web_root || 0 === strpos( $temp_dir . '/', rtrim( $web_root, '/' ) . '/' ) ) {
+        wp_die( esc_html__( 'Private temporary storage is unavailable.', 'kreativfont' ), '', array( 'response' => 500 ) );
+    }
+    $temp = tempnam( $temp_dir, 'kfp-' );
+    if ( ! $temp || false === file_put_contents( $temp, $bytes ) ) {
+        if ( $temp ) { unlink( $temp ); }
+        wp_die( esc_html__( 'The font preview could not be prepared.', 'kreativfont' ), '', array( 'response' => 500 ) );
+    }
     $zip = new ZipArchive();
-    if ( true !== $zip->open( $path ) ) {
+    if ( true !== $zip->open( $temp ) ) {
+        unlink( $temp );
         wp_die( esc_html__( 'The font archive could not be opened.', 'kreativfont' ), '', array( 'response' => 500 ) );
     }
     $font = $zip->getFromName( 'Andrei-Pro-2.0/webfonts/AndreiPro-' . $styles[ $resource ] . '.woff2' );
     $zip->close();
+    unlink( $temp );
     if ( false === $font ) {
         wp_die( esc_html__( 'The requested font preview is unavailable.', 'kreativfont' ), '', array( 'response' => 404 ) );
     }
@@ -87,14 +87,14 @@ function kreativ_pro_library_resource_url( $resource ) {
 }
 function kreativ_pro_library_page() {
     if ( ! current_user_can( 'manage_options' ) ) { wp_die( '', '', array( 'response' => 403 ) ); }
-    $ready = kreativ_pro_library_valid_archive( kreativ_pro_library_archive() );
+    $ready = false !== kreativ_pro_library_bytes();
     $preview_ready = $ready && class_exists( 'ZipArchive' );
     ?>
     <div class="kpl-page">
       <a class="kpl-back" href="<?php echo esc_url( home_url( '/pro/' ) ); ?>">← Pro workspace</a>
       <header class="kpl-hero"><div><p class="kpl-eyebrow">KREATIV FONT PRO / FONT LIBRARY</p><h1>Andrei <em>Pro.</em></h1><p>A distinctive typeface for expressive ideas. Explore the original family and its three styles.</p><span class="kpl-badge">PRIVATE ADMINISTRATOR PREVIEW</span></div><div class="kpl-hero-art" aria-hidden="true">Aa<span>.</span></div></header>
       <?php if ( ! $ready ) : ?>
-      <section class="kpl-setup"><h2>Set up the release package</h2><p>Upload the original Andrei-Pro-2.0.zip to enable previews and downloads. It will be stored outside the public web directory.</p><?php $setup_status = isset( $_GET['library_setup'] ) ? sanitize_key( wp_unslash( $_GET['library_setup'] ) ) : ''; $setup_errors = array( 'storage' => 'Private storage is unavailable or cannot be created outside the web directory.', 'upload' => 'The server did not receive the package. Check its upload size limit.', 'checksum' => 'The uploaded file does not match the original Andrei Pro 2.0 package.', 'error' => 'The package could not be saved to private storage.' ); if ( isset( $setup_errors[ $setup_status ] ) ) : ?><p role="alert"><?php echo esc_html( $setup_errors[ $setup_status ] ); ?></p><?php endif; ?><form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" enctype="multipart/form-data"><input type="hidden" name="action" value="kreativ_pro_install_andrei"><?php wp_nonce_field( 'kreativ_pro_install_andrei' ); ?><label for="kpl-archive">Andrei Pro 2.0 release ZIP</label><input id="kpl-archive" name="andrei_archive" type="file" accept=".zip,application/zip" required><button type="submit">Install private package</button></form></section>
+      <section class="kpl-setup"><h2>Set up the release package</h2><p>Upload the original Andrei-Pro-2.0.zip to enable previews and downloads. It will be stored in private site storage, outside the public web directory.</p><?php $setup_status = isset( $_GET['library_setup'] ) ? sanitize_key( wp_unslash( $_GET['library_setup'] ) ) : ''; $setup_errors = array( 'storage' => 'Private storage is unavailable or cannot be created outside the web directory.', 'upload' => 'The server did not receive the package. Check its upload size limit.', 'checksum' => 'The uploaded file does not match the original Andrei Pro 2.0 package.', 'error' => 'The package could not be saved to private storage.' ); if ( isset( $setup_errors[ $setup_status ] ) ) : ?><p role="alert"><?php echo esc_html( $setup_errors[ $setup_status ] ); ?></p><?php endif; ?><form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" enctype="multipart/form-data"><input type="hidden" name="action" value="kreativ_pro_install_andrei"><?php wp_nonce_field( 'kreativ_pro_install_andrei' ); ?><label for="kpl-archive">Andrei Pro 2.0 release ZIP</label><input id="kpl-archive" name="andrei_archive" type="file" accept=".zip,application/zip" required><button type="submit">Install private package</button></form></section>
       <?php elseif ( ! $preview_ready ) : ?><p class="kpl-notice" role="status">The package is ready to download. Font previews require the server’s PHP ZIP extension.</p><?php endif; ?>
       <?php if ( $preview_ready ) : ?><style>
       @font-face{font-family:AndreiProPrivate;src:url('<?php echo esc_url( kreativ_pro_library_resource_url( 'regular' ) ); ?>') format('woff2');font-weight:400;font-style:normal;font-display:swap}
