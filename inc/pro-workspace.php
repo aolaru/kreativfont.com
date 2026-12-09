@@ -31,6 +31,10 @@ function kreativ_pro_workspace_page() {
             <article class="kfp-card"><div class="kfp-card-top"><span>02 / TOOLS</span><span aria-hidden="true">↗</span></div><div class="kfp-art kfp-tools" aria-hidden="true"><span>Find</span><span>Pair</span><span>Create</span></div><h3>Pro typography tools</h3><p>Create graphics, compare typefaces, and find names for your next font family.</p><a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/fancy-text/' ) ); ?>">Open Fancy Text Pro <span aria-hidden="true">→</span></a><a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/pairing/' ) ); ?>">Open Font Pairing Pro <span aria-hidden="true">→</span></a><a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/naming/' ) ); ?>">Open Font Name Pro <span aria-hidden="true">→</span></a><a class="kfp-link kfp-secondary" href="<?php echo esc_url( home_url( '/tools/' ) ); ?>">Explore free tools →</a><span class="kfp-state">PRIVATE PREVIEW</span></article>
             <article class="kfp-card"><div class="kfp-card-top"><span>03 / CREATE</span><span aria-hidden="true">✦</span></div><div class="kfp-art kfp-create" aria-hidden="true">a <span>→</span> A<span>✦</span></div><h3>Font generator</h3><p>Experiment with sliders, previews, and downloadable test fonts.</p><a class="kfp-link" href="<?php echo esc_url( kreativ_pro_workspace_link( 'geometric' ) ); ?>">Open geometric study <span aria-hidden="true">→</span></a><a class="kfp-link kfp-secondary" href="<?php echo esc_url( kreativ_pro_workspace_link( 'generator' ) ); ?>">Open Roboto Flex prototype <span aria-hidden="true">→</span></a><span class="kfp-state">PRIVATE PROTOTYPES</span></article>
         </div>
+        <section class="kfp-offer" aria-labelledby="kfp-offer-title">
+            <div><p class="kfp-kicker">FOUNDING OFFER · ADMIN PREVIEW</p><h2 id="kfp-offer-title">Pro, for good.</h2><p>One payment gives you ongoing access to Kreativ Font Pro, including future fonts and products.</p><p class="kfp-offer-note">Preview only. Checkout and member access are not yet active.</p></div>
+            <div class="kfp-offer-price"><span>ONE-TIME PAYMENT</span><strong>€29</strong><span>NO SUBSCRIPTION</span></div>
+        </section>
         <section class="kfp-roadmap" aria-labelledby="kfp-roadmap-title">
             <div class="kfp-section-heading"><div><p class="kfp-kicker">THE ROAD AHEAD</p><h2 id="kfp-roadmap-title">Ideas taking shape.</h2></div><p>Explore what is available now and where the workspace is heading.</p></div>
             <div class="kfp-roadmap-list">
@@ -51,7 +55,7 @@ function kreativ_pro_front_route() {
     $base_path = '/' . trim( (string) $base_path, '/' );
     $base_path = '/' === $base_path ? '' : $base_path;
     $path = rtrim( (string) $request_path, '/' );
-    $routes = array( $base_path . '/pro' => 'overview', $base_path . '/pro/geometric' => 'geometric', $base_path . '/pro/generator' => 'generator', $base_path . '/pro/library' => 'library', $base_path . '/pro/fancy-text' => 'fancy-text', $base_path . '/pro/pairing' => 'pairing', $base_path . '/pro/naming' => 'naming' );
+    $routes = array( $base_path . '/pro' => 'landing', $base_path . '/pro/workspace' => 'overview', $base_path . '/pro/geometric' => 'geometric', $base_path . '/pro/generator' => 'generator', $base_path . '/pro/library' => 'library', $base_path . '/pro/fancy-text' => 'fancy-text', $base_path . '/pro/pairing' => 'pairing', $base_path . '/pro/naming' => 'naming' );
     return $routes[ $path ] ?? '';
 }
 
@@ -70,7 +74,7 @@ function kreativ_pro_front_no_cache() {
 add_action( 'init', 'kreativ_pro_front_no_cache', 0 );
 
 function kreativ_pro_front_navigation( $items, $args ) {
-    if ( isset( $args->theme_location ) && 'primary' === $args->theme_location && current_user_can( 'manage_options' ) ) {
+    if ( isset( $args->theme_location ) && 'primary' === $args->theme_location ) {
         $items .= '<li class="menu-item kreativ-pro-nav"><a href="' . esc_url( home_url( '/pro/' ) ) . '">PRO</a></li>';
     }
     return $items;
@@ -79,11 +83,13 @@ add_filter( 'wp_nav_menu_items', 'kreativ_pro_front_navigation', 10, 2 );
 
 function kreativ_pro_front_assets() {
     $route = kreativ_pro_front_route();
-    if ( ! $route || ! current_user_can( 'manage_options' ) ) {
+    if ( ! $route || ( 'landing' !== $route && ! current_user_can( 'manage_options' ) ) ) {
         return;
     }
     $uri = get_template_directory_uri();
-    if ( 'overview' === $route ) {
+    if ( 'landing' === $route ) {
+        wp_enqueue_style( 'kreativ-pro-landing', $uri . '/css/kreativ-pro-landing.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-landing.css' ) );
+    } elseif ( 'overview' === $route ) {
         wp_enqueue_style( 'kreativ-pro-workspace', $uri . '/css/kreativ-pro-workspace.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-workspace.css' ) );
     } elseif ( 'library' === $route ) {
         wp_enqueue_style( 'kreativ-pro-library', $uri . '/css/kreativ-pro-library.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-library.css' ) );
@@ -117,8 +123,17 @@ function kreativ_pro_front_render() {
     }
     nocache_headers();
     header( 'X-Robots-Tag: noindex, nofollow', true );
+    if ( 'landing' === $route ) {
+        global $wp_query;
+        $wp_query->is_404 = false;
+        status_header( 200 );
+        get_header();
+        require __DIR__ . '/pro-landing.php';
+        get_footer();
+        exit;
+    }
     if ( ! is_user_logged_in() ) {
-        $paths = array( 'overview' => '/pro/', 'geometric' => '/pro/geometric/', 'generator' => '/pro/generator/', 'library' => '/pro/library/', 'fancy-text' => '/pro/fancy-text/', 'pairing' => '/pro/pairing/', 'naming' => '/pro/naming/' );
+        $paths = array( 'overview' => '/pro/workspace/', 'geometric' => '/pro/geometric/', 'generator' => '/pro/generator/', 'library' => '/pro/library/', 'fancy-text' => '/pro/fancy-text/', 'pairing' => '/pro/pairing/', 'naming' => '/pro/naming/' );
         wp_safe_redirect( wp_login_url( home_url( $paths[ $route ] ) ) );
         exit;
     }

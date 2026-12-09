@@ -5,7 +5,7 @@ function kreativ_pro_fancy_text_page() {
     $andrei_ready = false !== kreativ_pro_library_bytes();
     ?>
     <main class="kftpro" id="kftpro">
-      <a class="kftpro-back" href="<?php echo esc_url( home_url( '/pro/' ) ); ?>">← Pro workspace</a>
+      <a class="kftpro-back" href="<?php echo esc_url( home_url( '/pro/workspace/' ) ); ?>">← Pro workspace</a>
       <header class="kftpro-header"><p>PRO TYPOGRAPHY TOOLS / 01</p><h1>Fancy Text <em>Pro.</em></h1><p>Create expressive text for sharing, or make a graphic with your original fonts.</p><span>ADMINISTRATOR PREVIEW</span></header>
       <div class="kftpro-layout">
         <section class="kftpro-controls" aria-labelledby="kftpro-compose"><h2 id="kftpro-compose">Make something yours.</h2>

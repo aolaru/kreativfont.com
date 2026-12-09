@@ -20,7 +20,7 @@ function kreativ_pro_pairing_page() {
     $fonts = kreativ_pro_pairing_options();
     ?>
     <main class="kpp" id="kpp-studio">
-      <a class="kpp-back" href="<?php echo esc_url( home_url( '/pro/' ) ); ?>">← Pro workspace</a>
+      <a class="kpp-back" href="<?php echo esc_url( home_url( '/pro/workspace/' ) ); ?>">← Pro workspace</a>
       <header class="kpp-header"><p>PRO TYPOGRAPHY TOOLS / 02</p><h1>Font Pairing <em>Pro.</em></h1><p>Bring your original fonts together and see how they work in context.</p><span>ADMINISTRATOR PREVIEW</span></header>
       <?php if ( ! $fonts ) : ?><div class="kpp-empty"><h2>Your font library is empty.</h2><p>Install your fonts in the private library to start pairing.</p><a href="<?php echo esc_url( home_url( '/pro/library/' ) ); ?>">Open font library →</a></div><?php else : ?>
       <div class="kpp-grid"><section class="kpp-controls" aria-labelledby="kpp-settings-title"><h2 id="kpp-settings-title">Build your pairing.</h2><p class="kpp-help">Choose a style for each role and edit the sample to suit your project.</p>
