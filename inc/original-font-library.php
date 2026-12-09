@@ -22,7 +22,7 @@ function kreativ_original_family( $slug ) {
 }
 function kreativ_original_key( $slug ) { return 'kreativ_original_font_' . $slug; }
 function kreativ_original_install() {
-    kreativ_pro_library_authorize();
+    kreativ_pro_library_authorize( true );
     check_admin_referer( 'kreativ_original_install' );
     $file = isset( $_FILES['original_archive'] ) ? $_FILES['original_archive'] : array();
     $status = 'upload';
@@ -104,8 +104,8 @@ function kreativ_original_library_section() {
     foreach ( $catalog as $family ) { if ( is_array( get_option( kreativ_original_key( $family['slug'] ), false ) ) ) { ++$installed; } }
     ?>
     <section class="kpl-originals" aria-labelledby="kpl-originals-title">
-      <div class="kpl-section-top"><div><p class="kpl-eyebrow">YOUR ORIGINAL FONTS</p><h2 id="kpl-originals-title">The wider collection.</h2></div><p>Explore your original font files and their available styles. These reference copies are private to administrators.</p></div>
-      <?php if ( $installed < count( $catalog ) ) : ?>
+      <div class="kpl-section-top"><div><p class="kpl-eyebrow">ORIGINAL FONTS</p><h2 id="kpl-originals-title">The wider collection.</h2></div><p>Explore the original font collection and available styles.</p></div>
+      <?php if ( $installed < count( $catalog ) && current_user_can( 'manage_options' ) ) : ?>
       <div class="kpl-setup"><h3>Install the private collection</h3><p>Upload the prepared original-font collection ZIP to enable the font previews and individual downloads. <?php echo esc_html( $installed . ' of ' . count( $catalog ) ); ?> installed.</p>
         <?php $state = isset( $_GET['original_setup'] ) ? sanitize_key( wp_unslash( $_GET['original_setup'] ) ) : ''; if ( $state && 'installed' !== $state ) : ?><p role="alert">The collection could not be installed (<?php echo esc_html( $state ); ?>). Check the package and server upload limit.</p><?php endif; ?>
         <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" enctype="multipart/form-data"><input type="hidden" name="action" value="kreativ_original_install"><?php wp_nonce_field( 'kreativ_original_install' ); ?><label>Original font collection ZIP <input type="file" name="original_archive" accept=".zip,application/zip" required></label> <button type="submit">Install private collection</button></form></div>

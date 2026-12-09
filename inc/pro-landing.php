@@ -12,6 +12,6 @@
       <article><span class="kpro-number">03 / THE POSSIBILITIES</span><div class="kpro-card-art kpro-art-create" aria-hidden="true">a <span>→</span> A<span>✦</span></div><h3>More to come</h3><p>Explore early font generator studies as Pro grows. Future fonts and products are included in your purchase.</p></article>
     </div></section>
     <section class="kpro-offer" aria-labelledby="kpro-offer-title"><div><p class="kpro-eyebrow">THE FOUNDING OFFER</p><h2 id="kpro-offer-title">Pay once.<br><em>Create more.</em></h2><p>Get Pro for a one-time payment, with future fonts and products included. No recurring subscription.</p></div><div class="kpro-price"><span>ONE-TIME PAYMENT</span><strong>€29</strong><span>PRO ACCESS · NO SUBSCRIPTION</span><button type="button" disabled>Checkout coming soon</button><small>Pro is being prepared for launch.</small></div></section>
-    <div class="kpro-end"><span>TYPE · TOOLS · POSSIBILITY</span><?php if ( current_user_can( 'manage_options' ) ) : ?><a href="<?php echo esc_url( home_url( '/pro/workspace/' ) ); ?>">Open administrator workspace →</a><?php else : ?><a href="<?php echo esc_url( home_url( '/tools/' ) ); ?>">Explore free tools →</a><?php endif; ?></div>
+    <div class="kpro-end"><span>TYPE · TOOLS · POSSIBILITY</span><?php if ( kreativ_pro_has_access() ) : ?><a href="<?php echo esc_url( home_url( '/pro/workspace/' ) ); ?>">Open Pro workspace →</a><?php else : ?><a href="<?php echo esc_url( wp_login_url( home_url( '/pro/workspace/' ) ) ); ?>">Member sign in →</a><?php endif; ?></div>
   </div>
 </main>

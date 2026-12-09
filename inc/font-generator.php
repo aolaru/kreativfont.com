@@ -34,7 +34,7 @@ function kreativ_font_generator_assets( $hook ) {
 add_action( 'admin_enqueue_scripts', 'kreativ_font_generator_assets' );
 
 function kreativ_font_generator_admin_page() {
-    if ( ! current_user_can( 'manage_options' ) ) {
+    if ( ! kreativ_pro_has_access() || ( is_admin() && ! current_user_can( 'manage_options' ) ) ) {
         wp_die( esc_html__( 'You are not allowed to access this page.', 'kreativfont' ), '', array( 'response' => 403 ) );
     }
     nocache_headers();
@@ -72,7 +72,7 @@ function kreativ_font_generator_admin_page() {
 }
 
 function kreativ_geometric_study_admin_page() {
-    if ( ! current_user_can( 'manage_options' ) ) {
+    if ( ! kreativ_pro_has_access() || ( is_admin() && ! current_user_can( 'manage_options' ) ) ) {
         wp_die( esc_html__( 'You are not allowed to access this page.', 'kreativfont' ), '', array( 'response' => 403 ) );
     }
     nocache_headers();
