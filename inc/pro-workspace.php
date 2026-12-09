@@ -22,7 +22,7 @@ function kreativ_pro_workspace_page() {
     }
     nocache_headers();
     ?>
-    <div class="wrap kfp-workspace">
+    <div class="wrap kfp-workspace<?php echo is_admin() ? '' : ' kfp-front'; ?>">
         <header class="kfp-top"><span>KREATIV FONT <b>PRO</b></span><span>PRIVATE WORKSPACE</span></header>
         <section class="kfp-intro"><p class="kfp-kicker">YOUR PRIVATE CREATIVE WORKSPACE</p><h1>Make more with <em>type.</em></h1><p>Explore your original font collection, create typography, and develop ideas in one place.</p><span class="kfp-pill">ADMINISTRATOR PREVIEW</span></section>
         <div class="kfp-section-heading"><div><p class="kfp-kicker">YOUR PRO WORKSPACE</p><h2>Three ways to create.</h2></div><p>Your fonts and tools are ready to explore in this private preview.</p></div>
