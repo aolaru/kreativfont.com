@@ -1,0 +1,72 @@
+KREATIV FONT PRO - LIFETIME FONT LICENSE
+Pro edition | 10 December 2026
+
+OWNER AND CONTACT
+Andrei Olaru / Kreativ Font owns the original Kreativ Font software covered
+by this license. Website: https://kreativfont.com. Support and written
+extensions: info@kreativfont.com. Copyright (c) Andrei Olaru / Kreativ Font.
+All rights reserved.
+
+GRANT AND USERS
+When you purchase Kreativ Font Pro, the owner grants you a non-exclusive,
+ongoing license to use original Kreativ Font files obtained through Pro under
+these terms. The licensee is the buyer or the organisation for which the
+purchase is made. Up to five named users within one licensee organisation
+may install the desktop fonts on devices they use. Backup copies are
+permitted. The owner retains ownership of the font software.
+
+LIFETIME PRO ACCESS
+Kreativ Font Pro is a one-time purchase, not a recurring subscription. Your
+Pro purchase includes ongoing access to the Pro library, re-downloads,
+future fonts and future Pro products. Keep your purchase record and copies
+of your downloads and their licenses. Applicable mandatory rights remain
+in effect.
+
+COMMERCIAL DESIGN OUTPUT
+Personal and commercial graphics, logos, print, packaging, advertisements,
+videos and merchandise are permitted. You may deliver flattened graphics
+or outlined artwork to clients. Clients that install the font or edit live
+text using it need their own license. Do not supply clients the font files
+unless separate written rights permit this.
+
+PDF EMBEDDING
+Subset embedding in PDFs for viewing and printing is permitted, with
+reasonable measures against font extraction or editable reuse. This does
+not permit products whose purpose is to supply fonts or editable lettering,
+or font-containing editable templates. E-book font embedding requires a
+written extension. Flattened artwork remains permitted.
+
+WEBFONTS
+Where webfont files are supplied for a family, use them for live text on up
+to three domains owned or controlled by the licensee, with up to 100,000
+combined monthly pageviews. Development-only staging subdomains do not add
+a domain. Keep a record of the licensed domains with your license records.
+Do not host downloadable desktop font files or run a font distribution
+service. Use reasonable measures against unrelated reuse. Ordinary browser
+delivery is permitted. Request a written extension before adding more
+domains or sustained traffic beyond the allowance.
+
+USES REQUIRING WRITTEN RIGHTS
+More than five users, app/game/software or e-book font embedding, editable
+templates/themes, online design tools, server-rendering services and custom
+font distribution require separate written permission.
+
+RESTRICTIONS
+Do not sell, share, sublicense or redistribute original or modified font
+files except as expressly permitted in writing. Do not remove ownership
+notices or claim the font software as your own. Converting lettering to
+outlines and modifying your artwork is permitted. The grant depends on
+compliance with these terms.
+
+OTHER LICENSES AND EARLIER DOWNLOADS
+This Pro license applies to original Kreativ Font files obtained through
+the lifetime Pro offer. For those copies it supersedes conflicting legacy
+package notices, including personal-use-only notices. An earlier license
+remains valid for the files and uses it covered. Third-party fonts and
+components remain subject to their own licenses.
+
+SUPPORT AND CONSUMER RIGHTS
+Contact info@kreativfont.com about defective files, inaccurate descriptions
+or licensing questions. Repairs, replacements and refunds must comply with
+applicable mandatory consumer rights. Nothing here excludes or limits those
+rights.

@@ -86,6 +86,10 @@ function kreativ_original_resource() {
     }
     $bytes = is_string( $encoded ) ? base64_decode( $encoded, true ) : false;
     if ( false === $bytes ) { wp_die( 'Font unavailable.', '', array( 'response' => 404 ) ); }
+    if ( 'download' === $kind ) {
+        $bytes = kreativ_pro_lifetime_package( $bytes, false, $slug );
+        if ( false === $bytes ) { wp_die( 'The licensed release could not be prepared.', '', array( 'response' => 500 ) ); }
+    }
     header( 'Content-Length: ' . strlen( $bytes ) );
     echo $bytes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- binary font data.
     exit;

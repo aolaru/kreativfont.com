@@ -45,6 +45,8 @@ function kreativ_pro_library_resource() {
     }
     $resource = isset( $_GET['resource'] ) ? sanitize_key( wp_unslash( $_GET['resource'] ) ) : '';
     if ( 'download' === $resource ) {
+        $bytes = kreativ_pro_lifetime_package( $bytes, true );
+        if ( false === $bytes ) { wp_die( esc_html__( 'The licensed release could not be prepared.', 'kreativfont' ), '', array( 'response' => 500 ) ); }
         header( 'Content-Type: application/zip' );
         header( 'Content-Disposition: attachment; filename="Andrei-Pro-2.0.zip"' );
         header( 'Content-Length: ' . strlen( $bytes ) );
