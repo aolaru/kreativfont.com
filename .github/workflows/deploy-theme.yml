@@ -1,40 +1,97 @@
 name: Deploy Theme
+
 on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
+
+concurrency:
+  group: deploy-theme-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
+
 jobs:
-  review:
+  validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Install SFTP client
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends lftp
-      - name: Download live theme for read-only comparison
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate theme
+        run: |
+          find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n 1 php -l
+          node --check assets/assets/components/init.js
+          find js -maxdepth 1 -type f -name '*.js' -print0 | xargs -0 -r -n 1 node --check
+          node scripts/test-cj-impressions.cjs
+          php scripts/test-cj-enqueue.php
+          php scripts/test-search-ranking.php
+          php scripts/test-font-licensing.php
+          php scripts/test-identifier-layout.php
+          php scripts/test-fancy-text-layout.php
+          php scripts/test-tools-layout.php
+          php scripts/test-ads.php
+          php -l scripts/audit-production.php
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      WP_REMOTE_PATH: /htdocs/wp-content/themes/kreativfont.com/
+      WP_ROOT_PATH: /htdocs/
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate deployment secrets
         env:
           WP_SSH_HOST: ${{ secrets.WP_SSH_HOST }}
           WP_SSH_PORT: ${{ secrets.WP_SSH_PORT }}
           WP_SSH_USER: ${{ secrets.WP_SSH_USER }}
           WP_SSH_PASSWORD: ${{ secrets.WP_SSH_PASSWORD }}
         run: |
-          mkdir -p /tmp/kf-live-review
-          timeout 9m lftp -u "${WP_SSH_USER},${WP_SSH_PASSWORD}" -e 'set cmd:fail-exit yes; set sftp:auto-confirm yes; set net:max-retries 2; set net:timeout 20; mirror --parallel=4 /htdocs/wp-content/themes/kreativfont.com/ /tmp/kf-live-review/; bye' "sftp://${WP_SSH_HOST}:${WP_SSH_PORT}"
-      - name: Compare live theme with committed theme
+          test -n "${WP_SSH_HOST}" || { echo "Missing WP_SSH_HOST"; exit 1; }
+          test -n "${WP_SSH_PORT}" || { echo "Missing WP_SSH_PORT"; exit 1; }
+          test -n "${WP_SSH_USER}" || { echo "Missing WP_SSH_USER"; exit 1; }
+          test -n "${WP_SSH_PASSWORD}" || { echo "Missing WP_SSH_PASSWORD"; exit 1; }
+          test -n "${WP_REMOTE_PATH}" || { echo "Missing WP_REMOTE_PATH"; exit 1; }
+          test -n "${WP_ROOT_PATH}" || { echo "Missing WP_ROOT_PATH"; exit 1; }
+
+      - name: Install deployment dependencies
         run: |
-          python3 - <<'PY'
-          import os, subprocess, hashlib
-          from pathlib import Path
-          root=Path('.'); live=Path('/tmp/kf-live-review')
-          tracked=subprocess.check_output(['git','ls-files','-z']).decode().split('\0')
-          def included(p):
-              return bool(p) and not p.startswith(('.git/', '.github/', 'scripts/')) and p not in ('.gitignore', 'README.md', 'robots.txt')
-          expected={p for p in tracked if included(p)}
-          actual={str(p.relative_to(live)) for p in live.rglob('*') if p.is_file() and included(str(p.relative_to(live)))}
-          def digest(p): return hashlib.sha256(p.read_bytes()).digest()
-          extra=sorted(actual-expected); missing=sorted(expected-actual)
-          changed=sorted(p for p in actual & expected if digest(root/p)!=digest(live/p))
-          print('LIVE_ONLY:', len(extra)); print('\n'.join(extra))
-          print('MISSING_LIVE:', len(missing)); print('\n'.join(missing))
-          print('DIFFERENT:', len(changed)); print('\n'.join(changed))
-          PY
+          timeout 5m sudo apt-get update -qq
+          timeout 5m sudo apt-get install -y --no-install-recommends lftp php-curl php-xml
+
+      - name: Deploy theme over SFTP
+        env:
+          WP_SSH_HOST: ${{ secrets.WP_SSH_HOST }}
+          WP_SSH_PORT: ${{ secrets.WP_SSH_PORT }}
+          WP_SSH_USER: ${{ secrets.WP_SSH_USER }}
+          WP_SSH_PASSWORD: ${{ secrets.WP_SSH_PASSWORD }}
+        run: |
+          timeout --signal=TERM --kill-after=15s 5m lftp \
+            -u "${WP_SSH_USER},${WP_SSH_PASSWORD}" \
+            -e "set cmd:fail-exit yes; set sftp:auto-confirm yes; set net:max-retries 2; set net:timeout 20; set net:reconnect-interval-base 2; set net:reconnect-interval-max 8; mirror --reverse --delete --verbose=1 --only-newer --exclude-glob .git/ --exclude-glob .git/** --exclude-glob .github/ --exclude-glob .github/** --exclude-glob scripts/ --exclude-glob scripts/** --exclude .gitignore --exclude README.md --exclude robots.txt ./ ${WP_REMOTE_PATH}; put robots.txt -o ${WP_ROOT_PATH}robots.txt; bye" \
+            "sftp://${WP_SSH_HOST}:${WP_SSH_PORT}"
+
+      - name: Verify deployed asset
+        run: |
+          expected_sha256="$(sha256sum assets/assets/components/init.js | awk '{print $1}')"
+          deployed_sha256="$(curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 --retry 2 --retry-all-errors "https://kreativfont.com/wp-content/themes/kreativfont.com/assets/assets/components/init.js?deploy_check=${GITHUB_SHA}" | sha256sum | awk '{print $1}')"
+          test "${deployed_sha256}" = "${expected_sha256}" || {
+            echo "Deployed init.js does not match this revision."
+            exit 1
+          }
+
+      - name: Audit production
+        run: timeout 12m php scripts/audit-production.php "https://kreativfont.com" "${GITHUB_SHA}"
