@@ -40,3 +40,16 @@ function kreativ_remove_legacy_ad_unit( $content ) {
     return null === $cleaned ? $content : $cleaned;
 }
 add_filter( 'the_content', 'kreativ_remove_legacy_ad_unit', 1 );
+
+/** Give SureCart's dynamically bound cart image an empty fallback until it is populated. */
+function kreativ_surecart_cart_image_alt( $content ) {
+    if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) { return $content; }
+    $html = new WP_HTML_Tag_Processor( $content );
+    while ( $html->next_tag( 'img' ) ) {
+        if ( null === $html->get_attribute( 'alt' ) && 'context.line_item.image.alt' === $html->get_attribute( 'data-wp-bind--alt' ) ) {
+            $html->set_attribute( 'alt', '' );
+        }
+    }
+    return $html->get_updated_html();
+}
+add_filter( 'render_block_surecart/cart-line-item-image', 'kreativ_surecart_cart_image_alt' );
