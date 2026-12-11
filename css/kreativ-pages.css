@@ -2066,3 +2066,23 @@ body.dark-mode .kreativ-search-refinement-clear:hover,
 body.dark-mode .kreativ-search-refinement-clear:focus {
     color: #ffffff;
 }
+
+/* The Pro Lifetime product grants a single membership. */
+body.single-sc_product.postid-237073 .wp-block-surecart-product-save-button,
+body.single-sc_product.postid-237073 .wp-block-surecart-product-quantity,
+body.single-sc_product.postid-237073 .wp-block-surecart-product-buy-button[data-wp-context*='"addToCart":true'],
+body.single-sc_product.postid-237073 #sc-saved-items-picker:not([open]) {
+    display: none;
+}
+
+body.single-sc_product.postid-237073 .wp-block-surecart-product-buy-button.is-style-outline > .wp-block-button__link[data-wp-on--click="callbacks.redirectToCheckout"] {
+    background-color: var(--kf-primary, #4f46e5);
+    border-color: var(--kf-primary, #4f46e5);
+    color: #fff;
+    min-height: 48px;
+}
+
+body.single-sc_product.postid-237073 .wp-block-surecart-product-buy-button.is-style-outline > .wp-block-button__link[data-wp-on--click="callbacks.redirectToCheckout"]:not(:disabled):hover {
+    background-color: var(--kf-primary-strong, #3730a3);
+    border-color: var(--kf-primary-strong, #3730a3);
+}

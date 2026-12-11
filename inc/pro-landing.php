@@ -1,18 +1,67 @@
-<?php /** Public introduction; checkout will be connected when the offer is ready. */ ?>
-<main class="kpro">
-  <div class="kpro-inner">
-    <div class="kpro-top"><span>KREATIV FONT <b>PRO</b></span><span>MADE FOR PEOPLE WHO LOVE TYPE</span></div>
-    <section class="kpro-hero" aria-labelledby="kpro-title">
-      <div class="kpro-hero-copy"><p class="kpro-eyebrow">A LITTLE MORE ROOM TO CREATE</p><h1 id="kpro-title">Make more<br>with <em>type.</em></h1><p class="kpro-lead">Original fonts, thoughtful tools, and new creative possibilities. All yours for one simple payment.</p><div class="kpro-actions"><a class="kpro-button" href="#included">Explore what’s included <span aria-hidden="true">↗</span></a><span>€29 once · no subscription</span></div></div>
-      <div class="kpro-specimen" aria-hidden="true"><div class="kpro-specimen-top"><span>TYPE / TOOLS / POSSIBILITY</span><span>01 — ∞</span></div><div class="kpro-letters">Aa<span>.</span></div><div class="kpro-specimen-bottom"><span>YOUR CREATIVE<br>TYPE TOOLKIT</span><span>✳</span></div></div>
+<?php
+/** Public Pro introduction. */
+
+$checkout_url = 'https://kreativfont.com/checkout-2?line_items%5B0%5D%5Bprice_id%5D=231694c7-31c0-4480-988d-46221b504e14&line_items%5B0%5D%5Bquantity%5D=1';
+$workspace_url = home_url( '/pro/workspace/' );
+?>
+<div class="kpro-landing kreativ-page-shell">
+    <section class="kpro-landing-hero" aria-labelledby="kpro-title">
+        <div class="kpro-landing-intro">
+            <h1 id="kpro-title">Kreativ Font <span>Pro</span></h1>
+            <p>Original fonts for commercial projects, plus tools to pair fonts, name typefaces, and style text.</p>
+            <a class="kpro-landing-link kpro-included-link" href="#included">See what’s included <span aria-hidden="true">↓</span></a>
+        </div>
+
+        <div class="kpro-landing-purchase">
+            <h2 id="kpro-offer-title">Lifetime access</h2>
+            <p class="kpro-landing-price"><strong>€29</strong><span>One-time payment</span></p>
+            <p class="kpro-landing-offer-copy">Future fonts and products included. No subscription.</p>
+            <a class="kpro-landing-button" href="<?php echo esc_url( $checkout_url ); ?>">
+                Buy Now <span aria-hidden="true">→</span>
+            </a>
+            <p class="kpro-landing-member">
+                <?php if ( kreativ_pro_has_access() ) : ?>
+                    <a href="<?php echo esc_url( $workspace_url ); ?>">Open Pro workspace</a>
+                <?php else : ?>
+                    Already a member? <a href="<?php echo esc_url( wp_login_url( $workspace_url ) ); ?>">Sign in</a>
+                <?php endif; ?>
+            </p>
+        </div>
     </section>
-    <section class="kpro-benefits" id="included" aria-labelledby="kpro-benefits-title"><div class="kpro-heading"><div><p class="kpro-eyebrow">YOUR CREATIVE TOOLKIT</p><h2 id="kpro-benefits-title">More ways to make.</h2></div><p>From finding the right typeface to making something of your own.</p></div><div class="kpro-grid">
-      <article><span class="kpro-number">01 / THE LIBRARY</span><div class="kpro-card-art kpro-art-type" aria-hidden="true">Ag<span>.</span></div><h3>Original fonts</h3><p>Explore the Kreativ font collection with live previews, character sets, language coverage and OpenType features.</p></article>
-      <article><span class="kpro-number">02 / THE TOOLS</span><div class="kpro-card-art kpro-art-tools" aria-hidden="true"><span>Pair</span><span>Name</span><span>Create</span></div><h3>Pro typography tools</h3><p>Explore combinations, find the right name, and create expressive text with enhanced typography tools.</p></article>
-      <article><span class="kpro-number">03 / THE POSSIBILITIES</span><div class="kpro-card-art kpro-art-create" aria-hidden="true">a <span>→</span> A<span>✦</span></div><h3>More to come</h3><p>Explore early font generator studies as Pro grows. Future fonts and products are included in your purchase.</p></article>
-    </div></section>
-    <section class="kpro-how" aria-labelledby="kpro-how-title"><p class="kpro-eyebrow">WHAT YOUR PURCHASE INCLUDES</p><h2 id="kpro-how-title">A toolkit that grows with you.</h2><p>Get the original font library, including Andrei Pro, plus Fancy Text Pro, Font Pairing Pro and Font Name Pro. Browse the fonts, preview their characters and download individual family packages. Font generator studies are early experiments.</p><p>The €29 founding offer is a single payment for ongoing Pro access, including future fonts and products, with no subscription. The included font license permits commercial design use for up to five named users. Where webfonts are supplied, use them on up to three domains with 100,000 combined monthly pageviews. Check each package for the full terms.</p><p>After purchase, use the account associated with your checkout email to sign in and open your Pro workspace. Your order and receipt remain available in the customer dashboard. Need help? <a href="<?php echo esc_url( home_url( '/blog/contact' ) ); ?>">Contact us</a>.</p></section>
-    <section class="kpro-offer" aria-labelledby="kpro-offer-title"><div><p class="kpro-eyebrow">THE FOUNDING OFFER</p><h2 id="kpro-offer-title">Pay once.<br><em>Create more.</em></h2><p>Get Pro for a one-time payment, with future fonts and products included. No recurring subscription.</p></div><div class="kpro-price"><span>ONE-TIME PAYMENT</span><strong>€29</strong><span>PRO ACCESS · NO SUBSCRIPTION</span><a class="kpro-button" href="<?php echo esc_url( 'https://kreativfont.com/checkout-2?line_items%5B0%5D%5Bprice_id%5D=231694c7-31c0-4480-988d-46221b504e14&line_items%5B0%5D%5Bquantity%5D=1' ); ?>">Get Pro for €29 <span aria-hidden="true">↗</span></a><small>One payment. No subscription.</small></div></section>
-    <div class="kpro-end"><span>TYPE · TOOLS · POSSIBILITY</span><?php if ( kreativ_pro_has_access() ) : ?><a href="<?php echo esc_url( home_url( '/pro/workspace/' ) ); ?>">Open Pro workspace →</a><?php else : ?><a href="<?php echo esc_url( wp_login_url( home_url( '/pro/workspace/' ) ) ); ?>">Member sign in →</a><?php endif; ?></div>
-  </div>
-</main>
+
+    <section class="kpro-landing-section" id="included" aria-labelledby="kpro-benefits-title">
+        <h2 id="kpro-benefits-title">What’s included</h2>
+        <div class="kpro-landing-grid">
+            <article>
+                <span class="kpro-landing-icon" aria-hidden="true">Aa</span>
+                <h3>Original font library</h3>
+                <p>Download individual families, including Andrei Pro. Preview character sets, supported languages, and OpenType features before downloading.</p>
+            </article>
+            <article>
+                <span class="kpro-landing-icon" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                <h3>Pro typography tools</h3>
+                <p>Style text with Fancy Text Pro, compare typefaces with Font Pairing Pro, and brainstorm names with Font Name Pro.</p>
+            </article>
+            <article>
+                <span class="kpro-landing-icon" aria-hidden="true"><i class="fa-solid fa-sliders"></i></span>
+                <h3>Font generator studies</h3>
+                <p>Try early prototypes with weight and width controls, live previews, and downloadable test fonts.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="kpro-landing-section" aria-labelledby="kpro-details-title">
+        <h2 id="kpro-details-title">Access and licensing</h2>
+        <div class="kpro-landing-details">
+            <details>
+                <summary>How do I access Pro after checkout?</summary>
+                <p>Sign in with the account associated with your checkout email and open the Pro workspace. Your order and receipt are available in your customer dashboard.</p>
+            </details>
+            <details>
+                <summary>Can I use the fonts in commercial projects?</summary>
+                <p>Yes. The included license covers up to five named users. Where webfonts are supplied, you can use them on up to three domains with 100,000 combined monthly pageviews. See each font package for the full terms.</p>
+            </details>
+        </div>
+        <p class="kpro-landing-help">Need a hand? <a class="kpro-landing-link" href="<?php echo esc_url( home_url( '/blog/contact' ) ); ?>">Contact us</a>.</p>
+    </section>
+</div>
