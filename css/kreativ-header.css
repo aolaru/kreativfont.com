@@ -382,6 +382,24 @@ h6 {
     transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
+.kreativ-pro-menu-label {
+    white-space: nowrap;
+}
+
+.kreativ-pro-menu-new {
+    position: relative;
+    top: -0.5em;
+    color: #b91c1c;
+    font-size: 0.625rem;
+    font-weight: 800;
+    line-height: 0;
+    vertical-align: baseline;
+}
+
+body.dark-mode .kreativ-pro-menu-new {
+    color: #fca5a5;
+}
+
 .kreativ-header .navbar-nav li.menu-item a:hover,
 .kreativ-header .navbar-nav li.current-menu-item a,
 .kreativ-header .navbar-nav li.current_page_item a {

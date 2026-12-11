@@ -104,7 +104,8 @@ add_action( 'init', 'kreativ_pro_front_no_cache', 0 );
 
 function kreativ_pro_front_navigation( $items, $args ) {
     if ( isset( $args->theme_location ) && 'primary' === $args->theme_location ) {
-        $items .= '<li class="menu-item kreativ-pro-nav"><a href="' . esc_url( home_url( '/pro/' ) ) . '">PRO</a></li>';
+        $items .= '<li class="menu-item kreativ-pro-nav"><a href="' . esc_url( home_url( '/pro/' ) ) . '">'
+            . '<span class="kreativ-pro-menu-label">PRO <sup class="kreativ-pro-menu-new">NEW</sup></span></a></li>';
     }
     return $items;
 }
