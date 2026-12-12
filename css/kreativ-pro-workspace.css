@@ -226,6 +226,58 @@
     max-width: 66ch;
 }
 
+.kfp-design-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .875rem;
+}
+
+.kfp-design-pack {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--kfp-border);
+    border-radius: 12px;
+    background: var(--kfp-surface);
+}
+
+.kfp-design-pack > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: var(--kfp-hover);
+}
+
+.kfp-design-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .5rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.kfp-design-copy h3,
+.kfp-design-install h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 750;
+}
+
+.kfp-design-copy .kfp-design-meta {
+    font-size: .9rem;
+}
+
+.kfp-design-copy .kfp-primary {
+    margin-top: auto;
+}
+
+.kfp-design-install {
+    margin-top: .875rem;
+}
+
 .kfp-help h2 {
     margin-bottom: .5rem;
 }
@@ -264,6 +316,7 @@ body.dark-mode .kfp-front {
 @media (max-width: 740px) {
     .kfp-hero,
     .kfp-grid,
+    .kfp-design-grid,
     .kfp-lab {
         grid-template-columns: minmax(0, 1fr);
     }

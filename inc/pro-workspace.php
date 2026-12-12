@@ -45,6 +45,8 @@ function kreativ_pro_workspace_page() {
     nocache_headers();
 
     $in_admin = is_admin();
+    $design_packs = kreativ_pro_design_packs();
+    $available_packs = array_filter( $design_packs, 'kreativ_pro_design_pack_ready' );
     $tools = array(
         array(
             'name' => 'Fancy Text Pro',
@@ -71,6 +73,9 @@ function kreativ_pro_workspace_page() {
                 <div class="kfp-actions">
                     <a class="kfp-primary" href="<?php echo esc_url( home_url( '/pro/library/' ) ); ?>">Browse font library <span aria-hidden="true">→</span></a>
                     <a class="kfp-link" href="#kfp-tools">Explore the tools <span aria-hidden="true">↓</span></a>
+                    <?php if ( $available_packs ) : ?>
+                        <a class="kfp-link" href="#kfp-design-assets">Browse design assets <span aria-hidden="true">↓</span></a>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -109,6 +114,8 @@ function kreativ_pro_workspace_page() {
                 </a>
             </div>
         </section>
+
+        <?php kreativ_pro_design_assets_section( $design_packs, $available_packs ); ?>
 
         <section class="kfp-section kfp-help" aria-labelledby="kfp-help-title">
             <h2 id="kfp-help-title">Downloads and licensing</h2>
@@ -268,3 +275,190 @@ function kreativ_pro_front_render() {
     exit;
 }
 add_action( 'template_redirect', 'kreativ_pro_front_render', -100 );
+
+function kreativ_pro_design_packs() {
+    return array(
+        'noire-scapes' => array(
+            'name'        => 'Noire Scapes',
+            'description' => 'Dark skies, fog and coastal scenes for covers, posters and type specimens.',
+            'format'      => '7 JPG photographs',
+            'alt'         => 'A dark, foggy lakeshore from Noire Scapes',
+            'download'    => array( 'bytes' => 7976564, 'sha' => '33ad6a60d23dbfa60b6f0c779a0e95a00b6bbdbf673bc05a4df6bcce63468393' ),
+            'preview'     => array( 'bytes' => 7270, 'sha' => '824863256af03f6a54d346bf0b08ffdaf70d6955eaf5dde3ece0f4c91ebe4cc0' ),
+        ),
+        'red-wool' => array(
+            'name'        => 'Red Wool',
+            'description' => 'Warm red textile close-ups for editorial layouts, backgrounds and lettering.',
+            'format'      => '7 PNG photographs',
+            'alt'         => 'A deep-red wool close-up from Red Wool',
+            'download'    => array( 'bytes' => 30536742, 'sha' => '96420c3bb7a0827161482a51f04b84b2e1ce6deca984b410c9a2799bd539a063' ),
+            'preview'     => array( 'bytes' => 22048, 'sha' => '723cef1cd0412266a0a64ca3a28eccdcad52c0f905237fd78d1c5ea75c165d26' ),
+        ),
+    );
+}
+
+function kreativ_pro_design_pack_ready( $pack ) {
+    return (bool) get_option( 'kreativ_pro_design_ready_' . $pack['download']['sha'], false );
+}
+
+function kreativ_pro_design_asset_url( $slug, $kind ) {
+    $url = add_query_arg( array( 'action' => 'kreativ_pro_design_asset', 'pack' => $slug, 'resource' => $kind ), admin_url( 'admin-post.php' ) );
+    return wp_nonce_url( $url, 'kreativ_pro_design_asset' );
+}
+
+/**
+ * Store and retrieve private assets in bounded, non-autoloaded options.
+ * The pack becomes visible only after both resources have been saved and checked.
+ */
+function kreativ_pro_design_asset_stream( $resource, $upload = null ) {
+    $writing = null !== $upload;
+    $stream = fopen( $writing ? $upload : 'php://temp', $writing ? 'rb' : 'w+b' );
+    if ( false === $stream ) {
+        return false;
+    }
+
+    $chunk_size = 384 * 1024;
+    $hash = hash_init( 'sha256' );
+    for ( $offset = 0, $index = 0; $offset < $resource['bytes']; $offset += $chunk_size, ++$index ) {
+        $key = 'kreativ_pro_design_' . $resource['sha'] . '_' . $index;
+        $length = min( $chunk_size, $resource['bytes'] - $offset );
+        if ( $writing ) {
+            $bytes = fread( $stream, $length );
+        } else {
+            $encoded = get_option( $key, false );
+            $bytes = is_string( $encoded ) ? base64_decode( $encoded, true ) : false;
+        }
+        if ( false === $bytes || strlen( $bytes ) !== $length ) {
+            fclose( $stream );
+            return false;
+        }
+        if ( $writing ) {
+            $encoded = base64_encode( $bytes );
+            $saved = add_option( $key, $encoded, '', false ) || get_option( $key, false ) === $encoded;
+        } else {
+            $saved = fwrite( $stream, $bytes ) === $length;
+        }
+        if ( ! $saved ) {
+            fclose( $stream );
+            return false;
+        }
+        hash_update( $hash, $bytes );
+    }
+
+    if ( ! hash_equals( $resource['sha'], hash_final( $hash ) ) ) {
+        fclose( $stream );
+        return false;
+    }
+    if ( $writing ) {
+        fclose( $stream );
+        return true;
+    }
+    rewind( $stream );
+    return $stream;
+}
+
+function kreativ_pro_install_design_pack() {
+    kreativ_pro_library_authorize( true );
+    check_admin_referer( 'kreativ_pro_install_design_pack' );
+    $slug = isset( $_POST['pack'] ) ? sanitize_key( wp_unslash( $_POST['pack'] ) ) : '';
+    $pack = kreativ_pro_design_packs()[ $slug ] ?? null;
+    if ( ! $pack ) {
+        wp_die( esc_html__( 'Design pack unavailable.', 'kreativfont' ), '', array( 'response' => 404 ) );
+    }
+
+    $files = array();
+    foreach ( array( 'download', 'preview' ) as $kind ) {
+        $file = $_FILES[ $kind ] ?? array();
+        $path = $file['tmp_name'] ?? '';
+        if ( UPLOAD_ERR_OK !== ( $file['error'] ?? null ) || ! is_string( $path ) || ! is_uploaded_file( $path ) ) {
+            wp_die( esc_html__( 'The upload was incomplete. Check the server’s upload limit.', 'kreativfont' ), '', array( 'response' => 400 ) );
+        }
+        $checksum = hash_file( 'sha256', $path );
+        if ( filesize( $path ) !== $pack[ $kind ]['bytes'] || ! $checksum || ! hash_equals( $pack[ $kind ]['sha'], $checksum ) ) {
+            wp_die( esc_html__( 'The files do not match the prepared pack.', 'kreativfont' ), '', array( 'response' => 400 ) );
+        }
+        $files[ $kind ] = $path;
+    }
+
+    foreach ( $files as $kind => $path ) {
+        if ( ! kreativ_pro_design_asset_stream( $pack[ $kind ], $path ) ) {
+            wp_die( esc_html__( 'Private storage could not save the pack. Try uploading it again.', 'kreativfont' ), '', array( 'response' => 500 ) );
+        }
+    }
+    add_option( 'kreativ_pro_design_ready_' . $pack['download']['sha'], true, '', false );
+    if ( ! kreativ_pro_design_pack_ready( $pack ) ) {
+        wp_die( esc_html__( 'The pack could not be activated.', 'kreativfont' ), '', array( 'response' => 500 ) );
+    }
+    wp_safe_redirect( home_url( '/pro/workspace/#kfp-design-assets' ) );
+    exit;
+}
+add_action( 'admin_post_kreativ_pro_install_design_pack', 'kreativ_pro_install_design_pack' );
+
+function kreativ_pro_send_design_asset() {
+    kreativ_pro_library_authorize();
+    check_admin_referer( 'kreativ_pro_design_asset' );
+    $slug = isset( $_GET['pack'] ) ? sanitize_key( wp_unslash( $_GET['pack'] ) ) : '';
+    $kind = isset( $_GET['resource'] ) ? sanitize_key( wp_unslash( $_GET['resource'] ) ) : '';
+    $pack = kreativ_pro_design_packs()[ $slug ] ?? null;
+    if ( ! $pack || ! in_array( $kind, array( 'download', 'preview' ), true ) || ! kreativ_pro_design_pack_ready( $pack ) ) {
+        wp_die( esc_html__( 'Design asset unavailable.', 'kreativfont' ), '', array( 'response' => 404 ) );
+    }
+    $stream = kreativ_pro_design_asset_stream( $pack[ $kind ] );
+    if ( false === $stream ) {
+        wp_die( esc_html__( 'Design asset unavailable.', 'kreativfont' ), '', array( 'response' => 503 ) );
+    }
+
+    if ( 'download' === $kind ) {
+        header( 'Content-Type: application/zip' );
+        header( 'Content-Disposition: attachment; filename="' . $slug . '.zip"' );
+    } else {
+        header( 'Content-Type: image/webp' );
+    }
+    header( 'Content-Length: ' . $pack[ $kind ]['bytes'] );
+    fpassthru( $stream );
+    fclose( $stream );
+    exit;
+}
+add_action( 'admin_post_kreativ_pro_design_asset', 'kreativ_pro_send_design_asset' );
+add_action( 'admin_post_nopriv_kreativ_pro_design_asset', 'kreativ_pro_send_design_asset' );
+
+function kreativ_pro_design_assets_section( $packs, $available ) {
+    $pending = current_user_can( 'manage_options' ) ? array_diff_key( $packs, $available ) : array();
+    if ( ! $available && ! $pending ) {
+        return;
+    }
+    ?>
+    <section class="kfp-section" id="kfp-design-assets" aria-labelledby="kfp-design-assets-title">
+        <h2 id="kfp-design-assets-title">Design assets</h2>
+        <?php if ( $available ) : ?>
+            <div class="kfp-design-grid">
+                <?php foreach ( $available as $slug => $pack ) : ?>
+                    <article class="kfp-design-pack">
+                        <img src="<?php echo esc_url( kreativ_pro_design_asset_url( $slug, 'preview' ) ); ?>" width="960" height="540" alt="<?php echo esc_attr( $pack['alt'] ); ?>" loading="lazy" decoding="async">
+                        <div class="kfp-design-copy">
+                            <h3><?php echo esc_html( $pack['name'] ); ?></h3>
+                            <p><?php echo esc_html( $pack['description'] ); ?></p>
+                            <p class="kfp-design-meta"><?php echo esc_html( $pack['format'] . ' · ' . size_format( $pack['download']['bytes'], 1 ) ); ?></p>
+                            <p class="kfp-design-meta">Personal and commercial design use. License included.</p>
+                            <a class="kfp-primary" href="<?php echo esc_url( kreativ_pro_design_asset_url( $slug, 'download' ) ); ?>">Download <?php echo esc_html( $pack['name'] ); ?> ZIP <span aria-hidden="true">↓</span></a>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+        <?php foreach ( $pending as $slug => $pack ) : ?>
+            <div class="kfp-setup kfp-design-install">
+                <h3>Install <?php echo esc_html( $pack['name'] ); ?></h3>
+                <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="action" value="kreativ_pro_install_design_pack">
+                    <input type="hidden" name="pack" value="<?php echo esc_attr( $slug ); ?>">
+                    <?php wp_nonce_field( 'kreativ_pro_install_design_pack' ); ?>
+                    <label>Pack ZIP <input type="file" name="download" accept=".zip,application/zip" required></label>
+                    <label>Cover image <input type="file" name="preview" accept=".webp,image/webp" required></label>
+                    <button class="button" type="submit">Install private pack</button>
+                </form>
+            </div>
+        <?php endforeach; ?>
+    </section>
+    <?php
+}
