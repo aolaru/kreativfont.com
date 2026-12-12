@@ -177,6 +177,25 @@ function kreativ_pro_workspace_link( $route ) {
     return admin_url( 'geometric' === $route ? 'tools.php?page=kreativ-geometric-study' : 'tools.php?page=kreativ-font-generator' );
 }
 
+function kreativ_pro_tool_navigation( $active ) {
+    $links = array(
+        'workspace'  => array( '/pro/workspace/', 'Pro workspace' ),
+        'fancy-text' => array( '/pro/fancy-text/', 'Fancy Text' ),
+        'pairing'    => array( '/pro/pairing/', 'Font Pairing' ),
+        'naming'     => array( '/pro/naming/', 'Font Name' ),
+    );
+    ?>
+    <nav class="kpt-nav" aria-label="Pro tools">
+        <?php foreach ( $links as $tool => $link ) : ?>
+            <a href="<?php echo esc_url( home_url( $link[0] ) ); ?>"<?php if ( $active === $tool ) : ?> aria-current="page"<?php endif; ?>>
+                <?php if ( 'workspace' === $tool ) : ?><span aria-hidden="true">←</span> <?php endif; ?>
+                <?php echo esc_html( $link[1] ); ?>
+            </a>
+        <?php endforeach; ?>
+    </nav>
+    <?php
+}
+
 function kreativ_pro_front_no_cache() {
     if ( kreativ_pro_front_route() && ! defined( 'DONOTCACHEPAGE' ) ) {
         define( 'DONOTCACHEPAGE', true );
@@ -199,6 +218,9 @@ function kreativ_pro_front_assets() {
         return;
     }
     $uri = get_template_directory_uri();
+    if ( in_array( $route, array( 'fancy-text', 'pairing', 'naming' ), true ) ) {
+        wp_enqueue_style( 'kreativ-pro-workspace', $uri . '/css/kreativ-pro-workspace.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-workspace.css' ) );
+    }
     if ( 'landing' === $route ) {
         wp_enqueue_style( 'kreativ-pro-landing', $uri . '/css/kreativ-pro-landing.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-landing.css' ) );
     } elseif ( 'overview' === $route ) {
@@ -208,13 +230,13 @@ function kreativ_pro_front_assets() {
         wp_enqueue_script( 'kreativ-pro-library', $uri . '/js/kreativ-pro-library.js', array(), kreativ_asset_version( '/js/kreativ-pro-library.js' ), true );
         wp_localize_script( 'kreativ-pro-library', 'kreativProLibrary', array( 'fonts' => array( 'regular' => html_entity_decode( kreativ_pro_library_resource_url( 'regular' ), ENT_QUOTES, 'UTF-8' ), 'bold' => html_entity_decode( kreativ_pro_library_resource_url( 'bold' ), ENT_QUOTES, 'UTF-8' ), 'italic' => html_entity_decode( kreativ_pro_library_resource_url( 'italic' ), ENT_QUOTES, 'UTF-8' ) ) ) );
     } elseif ( 'naming' === $route ) {
-        wp_enqueue_style( 'kreativ-pro-naming', $uri . '/css/kreativ-pro-naming.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-naming.css' ) );
+        wp_enqueue_style( 'kreativ-pro-naming', $uri . '/css/kreativ-pro-naming.css', array( 'kreativ-pro-workspace' ), kreativ_asset_version( '/css/kreativ-pro-naming.css' ) );
         wp_enqueue_script( 'kreativ-pro-naming', $uri . '/js/kreativ-pro-naming.js', array(), kreativ_asset_version( '/js/kreativ-pro-naming.js' ), true );
     } elseif ( 'pairing' === $route ) {
-        wp_enqueue_style( 'kreativ-pro-pairing', $uri . '/css/kreativ-pro-pairing.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-pairing.css' ) );
+        wp_enqueue_style( 'kreativ-pro-pairing', $uri . '/css/kreativ-pro-pairing.css', array( 'kreativ-pro-workspace' ), kreativ_asset_version( '/css/kreativ-pro-pairing.css' ) );
         wp_enqueue_script( 'kreativ-pro-pairing', $uri . '/js/kreativ-pro-pairing.js', array(), kreativ_asset_version( '/js/kreativ-pro-pairing.js' ), true );
     } elseif ( 'fancy-text' === $route ) {
-        wp_enqueue_style( 'kreativ-pro-fancy-text', $uri . '/css/kreativ-pro-fancy-text.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-fancy-text.css' ) );
+        wp_enqueue_style( 'kreativ-pro-fancy-text', $uri . '/css/kreativ-pro-fancy-text.css', array( 'kreativ-pro-workspace' ), kreativ_asset_version( '/css/kreativ-pro-fancy-text.css' ) );
         wp_enqueue_script( 'kreativ-pro-fancy-text', $uri . '/js/kreativ-pro-fancy-text.js', array(), kreativ_asset_version( '/js/kreativ-pro-fancy-text.js' ), true );
     } elseif ( 'geometric' === $route ) {
         wp_enqueue_style( 'kreativ-geometric-study', $uri . '/css/kreativ-geometric-study.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-geometric-study.css' ) );

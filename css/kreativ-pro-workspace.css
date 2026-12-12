@@ -328,3 +328,268 @@ body.dark-mode .kfp-front {
         flex-direction: column;
     }
 }
+
+/* Shared shell for the Pro typography tools. */
+.kpt {
+    --kpt-ink: var(--kf-text, #121622);
+    --kpt-copy: var(--kf-text-soft, #3f4963);
+    --kpt-surface: var(--kf-surface, #fff);
+    --kpt-soft: var(--kf-surface-soft, #f6f8ff);
+    --kpt-border: var(--kf-border, #e5e7f6);
+    --kpt-link: var(--kf-primary-strong, #3730a3);
+    --kpt-action: var(--kf-primary, #4f46e5);
+    color: var(--kpt-ink);
+    padding-block: 0 clamp(2.5rem, 5vw, 4rem);
+}
+
+body.dark-mode .kpt {
+    --kpt-ink: #f4f7ff;
+    --kpt-copy: #aeb9d6;
+    --kpt-surface: var(--kf-panel-dark, #161b2b);
+    --kpt-soft: #1c243c;
+    --kpt-border: rgba(255, 255, 255, .13);
+    --kpt-link: #b6baff;
+}
+
+.kpt *,
+.kpt *::before,
+.kpt *::after {
+    box-sizing: border-box;
+}
+
+.kpt .kpt-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .4rem;
+    margin-bottom: 1.15rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--kpt-border);
+}
+
+.kpt-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 44px;
+    padding: .5rem .75rem;
+    border-radius: 8px;
+    color: var(--kpt-copy);
+    font-size: .9rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.kpt-nav a[aria-current],
+.kpt-nav a:hover {
+    background: var(--kpt-soft);
+    color: var(--kpt-link);
+}
+
+.kpt-nav a[aria-current] {
+    box-shadow: inset 0 -2px var(--kpt-link);
+}
+
+.kpt-header {
+    margin-bottom: clamp(1.25rem, 3vw, 2rem);
+    padding: clamp(1.05rem, 3vw, 2.25rem);
+    border: 1px solid var(--kpt-border);
+    border-radius: var(--kf-hero-radius, 16px);
+    background: var(--kpt-soft);
+}
+
+.kpt h1,
+.kpt h2,
+.kpt h3 {
+    color: inherit;
+    font-family: inherit;
+}
+
+.kpt-header h1 {
+    margin: 0 0 .45rem;
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -.035em;
+    font-weight: 800;
+}
+
+.kpt-header h1 span,
+.kpt a:not(.kpt-nav a) {
+    color: var(--kpt-link);
+}
+
+.kpt-header p,
+.kpt .kpt-help {
+    margin: 0;
+    color: var(--kpt-copy);
+    line-height: 1.55;
+}
+
+.kpt .kpt-help {
+    margin-top: .75rem;
+    font-size: .88rem;
+}
+
+.kpt .kpt-help:empty {
+    display: none;
+}
+
+.kpt-layout {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr);
+    gap: clamp(.85rem, 3vw, 1.5rem);
+    align-items: start;
+}
+
+.kpt-panel {
+    min-width: 0;
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    border: 1px solid var(--kpt-border);
+    border-radius: 12px;
+    background: var(--kpt-surface);
+}
+
+.kpt-panel h2 {
+    margin: 0 0 .8rem;
+    font-size: clamp(1.15rem, 3vw, 1.45rem);
+    line-height: 1.2;
+    font-weight: 750;
+}
+
+.kpt-panel-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .8rem;
+}
+
+.kpt-panel-heading h2 {
+    margin: 0;
+}
+
+.kpt-panel-heading > span {
+    color: var(--kpt-copy);
+    font-size: .85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpt label {
+    display: block;
+    margin: .85rem 0 .35rem;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.kpt label small,
+.kpt output {
+    color: var(--kpt-copy);
+    font-size: .78rem;
+    font-weight: 500;
+}
+
+.kpt output {
+    float: right;
+}
+
+.kpt input:not([type="checkbox"]),
+.kpt textarea,
+.kpt select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    font: inherit;
+    font-size: .95rem;
+}
+
+.kpt input:not([type="range"], [type="checkbox"]),
+.kpt textarea,
+.kpt select {
+    min-height: 44px;
+    padding: .5rem .65rem;
+    border: 1px solid var(--kpt-border);
+    border-radius: 8px;
+    background: var(--kpt-soft);
+    color: var(--kpt-ink);
+}
+
+.kpt textarea {
+    resize: vertical;
+}
+
+.kpt input[type="range"],
+.kpt input[type="checkbox"] {
+    accent-color: var(--kpt-action);
+}
+
+.kpt input[type="color"] {
+    cursor: pointer;
+}
+
+.kpt-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 .75rem;
+}
+
+.kpt .kpt-check {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 40px;
+}
+
+.kpt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: 1rem;
+}
+
+.kpt button,
+.kpt .kpt-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: .4rem .8rem;
+    border: 1px solid var(--kpt-border);
+    border-radius: 8px;
+    background: var(--kpt-soft);
+    color: var(--kpt-link);
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.kpt button.kpt-primary {
+    border-color: transparent;
+    background: var(--kpt-action);
+    color: #fff;
+}
+
+.kpt :is(button, .kpt-button):hover {
+    border-color: var(--kpt-link);
+}
+
+.kpt button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.kpt :is(button, a, input, textarea, select, summary):focus-visible {
+    outline: 2px solid var(--kpt-link);
+    outline-offset: 3px;
+}
+
+@media (max-width: 740px) {
+    .kpt-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

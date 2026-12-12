@@ -4,9 +4,18 @@
   const el = key => document.getElementById(`kpp-${key}`);
   const roles = ['heading', 'body'];
   const fields = ['heading-font','body-font','heading-size','body-size','heading-leading','body-leading','heading-text','body-text','color','background'];
+  const samples = {
+    editorial: ['How the city learned to slow down', 'At the edge of the old market, the day starts with coffee, conversation, and the sound of shutters opening.'],
+    poster: ['Open Studio\nFriday, 18 June', 'Prints, lettering, and work in progress. 6–9 pm at Studio 04, 25 Market Street. Free entry.'],
+    product: ['The Field Notebook', 'A pocket notebook with 96 uncoated pages, a stitched binding, and enough room for daily notes.']
+  };
   const faces = new Map(), pending = {heading: 0, body: 0}, loaded = {heading: false, body: false};
   const storageKey = 'kreativ-pro-pairings-v1';
-  function updateSave() { el('save').disabled = !loaded.heading || !loaded.body; }
+  function updateSave() {
+    const ready = loaded.heading && loaded.body;
+    el('save').disabled = !ready;
+    el('copy').disabled = !ready;
+  }
   function updatePreview() {
     roles.forEach(role => {
       const preview = el(`${role}-preview`), size = el(`${role}-size`).value, leading = el(`${role}-leading`).value;
@@ -45,7 +54,7 @@
   }
   function renderSaved() {
     const items = readSaved(), list = el('saved-list'); list.replaceChildren(); el('count').textContent = `${items.length} saved`;
-    if (!items.length) { const empty = document.createElement('p'); empty.className = 'kpp-help'; empty.textContent = 'Save a pairing to return to it later.'; list.append(empty); return; }
+    if (!items.length) return;
     items.forEach((item, index) => {
       const row = document.createElement('article'); row.className = 'kpp-saved-item';
       const name = document.createElement('p'); name.textContent = `${item.headingLabel || 'Headline'} + ${item.bodyLabel || 'Body'}`;
@@ -54,6 +63,7 @@
       restore.addEventListener('click', () => {
         if (!roles.every(role => Array.from(el(`${role}-font`).options).some(option => option.value === item[`${role}-font`]))) { el('status').textContent = 'A font in this pairing is no longer installed.'; return; }
         fields.forEach(key => { if (typeof item[key] === 'string') el(key).value = item[key]; });
+        el('sample').value = '';
         updatePreview(); roles.forEach(loadFont); el('status').textContent = 'Pairing opened.';
       });
       remove.addEventListener('click', () => { const next = readSaved(); next.splice(index, 1); if (store(next)) { renderSaved(); el('status').textContent = 'Pairing removed.'; } });
@@ -61,8 +71,33 @@
     });
   }
   fields.filter(key => !key.endsWith('-font')).forEach(key => el(key).addEventListener('input', updatePreview));
+  el('sample').addEventListener('change', () => {
+    const sample = samples[el('sample').value];
+    if (!sample) return;
+    [el('heading-text').value, el('body-text').value] = sample;
+    updatePreview();
+  });
+  roles.forEach(role => el(`${role}-text`).addEventListener('input', () => { el('sample').value = ''; }));
   roles.forEach(role => el(`${role}-font`).addEventListener('change', () => loadFont(role)));
   el('swap').addEventListener('click', () => { const first = el('heading-font').value; el('heading-font').value = el('body-font').value; el('body-font').value = first; roles.forEach(loadFont); });
+  el('copy').addEventListener('click', async () => {
+    const describe = (role, label) => {
+      const font = el(`${role}-font`).selectedOptions[0].textContent;
+      const size = el(`${role}-size`).value;
+      const leading = el(`${role}-leading`).value;
+      return `${label}: ${font}, ${size} px, line height ${leading}`;
+    };
+    const notes = [
+      describe('heading', 'Headline'), describe('body', 'Body'),
+      `Text: ${el('color').value}`, `Background: ${el('background').value}`
+    ];
+    try {
+      await navigator.clipboard.writeText(notes.join('\n'));
+      el('status').textContent = 'Pairing settings copied.';
+    } catch (_) {
+      el('status').textContent = 'The browser could not copy the settings.';
+    }
+  });
   el('save').addEventListener('click', () => {
     const items = readSaved(); if (items.length >= 30) { el('status').textContent = 'You can save up to 30 pairings on this device.'; return; }
     const item = Object.fromEntries(fields.map(key => [key, el(key).value]));
