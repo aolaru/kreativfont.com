@@ -43,41 +43,123 @@ function kreativ_pro_workspace_page() {
         wp_die( esc_html__( 'You are not allowed to access this page.', 'kreativfont' ), '', array( 'response' => 403 ) );
     }
     nocache_headers();
+
+    $in_admin = is_admin();
+    $design_packs = kreativ_pro_design_packs();
+    $available_packs = array_filter( $design_packs, 'kreativ_pro_design_pack_ready' );
+    $tools = array(
+        array(
+            'name' => 'Fancy Text Pro',
+            'path' => '/pro/fancy-text/',
+            'description' => 'Turn text into a downloadable PNG or copy it in a Unicode style.',
+        ),
+        array(
+            'name' => 'Font Pairing Pro',
+            'path' => '/pro/pairing/',
+            'description' => 'Compare headline and body fonts using your own text. Save your pairings in this browser.',
+        ),
+        array(
+            'name' => 'Font Name Pro',
+            'path' => '/pro/naming/',
+            'description' => 'Brainstorm names for a type family, save your favorites, and sketch out its styles.',
+        ),
+    );
     ?>
-    <div class="wrap kfp-workspace<?php echo is_admin() ? '' : ' kfp-front'; ?>">
-        <?php if ( is_admin() && current_user_can( 'manage_options' ) ) : ?>
-        <section class="kfp-setup"><h2>Pro membership access</h2><p>Select the published SureMembers access group connected to your Pro purchase. Until a group is selected, only administrators can enter.</p>
-        <?php if ( defined( 'SUREMEMBERS_POST_TYPE' ) ) : $groups = get_posts( array( 'post_type' => SUREMEMBERS_POST_TYPE, 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) ); ?>
-        <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post"><input type="hidden" name="action" value="kreativ_pro_membership_group"><?php wp_nonce_field( 'kreativ_pro_membership_group' ); ?><label for="kfp-group">SureMembers group</label> <select id="kfp-group" name="pro_group"><option value="0">Administrators only</option><?php foreach ( $groups as $group ) : ?><option value="<?php echo esc_attr( $group->ID ); ?>" <?php selected( (int) get_option( 'kreativ_pro_suremembers_group', 0 ), (int) $group->ID ); ?>><?php echo esc_html( $group->post_title ); ?></option><?php endforeach; ?></select> <button type="submit" class="button">Save access group</button></form>
-        <?php else : ?><p>Activate SureMembers to select a group.</p><?php endif; ?></section>
-        <?php endif; ?>
-        <header class="kfp-top"><span>KREATIV FONT <b>PRO</b></span><span>PRO WORKSPACE</span></header>
-        <section class="kfp-intro"><p class="kfp-kicker">YOUR CREATIVE WORKSPACE</p><h1>Make more with <em>type.</em></h1><p>Explore your original font collection, create typography, and develop ideas in one place.</p><span class="kfp-pill">PRO WORKSPACE</span></section>
-        <section class="kfp-start" aria-labelledby="kfp-start-title"><p class="kfp-kicker">GETTING STARTED</p><h2 id="kfp-start-title">Your next idea starts here.</h2><p>Explore a family and download its files in the <a href="<?php echo esc_url( home_url( '/pro/library/' ) ); ?>">font library</a>, then try <a href="<?php echo esc_url( home_url( '/pro/fancy-text/' ) ); ?>">Fancy Text Pro</a>, <a href="<?php echo esc_url( home_url( '/pro/pairing/' ) ); ?>">Font Pairing Pro</a>, or <a href="<?php echo esc_url( home_url( '/pro/naming/' ) ); ?>">Font Name Pro</a>. Font downloads are found beside each family in the library. Your <a href="<?php echo esc_url( home_url( '/customer-dashboard/' ) ); ?>">customer dashboard</a> holds your order and receipt.</p><p>Font generator studies are early experiments. Check the license included with each download before using a font.</p></section>
-        <div class="kfp-section-heading"><div><p class="kfp-kicker">YOUR PRO WORKSPACE</p><h2>Three ways to create.</h2></div><p>Your fonts and tools are ready to explore.</p></div>
-        <div class="kfp-grid">
-            <article class="kfp-card"><div class="kfp-card-top"><span>01 / TYPE</span><span aria-hidden="true">✳</span></div><div class="kfp-art kfp-type" aria-hidden="true">Ag<span>.</span></div><h3>Exclusive fonts</h3><p>Browse your original typefaces, preview characters and languages, and download releases.</p><a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/library/' ) ); ?>">Open font library <span aria-hidden="true">→</span></a><span class="kfp-state">PRO ACCESS</span></article>
-            <article class="kfp-card"><div class="kfp-card-top"><span>02 / TOOLS</span><span aria-hidden="true">↗</span></div><div class="kfp-art kfp-tools" aria-hidden="true"><span>Find</span><span>Pair</span><span>Create</span></div><h3>Pro typography tools</h3><p>Create graphics, compare typefaces, and find names for your next font family.</p><a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/fancy-text/' ) ); ?>">Open Fancy Text Pro <span aria-hidden="true">→</span></a><a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/pairing/' ) ); ?>">Open Font Pairing Pro <span aria-hidden="true">→</span></a><a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/naming/' ) ); ?>">Open Font Name Pro <span aria-hidden="true">→</span></a><a class="kfp-link kfp-secondary" href="<?php echo esc_url( home_url( '/tools/' ) ); ?>">Explore free tools →</a><span class="kfp-state">PRO ACCESS</span></article>
-            <article class="kfp-card"><div class="kfp-card-top"><span>03 / CREATE</span><span aria-hidden="true">✦</span></div><div class="kfp-art kfp-create" aria-hidden="true">a <span>→</span> A<span>✦</span></div><h3>Font generator</h3><p>Experiment with sliders, previews, and downloadable test fonts.</p><a class="kfp-link" href="<?php echo esc_url( kreativ_pro_workspace_link( 'geometric' ) ); ?>">Open geometric study <span aria-hidden="true">→</span></a><a class="kfp-link kfp-secondary" href="<?php echo esc_url( kreativ_pro_workspace_link( 'generator' ) ); ?>">Open Roboto Flex prototype <span aria-hidden="true">→</span></a><span class="kfp-state">EARLY STUDIES</span></article>
-        </div>
-        <?php if ( current_user_can( 'manage_options' ) ) : ?><section class="kfp-offer" aria-labelledby="kfp-offer-title">
-            <div><p class="kfp-kicker">FOUNDING OFFER · ADMIN PREVIEW</p><h2 id="kfp-offer-title">Pro, for good.</h2><p>One payment gives you ongoing access to Kreativ Font Pro, including future fonts and products.</p><p class="kfp-offer-note">Preview only. Checkout and member access are not yet active.</p></div>
-            <div class="kfp-offer-price"><span>ONE-TIME PAYMENT</span><strong>€29</strong><span>NO SUBSCRIPTION</span></div>
-        </section><?php endif; ?>
-        <section class="kfp-roadmap" aria-labelledby="kfp-roadmap-title">
-            <div class="kfp-section-heading"><div><p class="kfp-kicker">THE ROAD AHEAD</p><h2 id="kfp-roadmap-title">Ideas taking shape.</h2></div><p>Explore what is available now and where the workspace is heading.</p></div>
-            <div class="kfp-roadmap-list">
-                <article class="kfp-roadmap-item"><span class="kfp-roadmap-number">01</span><div><h3>Original font library</h3><p>Explore installed families with character, language and OpenType previews.</p></div><span class="kfp-roadmap-tag">PRO ACCESS</span></article>
-                <article class="kfp-roadmap-item"><span class="kfp-roadmap-number">02</span><div><h3>A more capable type toolkit</h3><p>Use Fancy Text, Font Pairing and Font Name Pro to explore creative ideas.</p></div><span class="kfp-roadmap-tag">PRO ACCESS</span></article>
-                <article class="kfp-roadmap-item"><span class="kfp-roadmap-number">03</span><div><h3>Build your own type</h3><p>Grow the geometric study from its first six characters into a broader, carefully drawn font with adjustable proportions and exports.</p></div><span class="kfp-roadmap-tag">EARLY STUDY</span></article>
+    <div class="<?php echo $in_admin ? 'wrap kfp-workspace' : 'container kfp-workspace kfp-front'; ?>">
+        <section class="kfp-hero" aria-labelledby="kfp-title">
+            <div class="kfp-welcome">
+                <h1 id="kfp-title">Your Pro workspace</h1>
+                <p>Preview original typefaces and download individual family packages with their licenses. Then try the Pro tools on your next project.</p>
+                <div class="kfp-actions">
+                    <a class="kfp-primary" href="<?php echo esc_url( home_url( '/pro/library/' ) ); ?>">Browse font library <span aria-hidden="true">→</span></a>
+                    <a class="kfp-link" href="#kfp-tools">Explore the tools <span aria-hidden="true">↓</span></a>
+                    <?php if ( $available_packs ) : ?>
+                        <a class="kfp-link" href="#kfp-design-assets">Browse design assets <span aria-hidden="true">↓</span></a>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <aside class="kfp-account" aria-labelledby="kfp-account-title">
+                <h2 id="kfp-account-title">Your account</h2>
+                <p>Find your order details and receipt in the customer dashboard.</p>
+                <a class="kfp-link" href="<?php echo esc_url( home_url( '/customer-dashboard' ) ); ?>">Orders and receipts <span aria-hidden="true">→</span></a>
+            </aside>
+        </section>
+
+        <section class="kfp-section" id="kfp-tools" aria-labelledby="kfp-tools-title">
+            <h2 id="kfp-tools-title">Pro typography tools</h2>
+            <div class="kfp-grid">
+                <?php foreach ( $tools as $tool ) : ?>
+                    <a class="kfp-tool-card" href="<?php echo esc_url( home_url( $tool['path'] ) ); ?>">
+                        <h3><?php echo esc_html( $tool['name'] ); ?> <span aria-hidden="true">→</span></h3>
+                        <p><?php echo esc_html( $tool['description'] ); ?></p>
+                    </a>
+                <?php endforeach; ?>
             </div>
         </section>
-        <p class="kfp-footer">PRO IS IN DEVELOPMENT <span>TYPE · TOOLS · POSSIBILITY</span></p>
+
+        <section class="kfp-section kfp-lab" aria-labelledby="kfp-lab-title">
+            <div>
+                <h2 id="kfp-lab-title">Font generator lab</h2>
+                <p>Try two early studies and see how weight and width change a typeface.</p>
+            </div>
+            <div class="kfp-lab-links">
+                <a href="<?php echo esc_url( kreativ_pro_workspace_link( 'geometric' ) ); ?>">
+                    <div><h3>Geometric study</h3><p>Adjust six original letterforms.</p></div>
+                    <span aria-hidden="true">→</span>
+                </a>
+                <a href="<?php echo esc_url( kreativ_pro_workspace_link( 'generator' ) ); ?>">
+                    <div><h3>Roboto Flex prototype</h3><p>Customize a font and export a test TTF.</p></div>
+                    <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </section>
+
+        <?php kreativ_pro_design_assets_section( $design_packs, $available_packs ); ?>
+
+        <section class="kfp-section kfp-help" aria-labelledby="kfp-help-title">
+            <h2 id="kfp-help-title">Downloads and licensing</h2>
+            <p>Download each family from its page in the library. Check the license in the package for covered uses and limits before starting a project.</p>
+            <a class="kfp-link" href="<?php echo esc_url( home_url( '/blog/contact' ) ); ?>">Contact support <span aria-hidden="true">→</span></a>
+        </section>
+
+        <?php if ( $in_admin ) : ?>
+            <section class="kfp-section kfp-setup" aria-labelledby="kfp-setup-title">
+                <h2 id="kfp-setup-title">Pro membership access</h2>
+                <p>Select the published SureMembers access group connected to your Pro purchase. Until a group is selected, only administrators can enter.</p>
+                <?php if ( defined( 'SUREMEMBERS_POST_TYPE' ) ) : ?>
+                    <?php
+                    $groups = get_posts( array(
+                        'post_type'   => SUREMEMBERS_POST_TYPE,
+                        'post_status' => 'publish',
+                        'numberposts' => -1,
+                        'orderby'     => 'title',
+                        'order'       => 'ASC',
+                    ) );
+                    $selected_group = (int) get_option( 'kreativ_pro_suremembers_group', 0 );
+                    ?>
+                    <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+                        <input type="hidden" name="action" value="kreativ_pro_membership_group">
+                        <?php wp_nonce_field( 'kreativ_pro_membership_group' ); ?>
+                        <label for="kfp-group">SureMembers group</label>
+                        <select id="kfp-group" name="pro_group">
+                            <option value="0">Administrators only</option>
+                            <?php foreach ( $groups as $group ) : ?>
+                                <option value="<?php echo esc_attr( $group->ID ); ?>" <?php selected( $selected_group, (int) $group->ID ); ?>><?php echo esc_html( $group->post_title ); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button type="submit" class="button">Save access group</button>
+                    </form>
+                <?php else : ?>
+                    <p>Activate SureMembers to select a group.</p>
+                <?php endif; ?>
+            </section>
+        <?php endif; ?>
     </div>
     <?php
 }
 
-/** The administrator-only front-end preview uses ordinary WordPress authentication. */
+/** The front-end routes use ordinary WordPress authentication. */
 function kreativ_pro_front_route() {
     $request_path = wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH );
     $base_path = wp_parse_url( home_url( '/' ), PHP_URL_PATH );
@@ -93,6 +175,25 @@ function kreativ_pro_workspace_link( $route ) {
         return home_url( 'geometric' === $route ? '/pro/geometric/' : '/pro/generator/' );
     }
     return admin_url( 'geometric' === $route ? 'tools.php?page=kreativ-geometric-study' : 'tools.php?page=kreativ-font-generator' );
+}
+
+function kreativ_pro_tool_navigation( $active ) {
+    $links = array(
+        'workspace'  => array( '/pro/workspace/', 'Pro workspace' ),
+        'fancy-text' => array( '/pro/fancy-text/', 'Fancy Text' ),
+        'pairing'    => array( '/pro/pairing/', 'Font Pairing' ),
+        'naming'     => array( '/pro/naming/', 'Font Name' ),
+    );
+    ?>
+    <nav class="kpt-nav" aria-label="Pro tools">
+        <?php foreach ( $links as $tool => $link ) : ?>
+            <a href="<?php echo esc_url( home_url( $link[0] ) ); ?>"<?php if ( $active === $tool ) : ?> aria-current="page"<?php endif; ?>>
+                <?php if ( 'workspace' === $tool ) : ?><span aria-hidden="true">←</span> <?php endif; ?>
+                <?php echo esc_html( $link[1] ); ?>
+            </a>
+        <?php endforeach; ?>
+    </nav>
+    <?php
 }
 
 function kreativ_pro_front_no_cache() {
@@ -117,6 +218,9 @@ function kreativ_pro_front_assets() {
         return;
     }
     $uri = get_template_directory_uri();
+    if ( in_array( $route, array( 'fancy-text', 'pairing', 'naming' ), true ) ) {
+        wp_enqueue_style( 'kreativ-pro-workspace', $uri . '/css/kreativ-pro-workspace.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-workspace.css' ) );
+    }
     if ( 'landing' === $route ) {
         wp_enqueue_style( 'kreativ-pro-landing', $uri . '/css/kreativ-pro-landing.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-landing.css' ) );
     } elseif ( 'overview' === $route ) {
@@ -126,13 +230,13 @@ function kreativ_pro_front_assets() {
         wp_enqueue_script( 'kreativ-pro-library', $uri . '/js/kreativ-pro-library.js', array(), kreativ_asset_version( '/js/kreativ-pro-library.js' ), true );
         wp_localize_script( 'kreativ-pro-library', 'kreativProLibrary', array( 'fonts' => array( 'regular' => html_entity_decode( kreativ_pro_library_resource_url( 'regular' ), ENT_QUOTES, 'UTF-8' ), 'bold' => html_entity_decode( kreativ_pro_library_resource_url( 'bold' ), ENT_QUOTES, 'UTF-8' ), 'italic' => html_entity_decode( kreativ_pro_library_resource_url( 'italic' ), ENT_QUOTES, 'UTF-8' ) ) ) );
     } elseif ( 'naming' === $route ) {
-        wp_enqueue_style( 'kreativ-pro-naming', $uri . '/css/kreativ-pro-naming.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-naming.css' ) );
+        wp_enqueue_style( 'kreativ-pro-naming', $uri . '/css/kreativ-pro-naming.css', array( 'kreativ-pro-workspace' ), kreativ_asset_version( '/css/kreativ-pro-naming.css' ) );
         wp_enqueue_script( 'kreativ-pro-naming', $uri . '/js/kreativ-pro-naming.js', array(), kreativ_asset_version( '/js/kreativ-pro-naming.js' ), true );
     } elseif ( 'pairing' === $route ) {
-        wp_enqueue_style( 'kreativ-pro-pairing', $uri . '/css/kreativ-pro-pairing.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-pairing.css' ) );
+        wp_enqueue_style( 'kreativ-pro-pairing', $uri . '/css/kreativ-pro-pairing.css', array( 'kreativ-pro-workspace' ), kreativ_asset_version( '/css/kreativ-pro-pairing.css' ) );
         wp_enqueue_script( 'kreativ-pro-pairing', $uri . '/js/kreativ-pro-pairing.js', array(), kreativ_asset_version( '/js/kreativ-pro-pairing.js' ), true );
     } elseif ( 'fancy-text' === $route ) {
-        wp_enqueue_style( 'kreativ-pro-fancy-text', $uri . '/css/kreativ-pro-fancy-text.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-fancy-text.css' ) );
+        wp_enqueue_style( 'kreativ-pro-fancy-text', $uri . '/css/kreativ-pro-fancy-text.css', array( 'kreativ-pro-workspace' ), kreativ_asset_version( '/css/kreativ-pro-fancy-text.css' ) );
         wp_enqueue_script( 'kreativ-pro-fancy-text', $uri . '/js/kreativ-pro-fancy-text.js', array(), kreativ_asset_version( '/js/kreativ-pro-fancy-text.js' ), true );
     } elseif ( 'geometric' === $route ) {
         wp_enqueue_style( 'kreativ-geometric-study', $uri . '/css/kreativ-geometric-study.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-geometric-study.css' ) );
@@ -193,3 +297,190 @@ function kreativ_pro_front_render() {
     exit;
 }
 add_action( 'template_redirect', 'kreativ_pro_front_render', -100 );
+
+function kreativ_pro_design_packs() {
+    return array(
+        'noire-scapes' => array(
+            'name'        => 'Noire Scapes',
+            'description' => 'Dark skies, fog and coastal scenes for covers, posters and type specimens.',
+            'format'      => '7 JPG photographs',
+            'alt'         => 'A dark, foggy lakeshore from Noire Scapes',
+            'download'    => array( 'bytes' => 7976564, 'sha' => '33ad6a60d23dbfa60b6f0c779a0e95a00b6bbdbf673bc05a4df6bcce63468393' ),
+            'preview'     => array( 'bytes' => 7270, 'sha' => '824863256af03f6a54d346bf0b08ffdaf70d6955eaf5dde3ece0f4c91ebe4cc0' ),
+        ),
+        'red-wool' => array(
+            'name'        => 'Red Wool',
+            'description' => 'Warm red textile close-ups for editorial layouts, backgrounds and lettering.',
+            'format'      => '7 PNG photographs',
+            'alt'         => 'A deep-red wool close-up from Red Wool',
+            'download'    => array( 'bytes' => 30536742, 'sha' => '96420c3bb7a0827161482a51f04b84b2e1ce6deca984b410c9a2799bd539a063' ),
+            'preview'     => array( 'bytes' => 22048, 'sha' => '723cef1cd0412266a0a64ca3a28eccdcad52c0f905237fd78d1c5ea75c165d26' ),
+        ),
+    );
+}
+
+function kreativ_pro_design_pack_ready( $pack ) {
+    return (bool) get_option( 'kreativ_pro_design_ready_' . $pack['download']['sha'], false );
+}
+
+function kreativ_pro_design_asset_url( $slug, $kind ) {
+    $url = add_query_arg( array( 'action' => 'kreativ_pro_design_asset', 'pack' => $slug, 'resource' => $kind ), admin_url( 'admin-post.php' ) );
+    return wp_nonce_url( $url, 'kreativ_pro_design_asset' );
+}
+
+/**
+ * Store and retrieve private assets in bounded, non-autoloaded options.
+ * The pack becomes visible only after both resources have been saved and checked.
+ */
+function kreativ_pro_design_asset_stream( $resource, $upload = null ) {
+    $writing = null !== $upload;
+    $stream = fopen( $writing ? $upload : 'php://temp', $writing ? 'rb' : 'w+b' );
+    if ( false === $stream ) {
+        return false;
+    }
+
+    $chunk_size = 384 * 1024;
+    $hash = hash_init( 'sha256' );
+    for ( $offset = 0, $index = 0; $offset < $resource['bytes']; $offset += $chunk_size, ++$index ) {
+        $key = 'kreativ_pro_design_' . $resource['sha'] . '_' . $index;
+        $length = min( $chunk_size, $resource['bytes'] - $offset );
+        if ( $writing ) {
+            $bytes = fread( $stream, $length );
+        } else {
+            $encoded = get_option( $key, false );
+            $bytes = is_string( $encoded ) ? base64_decode( $encoded, true ) : false;
+        }
+        if ( false === $bytes || strlen( $bytes ) !== $length ) {
+            fclose( $stream );
+            return false;
+        }
+        if ( $writing ) {
+            $encoded = base64_encode( $bytes );
+            $saved = add_option( $key, $encoded, '', false ) || get_option( $key, false ) === $encoded;
+        } else {
+            $saved = fwrite( $stream, $bytes ) === $length;
+        }
+        if ( ! $saved ) {
+            fclose( $stream );
+            return false;
+        }
+        hash_update( $hash, $bytes );
+    }
+
+    if ( ! hash_equals( $resource['sha'], hash_final( $hash ) ) ) {
+        fclose( $stream );
+        return false;
+    }
+    if ( $writing ) {
+        fclose( $stream );
+        return true;
+    }
+    rewind( $stream );
+    return $stream;
+}
+
+function kreativ_pro_install_design_pack() {
+    kreativ_pro_library_authorize( true );
+    check_admin_referer( 'kreativ_pro_install_design_pack' );
+    $slug = isset( $_POST['pack'] ) ? sanitize_key( wp_unslash( $_POST['pack'] ) ) : '';
+    $pack = kreativ_pro_design_packs()[ $slug ] ?? null;
+    if ( ! $pack ) {
+        wp_die( esc_html__( 'Design pack unavailable.', 'kreativfont' ), '', array( 'response' => 404 ) );
+    }
+
+    $files = array();
+    foreach ( array( 'download', 'preview' ) as $kind ) {
+        $file = $_FILES[ $kind ] ?? array();
+        $path = $file['tmp_name'] ?? '';
+        if ( UPLOAD_ERR_OK !== ( $file['error'] ?? null ) || ! is_string( $path ) || ! is_uploaded_file( $path ) ) {
+            wp_die( esc_html__( 'The upload was incomplete. Check the server’s upload limit.', 'kreativfont' ), '', array( 'response' => 400 ) );
+        }
+        $checksum = hash_file( 'sha256', $path );
+        if ( filesize( $path ) !== $pack[ $kind ]['bytes'] || ! $checksum || ! hash_equals( $pack[ $kind ]['sha'], $checksum ) ) {
+            wp_die( esc_html__( 'The files do not match the prepared pack.', 'kreativfont' ), '', array( 'response' => 400 ) );
+        }
+        $files[ $kind ] = $path;
+    }
+
+    foreach ( $files as $kind => $path ) {
+        if ( ! kreativ_pro_design_asset_stream( $pack[ $kind ], $path ) ) {
+            wp_die( esc_html__( 'Private storage could not save the pack. Try uploading it again.', 'kreativfont' ), '', array( 'response' => 500 ) );
+        }
+    }
+    add_option( 'kreativ_pro_design_ready_' . $pack['download']['sha'], true, '', false );
+    if ( ! kreativ_pro_design_pack_ready( $pack ) ) {
+        wp_die( esc_html__( 'The pack could not be activated.', 'kreativfont' ), '', array( 'response' => 500 ) );
+    }
+    wp_safe_redirect( home_url( '/pro/workspace/#kfp-design-assets' ) );
+    exit;
+}
+add_action( 'admin_post_kreativ_pro_install_design_pack', 'kreativ_pro_install_design_pack' );
+
+function kreativ_pro_send_design_asset() {
+    kreativ_pro_library_authorize();
+    check_admin_referer( 'kreativ_pro_design_asset' );
+    $slug = isset( $_GET['pack'] ) ? sanitize_key( wp_unslash( $_GET['pack'] ) ) : '';
+    $kind = isset( $_GET['resource'] ) ? sanitize_key( wp_unslash( $_GET['resource'] ) ) : '';
+    $pack = kreativ_pro_design_packs()[ $slug ] ?? null;
+    if ( ! $pack || ! in_array( $kind, array( 'download', 'preview' ), true ) || ! kreativ_pro_design_pack_ready( $pack ) ) {
+        wp_die( esc_html__( 'Design asset unavailable.', 'kreativfont' ), '', array( 'response' => 404 ) );
+    }
+    $stream = kreativ_pro_design_asset_stream( $pack[ $kind ] );
+    if ( false === $stream ) {
+        wp_die( esc_html__( 'Design asset unavailable.', 'kreativfont' ), '', array( 'response' => 503 ) );
+    }
+
+    if ( 'download' === $kind ) {
+        header( 'Content-Type: application/zip' );
+        header( 'Content-Disposition: attachment; filename="' . $slug . '.zip"' );
+    } else {
+        header( 'Content-Type: image/webp' );
+    }
+    header( 'Content-Length: ' . $pack[ $kind ]['bytes'] );
+    fpassthru( $stream );
+    fclose( $stream );
+    exit;
+}
+add_action( 'admin_post_kreativ_pro_design_asset', 'kreativ_pro_send_design_asset' );
+add_action( 'admin_post_nopriv_kreativ_pro_design_asset', 'kreativ_pro_send_design_asset' );
+
+function kreativ_pro_design_assets_section( $packs, $available ) {
+    $pending = current_user_can( 'manage_options' ) ? array_diff_key( $packs, $available ) : array();
+    if ( ! $available && ! $pending ) {
+        return;
+    }
+    ?>
+    <section class="kfp-section" id="kfp-design-assets" aria-labelledby="kfp-design-assets-title">
+        <h2 id="kfp-design-assets-title">Design assets</h2>
+        <?php if ( $available ) : ?>
+            <div class="kfp-design-grid">
+                <?php foreach ( $available as $slug => $pack ) : ?>
+                    <article class="kfp-design-pack">
+                        <img src="<?php echo esc_url( kreativ_pro_design_asset_url( $slug, 'preview' ) ); ?>" width="960" height="540" alt="<?php echo esc_attr( $pack['alt'] ); ?>" loading="lazy" decoding="async">
+                        <div class="kfp-design-copy">
+                            <h3><?php echo esc_html( $pack['name'] ); ?></h3>
+                            <p><?php echo esc_html( $pack['description'] ); ?></p>
+                            <p class="kfp-design-meta"><?php echo esc_html( $pack['format'] . ' · ' . size_format( $pack['download']['bytes'], 1 ) ); ?></p>
+                            <p class="kfp-design-meta">Personal and commercial design use. License included.</p>
+                            <a class="kfp-primary" href="<?php echo esc_url( kreativ_pro_design_asset_url( $slug, 'download' ) ); ?>">Download <?php echo esc_html( $pack['name'] ); ?> ZIP <span aria-hidden="true">↓</span></a>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+        <?php foreach ( $pending as $slug => $pack ) : ?>
+            <div class="kfp-setup kfp-design-install">
+                <h3>Install <?php echo esc_html( $pack['name'] ); ?></h3>
+                <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="action" value="kreativ_pro_install_design_pack">
+                    <input type="hidden" name="pack" value="<?php echo esc_attr( $slug ); ?>">
+                    <?php wp_nonce_field( 'kreativ_pro_install_design_pack' ); ?>
+                    <label>Pack ZIP <input type="file" name="download" accept=".zip,application/zip" required></label>
+                    <label>Cover image <input type="file" name="preview" accept=".webp,image/webp" required></label>
+                    <button class="button" type="submit">Install private pack</button>
+                </form>
+            </div>
+        <?php endforeach; ?>
+    </section>
+    <?php
+}
