@@ -7,6 +7,7 @@ $kreativ_includes = array(
     '/inc/login.php',
     '/inc/admin.php',
     '/inc/font-generator.php',
+    '/inc/original-geometric-generator.php',
     '/inc/pro-workspace.php',
     '/inc/pro-lifetime-license.php',
     '/inc/pro-library.php',
