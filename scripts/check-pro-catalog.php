@@ -85,7 +85,18 @@ function pro_catalog_design_packs( string $theme ): array {
     return $packs;
 }
 
+if ( realpath( $argv[0] ?? '' ) !== __FILE__ ) {
+    return;
+}
+
 try {
+    if ( 3 === $argc && '--inventory' === $argv[1] ) {
+        echo json_encode( array(
+            'fonts' => pro_catalog_font_families( $argv[2] ),
+            'packs' => array_keys( pro_catalog_design_packs( $argv[2] ) ),
+        ), JSON_THROW_ON_ERROR ) . "\n";
+        exit;
+    }
     if ( 3 !== $argc ) {
         throw new RuntimeException( 'Usage: php scripts/check-pro-catalog.php LIVE_THEME_DIRECTORY RELEASE_THEME_DIRECTORY' );
     }

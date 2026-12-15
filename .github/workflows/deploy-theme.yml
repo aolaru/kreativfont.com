@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       check_only:
-        description: Check production catalog without deploying
+        description: Run catalog and production checks without deploying
         type: boolean
         default: false
 
@@ -45,6 +45,7 @@ jobs:
           php scripts/test-ads.php
           python3 scripts/test-pro-catalog.py
           php -l scripts/audit-production.php
+          node --check scripts/smoke-pro-member.cjs
 
   deploy:
     if: github.event_name != 'pull_request'
@@ -118,5 +119,32 @@ jobs:
           }
 
       - name: Audit production
-        if: ${{ ! inputs.check_only }}
         run: timeout 12m php scripts/audit-production.php "https://kreativfont.com" "${GITHUB_SHA}"
+
+      - name: Check Pro test account configuration
+        id: pro_smoke
+        env:
+          PRO_SMOKE_USERNAME: ${{ secrets.PRO_SMOKE_USERNAME }}
+          PRO_SMOKE_PASSWORD: ${{ secrets.PRO_SMOKE_PASSWORD }}
+        run: |
+          if [[ -z "${PRO_SMOKE_USERNAME}" && -z "${PRO_SMOKE_PASSWORD}" ]]; then
+            echo "::warning::Pro member smoke test skipped. Configure PRO_SMOKE_USERNAME and PRO_SMOKE_PASSWORD for a Pro subscriber."
+          elif [[ -z "${PRO_SMOKE_USERNAME}" || -z "${PRO_SMOKE_PASSWORD}" ]]; then
+            echo "::error::Both Pro smoke test secrets must be configured."
+            exit 1
+          else
+            echo "enabled=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Install Chromium for the Pro member smoke test
+        if: steps.pro_smoke.outputs.enabled == 'true'
+        run: |
+          npm install --prefix scripts/tools --no-save --no-package-lock --no-audit --no-fund @playwright/test@1.64.1
+          scripts/tools/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Verify the Pro catalog, downloads, and poster as a member
+        if: steps.pro_smoke.outputs.enabled == 'true'
+        env:
+          PRO_SMOKE_USERNAME: ${{ secrets.PRO_SMOKE_USERNAME }}
+          PRO_SMOKE_PASSWORD: ${{ secrets.PRO_SMOKE_PASSWORD }}
+        run: timeout 4m node scripts/smoke-pro-member.cjs

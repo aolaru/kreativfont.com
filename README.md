@@ -85,6 +85,8 @@ php scripts/audit-production.php https://kreativfont.com
 
 The audit verifies top-page HTTP responses, document structure, metadata, search ordering, template routing, `robots.txt`, the sitemap, and deployment markers.
 
+The audit also checks the public Pro catalog counts and guest access. Set the GitHub Actions secrets `PRO_SMOKE_USERNAME` and `PRO_SMOKE_PASSWORD` for a dedicated WordPress Subscriber with active Pro access to enable the member smoke test. The browser test signs in, checks the library and workspace, validates the Kreativ Geometric Sans and Old Brush Strokes ZIPs, and exports the Old Brush Strokes poster. Select **Run catalog and production checks without deploying** when dispatching **Deploy Theme** to run these checks against the current site.
+
 ## Important Files
 
 - `functions.php`: lightweight loader for theme modules

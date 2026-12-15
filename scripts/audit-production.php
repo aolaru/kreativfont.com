@@ -480,6 +480,32 @@ if ( 200 === $asset_response['status'] && false !== strpos( $asset_response['bod
 $pro_response = kreativ_audit_fetch( kreativ_audit_url( $base_url, '/pro/', $cache_token ) );
 $pro_page = 200 === $pro_response['status'] ? kreativ_audit_document( $pro_response['body'] ) : array( null, null );
 $pro_xpath = $pro_page[1];
+$catalog_root = dirname( __DIR__ );
+require_once __DIR__ . '/check-pro-catalog.php';
+$pro_fonts = 1 + count( pro_catalog_font_families( $catalog_root ) );
+$pro_packs = count( pro_catalog_design_packs( $catalog_root ) );
+$inclusions = array();
+if ( $pro_xpath ) {
+    foreach ( $pro_xpath->query( kreativ_audit_class_query( 'kpro-landing-inclusions', '/li' ) ) as $item ) {
+        $inclusions[] = kreativ_audit_text( $item );
+    }
+}
+if ( in_array( "{$pro_fonts} original font families", $inclusions, true ) && in_array( "{$pro_packs} design asset packs", $inclusions, true ) ) {
+    kreativ_audit_pass( "Pro: public offer lists {$pro_fonts} font families and {$pro_packs} design asset packs" );
+} else {
+    kreativ_audit_fail( "Pro: public offer does not list {$pro_fonts} font families and {$pro_packs} design asset packs" );
+}
+$private_pages = array( '/pro/library/', '/pro/workspace/', '/pro/fancy-text/' );
+foreach ( $private_pages as $path ) {
+    $guest_response = kreativ_audit_fetch_headers( kreativ_audit_url( $base_url, $path, $cache_token ) );
+    parse_str( (string) parse_url( $guest_response['location'], PHP_URL_QUERY ), $guest_query );
+    if ( 302 === $guest_response['status'] && '/wp-login.php' === parse_url( $guest_response['location'], PHP_URL_PATH ) &&
+        $path === parse_url( $guest_query['redirect_to'] ?? '', PHP_URL_PATH ) ) {
+        kreativ_audit_pass( "Pro: {$path} redirects guests to sign-in" );
+    } else {
+        kreativ_audit_fail( "Pro: {$path} did not redirect guests to the expected sign-in page" );
+    }
+}
 $buy_links = $pro_xpath ? $pro_xpath->query( kreativ_audit_class_query( 'kpro-landing-button' ) . '[@href]' ) : null;
 $checkout_url = $buy_links && $buy_links->length ? $buy_links->item( 0 )->getAttribute( 'href' ) : '';
 parse_str( (string) parse_url( $checkout_url, PHP_URL_QUERY ), $checkout_query );
