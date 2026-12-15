@@ -24,6 +24,9 @@ function kreativ_font_cta_shortcode( $atts = array(), $content = null, $shortcod
     }
 
     $is_free = 'free' === $type;
+    if ( ! $is_free && is_singular( 'post' ) ) {
+        $url = kreativ_cj_pilot_url( $url, get_queried_object_id(), 'c' );
+    }
     $title   = sanitize_text_field( $atts['title'] );
     $label   = sanitize_text_field( $atts['label'] );
     $note    = sanitize_text_field( $atts['note'] );

@@ -10,6 +10,7 @@ $kreativ_includes = array(
     '/inc/pro-workspace.php',
     '/inc/pro-lifetime-license.php',
     '/inc/pro-library.php',
+    '/inc/cj-sid-pilot.php',
     '/inc/shortcodes.php',
     '/inc/template-helpers.php',
     '/inc/tools.php',
