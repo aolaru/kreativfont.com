@@ -324,6 +324,15 @@ function kreativ_pro_design_packs() {
             'download'    => array( 'bytes' => 30536742, 'sha' => '96420c3bb7a0827161482a51f04b84b2e1ce6deca984b410c9a2799bd539a063' ),
             'preview'     => array( 'bytes' => 22048, 'sha' => '723cef1cd0412266a0a64ca3a28eccdcad52c0f905237fd78d1c5ea75c165d26' ),
         ),
+        'old-brush-strokes' => array(
+            'name'        => 'Old Brush Strokes',
+            'description' => 'Vintage paint textures in ochre, rust and teal for posters, lettering and editorial backgrounds.',
+            'format'      => '4 PNG textures · 2432 × 1664 px',
+            'alt'         => 'Weathered brush strokes in ochre, rust and teal',
+            'download'    => array( 'bytes' => 31105636, 'sha' => '64ff3d643d1ada8195b1866a2d150f1028520a7c4cf2a81714a8985254046c9a' ),
+            'preview'     => array( 'bytes' => 159966, 'sha' => '657ff8ed2c13d75ce395edf3b606643324b3e067015b1f0b95f361b7a46ac893' ),
+            'poster'      => array( 'layout' => 'poster', 'font' => 'muralio-style-1', 'text' => "Painted\nLetters" ),
+        ),
     );
 }
 
@@ -471,6 +480,10 @@ function kreativ_pro_design_assets_section( $packs, $available ) {
                             <p class="kfp-design-meta"><?php echo esc_html( $pack['format'] . ' · ' . size_format( $pack['download']['bytes'], 1 ) ); ?></p>
                             <p class="kfp-design-meta">Personal and commercial design use. License included.</p>
                             <a class="kfp-primary" href="<?php echo esc_url( kreativ_pro_design_asset_url( $slug, 'download' ) ); ?>">Download <?php echo esc_html( $pack['name'] ); ?> ZIP <span aria-hidden="true">↓</span></a>
+                            <?php if ( isset( $pack['poster'] ) ) : ?>
+                                <?php $poster_fragment = http_build_query( $pack['poster'] + array( 'photo' => $slug ), '', '&', PHP_QUERY_RFC3986 ); ?>
+                                <a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/fancy-text/' ) ); ?>#<?php echo esc_attr( $poster_fragment ); ?>">Edit <?php echo esc_html( $pack['name'] ); ?> poster <span aria-hidden="true">→</span></a>
+                            <?php endif; ?>
                         </div>
                     </article>
                 <?php endforeach; ?>

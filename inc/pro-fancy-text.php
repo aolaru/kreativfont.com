@@ -2,17 +2,25 @@
 function kreativ_pro_fancy_text_page() {
     if ( ! kreativ_pro_has_access() ) { wp_die( '', '', array( 'response' => 403 ) ); }
     $fonts = kreativ_pro_tool_font_options();
+    $photos = array_filter( kreativ_pro_design_packs(), 'kreativ_pro_design_pack_ready' );
     ?>
     <div class="kftpro kpt container" id="kftpro">
         <?php kreativ_pro_tool_navigation( 'fancy-text' ); ?>
         <header class="kpt-header">
             <h1>Fancy Text <span>Pro</span></h1>
-            <p>Create a text graphic with your original fonts or copy styled text for another app.</p>
+            <p>Create a font specimen or text graphic, export it as a PNG, or copy styled text for another app.</p>
         </header>
 
         <div class="kpt-layout">
             <section class="kpt-panel kftpro-controls" aria-labelledby="kftpro-compose">
                 <h2 id="kftpro-compose">Design your graphic</h2>
+                <label for="kftpro-layout">Layout preset</label>
+                <select id="kftpro-layout">
+                    <option value="custom">Custom</option>
+                    <option value="showcase">Typeface showcase · Landscape</option>
+                    <option value="poster">Poster · Portrait</option>
+                    <option value="social">Social graphic · Square</option>
+                </select>
                 <label for="kftpro-text">Your text</label>
                 <textarea id="kftpro-text" rows="3" maxlength="500">Make something beautiful.</textarea>
                 <label for="kftpro-font">Font and style</label>
@@ -24,6 +32,16 @@ function kreativ_pro_fancy_text_page() {
                 <?php if ( ! $fonts ) : ?>
                     <p class="kpt-help">Open the <a href="<?php echo esc_url( home_url( '/pro/library/' ) ); ?>">font library</a> to check which originals are available.</p>
                 <?php endif; ?>
+                <?php if ( $photos ) : ?>
+                    <label for="kftpro-photo">Background photo</label>
+                    <select id="kftpro-photo" aria-describedby="kftpro-photo-status">
+                        <option value="">No photo</option>
+                        <?php foreach ( $photos as $slug => $pack ) : ?>
+                            <option value="<?php echo esc_attr( $slug ); ?>" data-image-url="<?php echo esc_url( kreativ_pro_design_asset_url( $slug, 'preview' ) ); ?>"><?php echo esc_html( $pack['name'] ); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <p class="kpt-help" id="kftpro-photo-status" role="status"></p>
+                <?php endif; ?>
 
                 <div class="kpt-fields">
                     <div><label for="kftpro-size">Text size <output id="kftpro-size-value">100 px</output></label><input id="kftpro-size" type="range" min="24" max="200" value="100"></div>
@@ -33,9 +51,9 @@ function kreativ_pro_fancy_text_page() {
                     <div>
                         <label for="kftpro-format">Canvas</label>
                         <select id="kftpro-format">
-                            <option value="1200x1200">Square · 1200 × 1200</option>
-                            <option value="1600x900">Landscape · 1600 × 900</option>
-                            <option value="1080x1350">Portrait · 1080 × 1350</option>
+                            <option value="1200x1200">Square</option>
+                            <option value="1600x900">Landscape</option>
+                            <option value="1080x1350">Portrait</option>
                         </select>
                     </div>
                     <div>
