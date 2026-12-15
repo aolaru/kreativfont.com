@@ -34,20 +34,16 @@
 }
 
 .kfp-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(13rem, .75fr);
-    gap: clamp(1.25rem, 4vw, 3rem);
-    align-items: center;
-    padding: clamp(1.25rem, 4vw, 3rem);
+    padding: clamp(1rem, 2.5vw, 2rem);
     border: 1px solid var(--kfp-border);
     border-radius: var(--kf-hero-radius, 16px);
     background: var(--kfp-hero);
     box-shadow: var(--kf-shadow-soft, 0 18px 42px rgba(18, 22, 34, .07));
 }
 
-.kfp-welcome h1 {
-    margin: 0 0 .75rem;
-    font-size: clamp(2.125rem, 4.5vw, 3.75rem);
+.kfp-hero h1 {
+    margin: 0 0 .4rem;
+    font-size: clamp(1.75rem, 3.5vw, 3rem);
     font-weight: 800;
     line-height: 1.05;
     letter-spacing: -.035em;
@@ -61,17 +57,13 @@
     line-height: 1.55;
 }
 
-.kfp-welcome p {
-    max-width: 46ch;
-    font-size: clamp(1.05rem, 2vw, 1.2rem);
-}
-
-.kfp-actions {
+.kfp-actions,
+.kfp-help-links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .75rem 1.25rem;
-    margin-top: 1.35rem;
+    gap: .25rem 1rem;
+    margin-top: .75rem;
 }
 
 .kfp-workspace .kfp-primary {
@@ -105,23 +97,12 @@
     outline-offset: 4px;
 }
 
-.kfp-account {
-    padding: 1.25rem;
-    border: 1px solid var(--kfp-border);
-    border-radius: 12px;
-    background: var(--kfp-surface);
-}
-
-.kfp-account h2 {
-    margin: 0 0 .375rem;
-    font-size: 1.2rem;
-    font-weight: 700;
-}
-
-.kfp-account .kfp-link,
-.kfp-help .kfp-link {
-    display: inline-block;
-    margin-top: .75rem;
+.kfp-actions .kfp-link,
+.kfp-help-links .kfp-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    min-height: 44px;
 }
 
 .kfp-section {
@@ -228,7 +209,7 @@
 
 .kfp-design-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     gap: .875rem;
 }
 
@@ -314,18 +295,9 @@ body.dark-mode .kfp-front {
 }
 
 @media (max-width: 740px) {
-    .kfp-hero,
     .kfp-grid,
-    .kfp-design-grid,
     .kfp-lab {
         grid-template-columns: minmax(0, 1fr);
-    }
-}
-
-@media (max-width: 420px) {
-    .kfp-actions {
-        align-items: flex-start;
-        flex-direction: column;
     }
 }
 

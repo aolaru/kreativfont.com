@@ -66,25 +66,19 @@ function kreativ_pro_workspace_page() {
     );
     ?>
     <div class="<?php echo $in_admin ? 'wrap kfp-workspace' : 'container kfp-workspace kfp-front'; ?>">
-        <section class="kfp-hero" aria-labelledby="kfp-title">
-            <div class="kfp-welcome">
-                <h1 id="kfp-title">Your Pro workspace</h1>
-                <p>Preview original typefaces and download individual family packages with their licenses. Then try the Pro tools on your next project.</p>
-                <div class="kfp-actions">
-                    <a class="kfp-primary" href="<?php echo esc_url( home_url( '/pro/library/' ) ); ?>">Browse font library <span aria-hidden="true">→</span></a>
-                    <a class="kfp-link" href="#kfp-tools">Explore the tools <span aria-hidden="true">↓</span></a>
-                    <?php if ( $available_packs ) : ?>
-                        <a class="kfp-link" href="#kfp-design-assets">Browse design assets <span aria-hidden="true">↓</span></a>
-                    <?php endif; ?>
-                </div>
+        <header class="kfp-hero">
+            <h1 id="kfp-title">Your Pro workspace</h1>
+            <p>Preview original fonts and download family packages with their licenses.</p>
+            <div class="kfp-actions">
+                <a class="kfp-primary" href="<?php echo esc_url( home_url( '/pro/library/' ) ); ?>">Browse font library <span aria-hidden="true">→</span></a>
+                <?php if ( $available_packs ) : ?>
+                    <a class="kfp-link" href="#kfp-design-assets">Browse design assets <span aria-hidden="true">↓</span></a>
+                <?php endif; ?>
+                <a class="kfp-link" href="#kfp-tools">Explore the tools <span aria-hidden="true">↓</span></a>
             </div>
+        </header>
 
-            <aside class="kfp-account" aria-labelledby="kfp-account-title">
-                <h2 id="kfp-account-title">Your account</h2>
-                <p>Find your order details and receipt in the customer dashboard.</p>
-                <a class="kfp-link" href="<?php echo esc_url( home_url( '/customer-dashboard' ) ); ?>">Orders and receipts <span aria-hidden="true">→</span></a>
-            </aside>
-        </section>
+        <?php kreativ_pro_design_assets_section( $design_packs, $available_packs ); ?>
 
         <section class="kfp-section" id="kfp-tools" aria-labelledby="kfp-tools-title">
             <h2 id="kfp-tools-title">Pro typography tools</h2>
@@ -119,12 +113,13 @@ function kreativ_pro_workspace_page() {
             </div>
         </section>
 
-        <?php kreativ_pro_design_assets_section( $design_packs, $available_packs ); ?>
-
         <section class="kfp-section kfp-help" aria-labelledby="kfp-help-title">
             <h2 id="kfp-help-title">Downloads and licensing</h2>
             <p>Download each family from its page in the library. Check the license in the package for covered uses and limits before starting a project.</p>
-            <a class="kfp-link" href="<?php echo esc_url( home_url( '/blog/contact' ) ); ?>">Contact support <span aria-hidden="true">→</span></a>
+            <div class="kfp-help-links">
+                <a class="kfp-link" href="<?php echo esc_url( home_url( '/customer-dashboard' ) ); ?>">Orders and receipts <span aria-hidden="true">→</span></a>
+                <a class="kfp-link" href="<?php echo esc_url( home_url( '/blog/contact' ) ); ?>">Contact support <span aria-hidden="true">→</span></a>
+            </div>
         </section>
 
         <?php if ( $in_admin ) : ?>
