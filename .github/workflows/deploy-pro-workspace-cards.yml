@@ -1,0 +1,27 @@
+name: Deploy Pro workspace release cards
+on:
+  push:
+    branches:
+      - codex/pro-workspace-cards-deploy
+permissions:
+  contents: read
+concurrency:
+  group: pro-workspace-cards-release
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install release tools
+        run: python3 -m pip install 'paramiko==4.0.0'
+      - name: Deploy only the reviewed Pro files
+        env:
+          WP_SSH_HOST: ${{ secrets.WP_SSH_HOST }}
+          WP_SSH_PORT: ${{ secrets.WP_SSH_PORT }}
+          WP_SSH_USER: ${{ secrets.WP_SSH_USER }}
+          WP_SSH_PASSWORD: ${{ secrets.WP_SSH_PASSWORD }}
+        run: python3 .github/deploy-pro-workspace-cards.py
