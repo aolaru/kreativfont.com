@@ -33,6 +33,10 @@ The theme's existing analytics script sends these events when the existing Googl
 
 Tool result events do not establish that the recommendation was accurate. A Pro button click is not a completed checkout or purchase; verify the checkout provider's purchase integration separately. Events can be absent due to blockers, tag availability or measurement settings. They are not a replacement for CJ commissions.
 
+The GA4 property has event-scoped custom dimensions for `tool_name` (Font tool), `tool_mode` (Font tool mode) and `cta_placement` (Font CTA placement), created 15 December 2026. They apply prospectively and can take time to appear in reports. `cta_placement` is currently provided for recognized legacy buttons; older events and other CTA styles need not have this value.
+
+The tested analytics file was deployed individually through the WordPress theme editor on 15 December 2026, avoiding the full-theme mirror because production contains files absent from the current `main` branch. The identical code is on `codex/ai-measurement-pilot`; integrate it into the current deployment source before the next full theme deployment or that deployment may overwrite the measurement changes.
+
 The analytics code intentionally excludes webdriver and headless clients; browser fixture verification removes that guard only in a local copy. Check production using an ordinary browser and GA4 Realtime/DebugView without making a purchase. Avoid uploading an identifier image solely for testing unless the tool's public-sharing terms are understood.
 
 ## Affiliate attribution
