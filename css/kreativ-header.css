@@ -106,6 +106,283 @@ h6 {
     box-shadow: 0 12px 40px rgba(18, 22, 34, 0.05);
 }
 
+.kreativ-pro-announcement,
+.kpro-landing {
+    --kpro-ink: var(--kf-text);
+    --kpro-copy: var(--kf-text-soft);
+    --kpro-link: var(--kf-primary-strong);
+    --kpro-surface: var(--kf-surface);
+    --kpro-tint: var(--kf-surface-soft);
+    --kpro-border: var(--kf-border);
+    --kpro-button: var(--kf-primary);
+    --kpro-button-hover: var(--kf-primary-strong);
+    --kpro-button-ink: #fff;
+    --kpro-focus: var(--kf-primary-strong);
+    --kpro-snow: rgba(var(--kf-primary-rgb), .11);
+    --kpro-holiday-ink: #fff5f6;
+    --kpro-holiday-surface: #8c293b;
+    --kpro-holiday-tint: #fcebf0;
+    --kpro-holiday-snow: rgba(140, 41, 59, .16);
+}
+
+body.dark-mode .kreativ-pro-announcement,
+body.dark-mode .kpro-landing {
+    --kpro-ink: #f4f7ff;
+    --kpro-copy: #c4cce1;
+    --kpro-link: #bcb8ff;
+    --kpro-surface: #1e2539;
+    --kpro-tint: var(--kf-panel-dark);
+    --kpro-border: #343755;
+    --kpro-button: #a7a0ff;
+    --kpro-button-hover: #c2bdff;
+    --kpro-button-ink: var(--kf-panel-dark);
+    --kpro-focus: #c2bdff;
+    --kpro-snow: rgba(167, 160, 255, .14);
+    --kpro-holiday-surface: #a52e48;
+    --kpro-holiday-tint: #3a2438;
+    --kpro-holiday-snow: rgba(255, 171, 188, .18);
+}
+
+.kreativ-pro-announcement {
+    --kpro-banner-gold: #ffe2b8;
+    --kpro-banner-copy: #ffe5eb;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255, 219, 194, .28);
+    background: radial-gradient(ellipse at 12% -45%, #a43252, transparent 62%), linear-gradient(110deg, #752039, #491e3b 60%, #292546);
+    color: var(--kpro-holiday-ink);
+}
+
+.kreativ-pro-announcement-snow {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    color: rgba(255, 230, 202, .13);
+    pointer-events: none;
+}
+
+.kreativ-pro-announcement-snow::before,
+.kreativ-pro-announcement-snow::after {
+    position: absolute;
+    content: "❄";
+    line-height: 1;
+}
+
+.kreativ-pro-announcement-snow::before {
+    top: -2.6rem;
+    left: clamp(7rem, 19vw, 22rem);
+    font-size: 9.5rem;
+    transform: rotate(12deg);
+}
+
+.kreativ-pro-announcement-snow::after {
+    right: 3%;
+    bottom: -2.15rem;
+    font-size: 7rem;
+    transform: rotate(-14deg);
+}
+
+.kreativ-pro-announcement-ornament {
+    position: absolute;
+    z-index: -1;
+    top: 1.15rem;
+    right: 34%;
+    width: 3.2rem;
+    aspect-ratio: 1;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: repeating-linear-gradient(130deg, transparent 0 .45rem, rgba(255, 226, 184, .14) .45rem .5rem, transparent .5rem .85rem);
+    color: rgba(255, 226, 184, .38);
+    pointer-events: none;
+}
+
+.kreativ-pro-announcement-ornament::before,
+.kreativ-pro-announcement-ornament::after {
+    position: absolute;
+    content: "";
+}
+
+.kreativ-pro-announcement-ornament::before {
+    bottom: calc(100% + .26rem);
+    left: 50%;
+    height: 1.1rem;
+    border-left: 1px solid currentColor;
+}
+
+.kreativ-pro-announcement-ornament::after {
+    bottom: 100%;
+    left: 38%;
+    width: 24%;
+    height: .27rem;
+    border: 1px solid currentColor;
+    border-bottom: 0;
+    border-radius: 2px 2px 0 0;
+}
+
+.kreativ-pro-announcement-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: .4rem clamp(1rem, 3vw, 2rem);
+    padding-block: .85rem;
+}
+
+.kreativ-pro-announcement p {
+    margin: 0;
+    line-height: 1.25;
+}
+
+.kreativ-pro-announcement-title {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    font-size: clamp(1.05rem, 2vw, 1.35rem);
+}
+
+.kreativ-pro-announcement-title::before {
+    position: absolute;
+    z-index: -1;
+    inset: -.65rem auto -.65rem 0;
+    width: min(100%, 17rem);
+    background: var(--kpro-wool-art, none) right 18% / 64rem auto no-repeat;
+    mask-image: linear-gradient(90deg, transparent, #000 24%, #000 58%, transparent);
+    opacity: .18;
+    pointer-events: none;
+    content: "";
+}
+
+.kreativ-pro-announcement-emblem {
+    display: grid;
+    flex: 0 0 2.65rem;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 1px solid rgba(255, 226, 184, .46);
+    border-radius: 50%;
+    background: rgba(255, 226, 184, .12);
+    color: var(--kpro-banner-gold);
+    font-size: 1.25rem;
+}
+
+.kreativ-pro-announcement-team {
+    display: block;
+    margin-top: .18rem;
+    color: var(--kpro-banner-copy);
+    font-size: .82rem;
+}
+
+.kreativ-pro-announcement-label {
+    display: block;
+    width: fit-content;
+    margin-bottom: .12rem;
+    color: var(--kpro-banner-gold);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.kreativ-pro-announcement-amounts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .6rem;
+}
+
+.kreativ-pro-announcement-amounts strong {
+    color: var(--kpro-banner-gold);
+    font-size: 1.6rem;
+}
+
+.kreativ-pro-announcement-amounts span {
+    color: var(--kpro-banner-copy);
+    font-size: .85rem;
+}
+
+.kreativ-pro-announcement a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    min-height: 44px;
+    padding: .5rem .9rem;
+    border: 1px solid rgba(255, 242, 240, .54);
+    border-radius: 8px;
+    background: var(--kpro-button);
+    color: var(--kpro-button-ink);
+    font-size: .875rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.kreativ-pro-announcement a:hover,
+.kreativ-pro-announcement a:focus-visible {
+    background: var(--kpro-button-hover);
+    color: var(--kpro-button-ink);
+    text-decoration: none;
+}
+
+.kreativ-pro-announcement a:focus-visible {
+    outline: 2px solid var(--kpro-banner-gold);
+    outline-offset: 3px;
+}
+
+@media (max-width: 575px) {
+    .kreativ-pro-announcement-snow::before {
+        top: -1.45rem;
+        font-size: 7rem;
+    }
+
+    .kreativ-pro-announcement-inner {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .6rem .7rem;
+        padding-block: .65rem;
+    }
+
+    .kreativ-pro-announcement-title {
+        grid-column: 1 / -1;
+        gap: .55rem;
+        font-size: 1rem;
+    }
+
+    .kreativ-pro-announcement-emblem {
+        flex-basis: 1.95rem;
+        font-size: 1rem;
+    }
+
+    .kreativ-pro-announcement-ornament {
+        right: 5%;
+        width: 2.45rem;
+    }
+
+    .kreativ-pro-announcement-amounts {
+        column-gap: .4rem;
+    }
+
+    .kreativ-pro-announcement-amounts strong {
+        font-size: 1.3rem;
+    }
+
+    .kreativ-pro-announcement-amounts span {
+        font-size: .8rem;
+    }
+
+    .kreativ-pro-announcement a {
+        grid-column: 2;
+        gap: .3rem;
+        padding-inline: .65rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .kreativ-pro-announcement-emblem {
+        flex-basis: 1.7rem;
+    }
+}
+
 .kreativ-header .navbar {
     min-height: 78px;
     gap: 1.1rem;

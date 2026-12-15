@@ -477,6 +477,48 @@ if ( 200 === $asset_response['status'] && false !== strpos( $asset_response['bod
     kreativ_audit_fail( 'Theme asset: expected deployment markers are missing' );
 }
 
+$pro_response = kreativ_audit_fetch( kreativ_audit_url( $base_url, '/pro/', $cache_token ) );
+$pro_page = 200 === $pro_response['status'] ? kreativ_audit_document( $pro_response['body'] ) : array( null, null );
+$pro_xpath = $pro_page[1];
+$buy_links = $pro_xpath ? $pro_xpath->query( kreativ_audit_class_query( 'kpro-landing-button' ) . '[@href]' ) : null;
+$checkout_url = $buy_links && $buy_links->length ? $buy_links->item( 0 )->getAttribute( 'href' ) : '';
+parse_str( (string) parse_url( $checkout_url, PHP_URL_QUERY ), $checkout_query );
+$line = $checkout_query['line_items'][0] ?? array();
+if ( '/checkout-2' === parse_url( $checkout_url, PHP_URL_PATH ) && '1' === ( $line['quantity'] ?? null ) && ! empty( $line['price_id'] ) ) {
+    kreativ_audit_pass( 'Pro: public offer links to the single-item checkout' );
+} else {
+    kreativ_audit_fail( 'Pro: missing single-item checkout link' );
+}
+
+$header_source = file_get_contents( __DIR__ . '/../header.php' );
+if ( str_contains( $header_source, 'kreativ-pro-announcement-team' ) ) {
+    $home_response = $pages['Home']['response']['body'] ?? '';
+    $cover = $pro_xpath ? $pro_xpath->query( kreativ_audit_class_query( 'kpro-landing-featured--portrait', '//img[@src]' ) )->item( 0 ) : null;
+    $cover_url = $cover ? $cover->getAttribute( 'src' ) : '';
+    $cover_path = parse_url( $cover_url, PHP_URL_PATH );
+    $cover_response = is_string( $cover_path ) && str_ends_with( $cover_path, '/kreativ-pro-holiday-greetings.webp' )
+        ? kreativ_audit_fetch( kreativ_audit_url( $base_url, $cover_path, $cache_token ) )
+        : array( 'status' => 0 );
+    if ( str_contains( $home_response, 'Merry Christmas &amp; Happy New Year!' ) && 200 === $cover_response['status'] &&
+        hash_equals( hash_file( 'sha256', __DIR__ . '/../assets/pro-landing/kreativ-pro-holiday-greetings.webp' ), hash( 'sha256', $cover_response['body'] ) ) ) {
+        kreativ_audit_pass( 'Pro: Christmas homepage banner and approved holiday artwork are live' );
+    } else {
+        kreativ_audit_fail( 'Pro: Christmas banner or approved holiday artwork is missing' );
+    }
+}
+
+$generator_response = kreativ_audit_fetch_headers( kreativ_audit_url( $base_url, '/pro/geometric-generator/', $cache_token ) );
+parse_str( (string) parse_url( $generator_response['location'], PHP_URL_QUERY ), $generator_query );
+$generator_return = parse_url( $generator_query['redirect_to'] ?? '', PHP_URL_PATH );
+$worker_response = kreativ_audit_fetch( kreativ_audit_url( $base_url, '/wp-content/themes/kreativfont.com/js/kreativ-original-geometric-worker.js', $cache_token ) );
+if ( 302 === $generator_response['status'] && '/wp-login.php' === parse_url( $generator_response['location'], PHP_URL_PATH ) &&
+    '/pro/geometric-generator/' === $generator_return && 200 === $worker_response['status'] &&
+    hash_equals( hash_file( 'sha256', __DIR__ . '/../js/kreativ-original-geometric-worker.js' ), hash( 'sha256', $worker_response['body'] ) ) ) {
+    kreativ_audit_pass( 'Pro: original geometric generator requires sign-in and serves the release worker' );
+} else {
+    kreativ_audit_fail( 'Pro: original geometric generator sign-in or release worker did not match' );
+}
+
 echo "\n";
 
 if ( $failures ) {

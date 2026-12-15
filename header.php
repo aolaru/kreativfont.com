@@ -154,4 +154,33 @@
     </div>
 </header>
 
+<?php
+$is_pro_purchase_page = is_page( array( 'checkout', 'checkout-2', 'customer-dashboard', 'pro-welcome' ) )
+    || ( is_singular( 'sc_product' ) && 237073 === get_queried_object_id() );
+if ( ! $is_pro_purchase_page && ! kreativ_pro_front_route() && ! kreativ_pro_has_access() ) :
+    $pro_art_path = '/assets/pro-landing/kreativ-pro-merry-and-bright.webp';
+    $pro_art_url = is_file( get_theme_file_path( $pro_art_path ) )
+        ? get_theme_file_uri( $pro_art_path )
+        : wp_get_attachment_url( 237167 );
+    ?>
+    <aside class="kreativ-pro-announcement" aria-label="Kreativ Font Pro Christmas offer"<?php if ( $pro_art_url ) : ?> style="--kpro-wool-art: url(&quot;<?php echo esc_url( $pro_art_url ); ?>&quot;)"<?php endif; ?>>
+        <span class="kreativ-pro-announcement-snow" aria-hidden="true"></span>
+        <span class="kreativ-pro-announcement-ornament" aria-hidden="true"></span>
+        <div class="container kreativ-pro-announcement-inner">
+            <p class="kreativ-pro-announcement-title">
+                <span class="kreativ-pro-announcement-emblem" aria-hidden="true">❄</span>
+                <span>
+                    <strong>Merry Christmas &amp; Happy New Year!</strong>
+                    <span class="kreativ-pro-announcement-team">From the Kreativ Font team</span>
+                </span>
+            </p>
+            <p class="kreativ-pro-announcement-prices">
+                <span class="kreativ-pro-announcement-label">Pro Christmas offer</span>
+                <span class="kreativ-pro-announcement-amounts"><strong>€29</strong> <span>€39 after the offer</span></span>
+            </p>
+            <a href="<?php echo esc_url( home_url( '/pro/' ) ); ?>">Explore Pro <span aria-hidden="true">→</span></a>
+        </div>
+    </aside>
+<?php endif; ?>
+
 <main id="content" class="kreativ-content" tabindex="-1">
