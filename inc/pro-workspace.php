@@ -35,8 +35,75 @@ function kreativ_pro_workspace_assets( $hook ) {
         return;
     }
     wp_enqueue_style( 'kreativ-pro-workspace', get_template_directory_uri() . '/css/kreativ-pro-workspace.css', array(), kreativ_asset_version( '/css/kreativ-pro-workspace.css' ) );
+    wp_enqueue_script( 'kreativ-pro-workspace', get_template_directory_uri() . '/js/kreativ-pro-workspace.js', array(), kreativ_asset_version( '/js/kreativ-pro-workspace.js' ), true );
 }
 add_action( 'admin_enqueue_scripts', 'kreativ_pro_workspace_assets' );
+
+function kreativ_pro_sort_releases( $items ) {
+    uasort( $items, static function ( $first, $second ) {
+        // The original collection was released as one batch. Keep catalog order for items added on the same day.
+        return strcmp( $second['added_to_pro'] ?? '2026-12-08', $first['added_to_pro'] ?? '2026-12-08' );
+    } );
+    return $items;
+}
+
+function kreativ_pro_workspace_fonts() {
+    $andrei = array( 'slug' => 'andrei-pro', 'name' => 'Andrei Pro', 'added_to_pro' => '2026-12-08' );
+    $families = kreativ_pro_sort_releases( array_merge( array( $andrei ), kreativ_original_catalog() ) );
+    $cards = array();
+    foreach ( $families as $family ) {
+        $slug = $family['slug'];
+        if ( 'andrei-pro' === $slug ) {
+            if ( ! class_exists( 'ZipArchive' ) || false === kreativ_pro_library_bytes() ) { continue; }
+            $preview = html_entity_decode( kreativ_pro_library_resource_url( 'regular' ), ENT_QUOTES, 'UTF-8' );
+            $target = 'kpl-specimen-title';
+        } else {
+            if ( ! is_array( get_option( kreativ_original_key( $slug ), false ) ) ) { continue; }
+            $preview = kreativ_original_url( $slug, $family['styles'][0]['id'] );
+            $target = 'kpl-family-' . $slug;
+        }
+        $cards[] = array(
+            'name'    => $family['name'],
+            'preview' => $preview,
+            'url'     => home_url( '/pro/library/' ) . '#' . $target,
+        );
+        if ( 3 === count( $cards ) ) { break; }
+    }
+    return $cards;
+}
+
+function kreativ_pro_workspace_tools() {
+    return kreativ_pro_sort_releases( array(
+        array(
+            'name'        => 'Original geometric generator',
+            'path'        => '/pro/geometric-generator/',
+            'description' => 'Shape a display font and download TTF and WOFF2 with a resale license.',
+            'thumbnail'   => 'geometric-generator.webp',
+            'added_to_pro' => '2026-12-14',
+        ),
+        array(
+            'name'        => 'Font Name Pro',
+            'path'        => '/pro/naming/',
+            'description' => 'Generate names and save a shortlist for your next type family.',
+            'thumbnail'   => 'font-name.webp',
+            'added_to_pro' => '2026-12-09',
+        ),
+        array(
+            'name'        => 'Font Pairing Pro',
+            'path'        => '/pro/pairing/',
+            'description' => 'Compare headline and body fonts using your own text.',
+            'thumbnail'   => 'font-pairing.webp',
+            'added_to_pro' => '2026-12-09',
+        ),
+        array(
+            'name'        => 'Fancy Text Pro',
+            'path'        => '/pro/fancy-text/',
+            'description' => 'Create and export a text graphic or font specimen.',
+            'thumbnail'   => 'fancy-text.webp',
+            'added_to_pro' => '2026-12-08',
+        ),
+    ) );
+}
 
 function kreativ_pro_workspace_page() {
     if ( ! kreativ_pro_has_access() || ( is_admin() && ! current_user_can( 'manage_options' ) ) ) {
@@ -45,73 +112,73 @@ function kreativ_pro_workspace_page() {
     nocache_headers();
 
     $in_admin = is_admin();
+    $fonts = kreativ_pro_workspace_fonts();
     $design_packs = kreativ_pro_design_packs();
-    $available_packs = array_filter( $design_packs, 'kreativ_pro_design_pack_ready' );
-    $tools = array(
-        array(
-            'name' => 'Fancy Text Pro',
-            'path' => '/pro/fancy-text/',
-            'description' => 'Turn text into a downloadable PNG or copy it in a Unicode style.',
-        ),
-        array(
-            'name' => 'Font Pairing Pro',
-            'path' => '/pro/pairing/',
-            'description' => 'Compare headline and body fonts using your own text. Save your pairings in this browser.',
-        ),
-        array(
-            'name' => 'Font Name Pro',
-            'path' => '/pro/naming/',
-            'description' => 'Brainstorm names for a type family, save your favorites, and sketch out its styles.',
-        ),
-    );
+    $available_packs = kreativ_pro_sort_releases( array_filter( $design_packs, 'kreativ_pro_design_pack_ready' ) );
+    $tools = kreativ_pro_workspace_tools();
     ?>
     <div class="<?php echo $in_admin ? 'wrap kfp-workspace' : 'container kfp-workspace kfp-front'; ?>">
         <header class="kfp-hero">
             <h1 id="kfp-title">Your Pro workspace</h1>
-            <p>Preview original fonts and download family packages with their licenses.</p>
+            <p>Find the latest fonts, tools, and design assets added to Pro.</p>
             <div class="kfp-actions">
                 <a class="kfp-primary" href="<?php echo esc_url( home_url( '/pro/library/' ) ); ?>">Browse font library <span aria-hidden="true">→</span></a>
+                <a class="kfp-link" href="#kfp-tools">Tools <span aria-hidden="true">↓</span></a>
                 <?php if ( $available_packs ) : ?>
-                    <a class="kfp-link" href="#kfp-design-assets">Browse design assets <span aria-hidden="true">↓</span></a>
+                    <a class="kfp-link" href="#kfp-design-assets">Design <span aria-hidden="true">↓</span></a>
                 <?php endif; ?>
-                <a class="kfp-link" href="#kfp-tools">Explore the tools <span aria-hidden="true">↓</span></a>
             </div>
         </header>
 
-        <?php kreativ_pro_design_assets_section( $design_packs, $available_packs ); ?>
+        <section class="kfp-section" id="kfp-fonts" aria-labelledby="kfp-fonts-title">
+            <div class="kfp-section-heading">
+                <h2 id="kfp-fonts-title">Fonts</h2>
+                <a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/library/' ) ); ?>">View all fonts <span aria-hidden="true">→</span></a>
+            </div>
+            <?php if ( $fonts ) : ?>
+                <div class="kfp-catalog-grid">
+                    <?php foreach ( $fonts as $font ) : ?>
+                        <article class="kfp-catalog-card">
+                            <div class="kfp-cover kfp-font-cover" aria-hidden="true"><span data-workspace-font="<?php echo esc_url( $font['preview'] ); ?>">Aa</span></div>
+                            <div class="kfp-card-copy">
+                                <h3><?php echo esc_html( $font['name'] ); ?></h3>
+                                <a class="kfp-link" href="<?php echo esc_url( $font['url'] ); ?>" aria-label="<?php echo esc_attr( 'Preview and download ' . $font['name'] ); ?>">Preview &amp; download <span aria-hidden="true">→</span></a>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            <?php else : ?>
+                <p>Open the font library to check which families are available.</p>
+            <?php endif; ?>
+        </section>
 
         <section class="kfp-section" id="kfp-tools" aria-labelledby="kfp-tools-title">
-            <h2 id="kfp-tools-title">Pro typography tools</h2>
-            <div class="kfp-grid">
-                <?php foreach ( $tools as $tool ) : ?>
-                    <a class="kfp-tool-card" href="<?php echo esc_url( home_url( $tool['path'] ) ); ?>">
-                        <h3><?php echo esc_html( $tool['name'] ); ?> <span aria-hidden="true">→</span></h3>
-                        <p><?php echo esc_html( $tool['description'] ); ?></p>
-                    </a>
+            <h2 id="kfp-tools-title">Tools</h2>
+            <div class="kfp-catalog-grid">
+                <?php foreach ( array_slice( $tools, 0, 3 ) as $tool ) : ?>
+                    <article class="kfp-catalog-card">
+                        <img class="kfp-cover" src="<?php echo esc_url( get_theme_file_uri( '/assets/pro-workspace/' . $tool['thumbnail'] ) ); ?>" width="800" height="450" alt="" loading="lazy" decoding="async">
+                        <div class="kfp-card-copy">
+                            <h3><?php echo esc_html( $tool['name'] ); ?></h3>
+                            <p><?php echo esc_html( $tool['description'] ); ?></p>
+                            <a class="kfp-link" href="<?php echo esc_url( home_url( $tool['path'] ) ); ?>" aria-label="<?php echo esc_attr( 'Open ' . $tool['name'] ); ?>">Open tool <span aria-hidden="true">→</span></a>
+                        </div>
+                    </article>
                 <?php endforeach; ?>
             </div>
+            <details class="kfp-more">
+                <summary>More tools</summary>
+                <ul>
+                    <?php foreach ( array_slice( $tools, 3 ) as $tool ) : ?>
+                        <li><a class="kfp-link" href="<?php echo esc_url( home_url( $tool['path'] ) ); ?>"><?php echo esc_html( $tool['name'] ); ?></a></li>
+                    <?php endforeach; ?>
+                    <li><a class="kfp-link" href="<?php echo esc_url( kreativ_pro_workspace_link( 'geometric' ) ); ?>">Geometric study</a></li>
+                    <li><a class="kfp-link" href="<?php echo esc_url( kreativ_pro_workspace_link( 'generator' ) ); ?>">Roboto Flex prototype</a></li>
+                </ul>
+            </details>
         </section>
 
-        <section class="kfp-section kfp-lab" aria-labelledby="kfp-lab-title">
-            <div>
-                <h2 id="kfp-lab-title">Font generators</h2>
-                <p>Create an original font, customize Roboto Flex or explore the geometric study.</p>
-            </div>
-            <div class="kfp-lab-links">
-                <a href="<?php echo esc_url( home_url( '/pro/geometric-generator/' ) ); ?>">
-                    <div><h3>Original geometric generator</h3><p>Shape a display font and download TTF and WOFF2 with a resale license.</p></div>
-                    <span aria-hidden="true">→</span>
-                </a>
-                <a href="<?php echo esc_url( kreativ_pro_workspace_link( 'geometric' ) ); ?>">
-                    <div><h3>Geometric study</h3><p>Adjust six original letterforms.</p></div>
-                    <span aria-hidden="true">→</span>
-                </a>
-                <a href="<?php echo esc_url( kreativ_pro_workspace_link( 'generator' ) ); ?>">
-                    <div><h3>Roboto Flex prototype</h3><p>Customize a font and export a test TTF.</p></div>
-                    <span aria-hidden="true">→</span>
-                </a>
-            </div>
-        </section>
+        <?php kreativ_pro_design_assets_section( $design_packs, $available_packs ); ?>
 
         <section class="kfp-section kfp-help" aria-labelledby="kfp-help-title">
             <h2 id="kfp-help-title">Downloads and licensing</h2>
@@ -224,6 +291,7 @@ function kreativ_pro_front_assets() {
         wp_enqueue_style( 'kreativ-pro-landing', $uri . '/css/kreativ-pro-landing.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-landing.css' ) );
     } elseif ( 'overview' === $route ) {
         wp_enqueue_style( 'kreativ-pro-workspace', $uri . '/css/kreativ-pro-workspace.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-workspace.css' ) );
+        wp_enqueue_script( 'kreativ-pro-workspace', $uri . '/js/kreativ-pro-workspace.js', array(), kreativ_asset_version( '/js/kreativ-pro-workspace.js' ), true );
     } elseif ( 'library' === $route ) {
         wp_enqueue_style( 'kreativ-pro-library', $uri . '/css/kreativ-pro-library.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-pro-library.css' ) );
         wp_enqueue_script( 'kreativ-pro-library', $uri . '/js/kreativ-pro-library.js', array(), kreativ_asset_version( '/js/kreativ-pro-library.js' ), true );
@@ -305,6 +373,7 @@ function kreativ_pro_design_packs() {
     return array(
         'noire-scapes' => array(
             'name'        => 'Noire Scapes',
+            'added_to_pro' => '2026-12-12',
             'description' => 'Dark skies, fog and coastal scenes for covers, posters and type specimens.',
             'format'      => '7 JPG photographs',
             'alt'         => 'A dark, foggy lakeshore from Noire Scapes',
@@ -313,6 +382,7 @@ function kreativ_pro_design_packs() {
         ),
         'red-wool' => array(
             'name'        => 'Red Wool',
+            'added_to_pro' => '2026-12-12',
             'description' => 'Warm red textile close-ups for editorial layouts, backgrounds and lettering.',
             'format'      => '7 PNG photographs',
             'alt'         => 'A deep-red wool close-up from Red Wool',
@@ -321,6 +391,7 @@ function kreativ_pro_design_packs() {
         ),
         'old-brush-strokes' => array(
             'name'        => 'Old Brush Strokes',
+            'added_to_pro' => '2026-12-14',
             'description' => 'Vintage paint textures in ochre, rust and teal for posters, lettering and editorial backgrounds.',
             'format'      => '4 PNG textures · 2432 × 1664 px',
             'alt'         => 'Weathered brush strokes in ochre, rust and teal',
@@ -456,33 +527,46 @@ function kreativ_pro_send_design_asset() {
 add_action( 'admin_post_kreativ_pro_design_asset', 'kreativ_pro_send_design_asset' );
 add_action( 'admin_post_nopriv_kreativ_pro_design_asset', 'kreativ_pro_send_design_asset' );
 
+function kreativ_pro_design_asset_cards( $packs ) {
+    ?>
+    <div class="kfp-catalog-grid">
+        <?php foreach ( $packs as $slug => $pack ) : ?>
+            <article class="kfp-catalog-card kfp-design-pack">
+                <img class="kfp-cover" src="<?php echo esc_url( kreativ_pro_design_asset_url( $slug, 'preview' ) ); ?>" width="960" height="540" alt="<?php echo esc_attr( $pack['alt'] ); ?>" loading="lazy" decoding="async">
+                <div class="kfp-card-copy">
+                    <h3><?php echo esc_html( $pack['name'] ); ?></h3>
+                    <p><?php echo esc_html( $pack['description'] ); ?></p>
+                    <p class="kfp-design-meta"><?php echo esc_html( $pack['format'] . ' · ' . size_format( $pack['download']['bytes'], 1 ) ); ?></p>
+                    <p class="kfp-design-meta">Personal and commercial design use. License included.</p>
+                    <div class="kfp-card-actions">
+                        <a class="kfp-primary" href="<?php echo esc_url( kreativ_pro_design_asset_url( $slug, 'download' ) ); ?>" aria-label="<?php echo esc_attr( 'Download ' . $pack['name'] . ' ZIP' ); ?>">Download ZIP <span aria-hidden="true">↓</span></a>
+                        <?php if ( isset( $pack['poster'] ) ) : ?>
+                            <?php $poster_fragment = http_build_query( $pack['poster'] + array( 'photo' => $slug ), '', '&', PHP_QUERY_RFC3986 ); ?>
+                            <a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/fancy-text/' ) ); ?>#<?php echo esc_attr( $poster_fragment ); ?>" aria-label="<?php echo esc_attr( 'Edit ' . $pack['name'] . ' poster' ); ?>">Edit poster <span aria-hidden="true">→</span></a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </article>
+        <?php endforeach; ?>
+    </div>
+    <?php
+}
+
 function kreativ_pro_design_assets_section( $packs, $available ) {
     $pending = current_user_can( 'manage_options' ) ? array_diff_key( $packs, $available ) : array();
-    if ( ! $available && ! $pending ) {
-        return;
-    }
     ?>
     <section class="kfp-section" id="kfp-design-assets" aria-labelledby="kfp-design-assets-title">
-        <h2 id="kfp-design-assets-title">Design assets</h2>
+        <h2 id="kfp-design-assets-title">Design</h2>
         <?php if ( $available ) : ?>
-            <div class="kfp-design-grid">
-                <?php foreach ( $available as $slug => $pack ) : ?>
-                    <article class="kfp-design-pack">
-                        <img src="<?php echo esc_url( kreativ_pro_design_asset_url( $slug, 'preview' ) ); ?>" width="960" height="540" alt="<?php echo esc_attr( $pack['alt'] ); ?>" loading="lazy" decoding="async">
-                        <div class="kfp-design-copy">
-                            <h3><?php echo esc_html( $pack['name'] ); ?></h3>
-                            <p><?php echo esc_html( $pack['description'] ); ?></p>
-                            <p class="kfp-design-meta"><?php echo esc_html( $pack['format'] . ' · ' . size_format( $pack['download']['bytes'], 1 ) ); ?></p>
-                            <p class="kfp-design-meta">Personal and commercial design use. License included.</p>
-                            <a class="kfp-primary" href="<?php echo esc_url( kreativ_pro_design_asset_url( $slug, 'download' ) ); ?>">Download <?php echo esc_html( $pack['name'] ); ?> ZIP <span aria-hidden="true">↓</span></a>
-                            <?php if ( isset( $pack['poster'] ) ) : ?>
-                                <?php $poster_fragment = http_build_query( $pack['poster'] + array( 'photo' => $slug ), '', '&', PHP_QUERY_RFC3986 ); ?>
-                                <a class="kfp-link" href="<?php echo esc_url( home_url( '/pro/fancy-text/' ) ); ?>#<?php echo esc_attr( $poster_fragment ); ?>">Edit <?php echo esc_html( $pack['name'] ); ?> poster <span aria-hidden="true">→</span></a>
-                            <?php endif; ?>
-                        </div>
-                    </article>
-                <?php endforeach; ?>
-            </div>
+            <?php kreativ_pro_design_asset_cards( array_slice( $available, 0, 3, true ) ); ?>
+            <?php if ( count( $available ) > 3 ) : ?>
+                <details class="kfp-more">
+                    <summary>More design packs</summary>
+                    <?php kreativ_pro_design_asset_cards( array_slice( $available, 3, null, true ) ); ?>
+                </details>
+            <?php endif; ?>
+        <?php else : ?>
+            <p>Design packs will appear here when they are available.</p>
         <?php endif; ?>
         <?php foreach ( $pending as $slug => $pack ) : ?>
             <div class="kfp-setup kfp-design-install">

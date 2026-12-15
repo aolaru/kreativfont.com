@@ -366,6 +366,7 @@
   {
     "name": "Kreativ Geometric Sans",
     "slug": "kreativ-geometric-sans",
+    "added_to_pro": "2026-12-14",
     "entry": "packages/kreativ-geometric-sans.zip",
     "archive_sha256": "d516ddef8db07c6edee33ea6f7034c2107628476d2e2b0da89cd57b3d80af371",
     "styles": [

@@ -10,3 +10,8 @@
 .kpl-language-list li{padding:0}.kpl-language-list button{display:block;border:0;background:transparent;color:inherit;padding:.35rem .5rem;font:inherit;cursor:pointer;text-align:left}.kpl-language-list button:hover,.kpl-language-list button[aria-pressed="true"]{background:#465b39;color:#fff}.kpl-language-list button:focus-visible{outline:2px solid #253b1c;outline-offset:2px}.kpl-language-preview{margin:1rem 0;padding:1rem;background:#f3f5ed}.kpl-language-preview h4{margin:0 0 .4rem}.kpl-language-preview textarea{display:block;box-sizing:border-box;width:100%;margin:.4rem 0;padding:.6rem;border:1px solid #b7c0ad;background:#fff;color:#252a21;font:16px/1.4 Arial,sans-serif;resize:vertical}.kpl-language-rendered{min-height:1.5em;margin:.8rem 0;font-size:clamp(24px,3vw,38px);line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}.kpl-language-rendered mark{background:#dce7bc;color:inherit}
 
 .kpl-original-card .kpl-package-info{margin-top:16px;padding-top:12px;border-top:1px solid #d9e0d4}.kpl-original-card .kpl-package-info p{margin:8px 0;color:#52604f;font-size:13px;line-height:1.5}
+
+.kpl-original-card[id],
+#kpl-specimen-title {
+    scroll-margin-top: calc(var(--kf-fixed-header-offset, 72px) + 1rem);
+}

@@ -84,6 +84,9 @@ async function checkLibrary(page) {
 
 async function checkAssetPacks(page) {
     await openMemberPage(page, workspacePath);
+    await expect(page.locator('#kfp-fonts .kfp-catalog-card')).toHaveCount(Math.min(3, Object.keys(inventory.fonts).length + 1));
+    await expect(page.locator('#kfp-tools .kfp-catalog-grid img.kfp-cover')).toHaveCount(3);
+    await expect(page.locator('#kfp-design-assets > .kfp-catalog-grid .kfp-design-pack')).toHaveCount(Math.min(3, inventory.packs.length));
     const cards = page.locator('#kfp-design-assets .kfp-design-pack');
     const links = await cards.locator('a[href*="kreativ_pro_design_asset"][href*="resource=download"]')
         .evaluateAll(anchors => anchors.map(anchor => new URL(anchor.href).searchParams.get('pack')));
@@ -92,6 +95,8 @@ async function checkAssetPacks(page) {
     console.log(`Pro workspace shows ${links.length} design asset packs with download links.`);
 
     const pack = cards.filter({ has: page.getByRole('heading', { name: 'Old Brush Strokes', exact: true }) });
+    const collapsed = page.locator('#kfp-design-assets details:not([open])').filter({ has: pack });
+    if (await collapsed.count()) await collapsed.locator('summary').click();
     const file = await downloadFile(page, pack.getByRole('link', { name: /Download Old Brush Strokes ZIP/ }));
     const entries = zipEntries(file);
     assert.equal(entries.filter(entry => /Old-brush-strokes-photo-\d+\.png$/.test(entry)).length, 4, 'Old Brush Strokes ZIP must contain four textures.');
