@@ -1,0 +1,517 @@
+"""Draw the original Geometric Display prototype from coordinates.
+
+Run this module with FontTools, Brotli and Shapely to prepare the same proof
+package the Pro browser worker builds. No installed font files are read.
+"""
+
+import argparse
+from hashlib import sha256
+from html import escape
+from io import BytesIO
+import json
+import math
+from pathlib import Path
+import re
+import unicodedata
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+from fontTools import agl
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from shapely import set_precision, union_all
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.geometry.polygon import orient
+
+REVISION = '1.0.0'
+CAP = 700
+X_HEIGHT = 526
+DEFAULT_NAME = 'Geometric Display Proof'
+
+PROOF_TERMS = 'Evaluation proof. A resale grant is issued only from the Pro generator with an export record.\n'
+
+
+def checked_settings(weight, width, terminals, alternates, family):
+    if (type(weight) is not int or not 60 <= weight <= 112 or
+            type(width) is not int or not 85 <= width <= 118 or
+            terminals not in ('flat', 'round') or alternates not in ('upright', 'curved')):
+        raise ValueError('Choose supported weight, width, terminals and letterforms.')
+    family = ' '.join(family.split())
+    if family and not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9 -]{0,39}', family):
+        raise ValueError('Use up to 40 letters, numbers, spaces or hyphens for the family name.')
+    return {'weight': weight, 'width': width, 'terminals': terminals, 'alternates': alternates}, family or DEFAULT_NAME
+
+
+def cubic(start, *curves):
+    points = [start]
+    for a, b, end in curves:
+        for index in range(1, 25):
+            t = index / 24
+            q = 1 - t
+            points.append(tuple(
+                q**3 * start[i] + 3*q*q*t*a[i] + 3*q*t*t*b[i] + t**3*end[i] for i in range(2)
+            ))
+        start = end
+    return points
+
+
+def oval(cx, cy, rx, ry, start=0, stop=360, exponent=2.45):
+    # A softly squared oval gives the display family its character.
+    steps = math.ceil(abs(stop - start) / 3)
+    coords = []
+    for index in range(steps + 1):
+        angle = math.radians(start + (stop - start) * index / steps)
+        x, y = math.cos(angle), math.sin(angle)
+        coords.append((
+            cx + rx * math.copysign(abs(x) ** (2 / exponent), x),
+            cy + ry * math.copysign(abs(y) ** (2 / exponent), y),
+        ))
+    if abs(stop - start) == 360:
+        coords[-1] = coords[0]
+    return coords
+
+
+def draw_glyphs(settings):
+    weight = settings['weight']
+    width = settings['width'] / 100
+    cap = 'round' if settings['terminals'] == 'round' else 'flat'
+    curved = settings['alternates'] == 'curved'
+    half = weight / 2
+    glyphs = {}
+
+    def line(*points, thickness=None, terminal='flat'):
+        return LineString([(x * width, y) for x, y in points]).buffer(
+            (thickness or weight) / 2, quad_segs=12, cap_style=terminal,
+            join_style='round'
+        )
+
+    def open_form(points, thickness=None):
+        return line(*points, thickness=thickness, terminal=cap)
+
+    def ring(cx, cy, rx, ry):
+        return line(*oval(cx, cy, rx, ry))
+
+    def vertical(x, start=0, end=CAP):
+        return line((x, start), (x, end))
+
+    def bar(x0, x1, y, thickness=None):
+        return line((x0, y), (x1, y), thickness=thickness)
+
+    def point(x, y, diameter=None):
+        return Point(x * width, y).buffer((diameter or weight) / 2, quad_segs=16)
+
+    def put(char, advance, *pieces):
+        shape = union_all(pieces)
+        if char in 'AKMNVWXYZ':
+            shape = shape.intersection(box(0, 0, advance*width, CAP))
+        if char in 'kvwxz':
+            shape = shape.intersection(box(0, 0, advance*width, CAP if char == 'k' else X_HEIGHT))
+        glyphs[char] = (round(advance * width), set_precision(shape, 1))
+
+    top = CAP - half
+    base = half
+    mid = 342
+
+    put('A', 674, line((77, 12), (337, top), (597, 12)),
+        bar(152, 522, 231 if curved else 282, weight * .94))
+    put('B', 655, vertical(123), open_form(cubic((123, top),
+        ((260, top), (537, top + 20), (537, 512)), ((537, 367), (325, mid), (123, mid)),
+        ((298, mid), (568, mid + 20), (568, 178)), ((568, 30), (365, base), (123, base)))))
+    put('C', 714, open_form(oval(357, 350, 234, 358 - half, 40, 320)))
+    put('D', 737, vertical(124), open_form(cubic((124, top),
+        ((330, top), (626, top + 31), (626, 350)), ((626, base - 31), (330, base), (124, base)))))
+    put('E', 600, vertical(125), bar(125, 530, top), bar(125, 479, mid), bar(125, 530, base))
+    put('F', 565, vertical(124), bar(124, 524, top), bar(124, 469, mid))
+    put('G', 748, open_form(oval(366, 350, 243, 358 - half, 40, 360)),
+        bar(377, 608, 330))
+    put('H', 730, vertical(124), vertical(606), bar(124, 606, mid))
+    put('I', 244, vertical(122))
+    put('J', 500, open_form(cubic((391, CAP-half), ((391, 515), (391, 270), (391, 197)),
+        ((391, 81), (326, half-6), (225, half-6)), ((157, half-6), (110, half+18), (77, 108)))))
+    put('K', 639, vertical(123), line((123, 292), (554, top+15)), line((276, 427), (560, base-12)))
+    put('L', 546, vertical(123), bar(123, 505, base))
+    put('M', 884, vertical(122), vertical(762), line((122, top+3), (443, 225), (762, top+3)))
+    put('N', 744, vertical(124), vertical(620), line((124, top+14), (620, base-14)))
+    put('O', 758, ring(379, 350, 264, 358-half))
+    put('P', 619, vertical(122), open_form(cubic((122, top),
+        ((317, top), (526, top+24), (526, 507)), ((526, 340), (321, 330), (122, 330)))))
+    put('Q', 764, ring(379, 350, 264, 358-half), open_form([(464, 214), (661, -40)]))
+    put('R', 652, vertical(123), open_form(cubic((123, top),
+        ((315, top), (537, top+27), (537, 509)), ((537, 346), (324, 336), (123, 336)))),
+        line((328, 341), (568, base-15)))
+    put('S', 637, open_form(cubic((527, 603), ((484, 651), (405, top+8), (323, top+8)),
+        ((194, top+8), (115, 613), (115, 515)), ((115, 405), (231, 376), (325, 352)),
+        ((456, 318), (533, 276), (533, 185)), ((533, 80), (450, base-8), (316, base-8)),
+        ((221, base-8), (143, 62), (90, 112)))))
+    put('T', 621, bar(47, 574, top), vertical(310))
+    put('U', 737, open_form(cubic((122, CAP-half), ((122, 570), (122, 335), (122, 237)),
+        ((122, 97), (216, base-7), (369, base-7)), ((522, base-7), (615, 97), (615, 237)),
+        ((615, 335), (615, 570), (615, CAP-half)))),
+        vertical(122, CAP-half-2, CAP), vertical(615, CAP-half-2, CAP))
+    put('V', 673, line((73, top+16), (336, base-13), (600, top+16)))
+    put('W', 927, line((71, top+15), (252, base-14), (463, 503), (676, base-14), (856, top+15)))
+    put('X', 658, line((79, top+15), (579, base-15)), line((579, top+15), (79, base-15)))
+    put('Y', 649, line((68, top+14), (325, 328), (581, top+14)), vertical(325, 0, 332))
+    put('Z', 631, bar(71, 560, top), line((560, top), (71, base)), bar(71, 560, base))
+
+    x_top = X_HEIGHT - half
+    bowl = lambda cx=300, rx=178: ring(cx, X_HEIGHT/2, rx, X_HEIGHT/2 + 7 - half)
+    shoulder = lambda left, right: cubic((left, 316), ((left, 425), (left+61, x_top+6), ((left+right)/2, x_top+6)),
+                                                ((right-55, x_top+6), (right, 433), (right, 303)))
+    tail_a = open_form(cubic((475, x_top), ((475, 312), (475, 227), (475, 127)),
+        ((475, 71), (494, 51), (538, 49)))) if curved else vertical(475, 0, X_HEIGHT)
+    put('a', 625 if curved else 584, bowl(298, 177), tail_a)
+    put('b', 591, vertical(112, 0, CAP), bowl(291, 179))
+    put('c', 544, open_form(oval(287, X_HEIGHT/2, 177, X_HEIGHT/2+7-half, 47, 313)))
+    put('d', 591, bowl(299, 179), vertical(478, 0, CAP))
+    put('e', 572, open_form(oval(293, X_HEIGHT/2, 179, X_HEIGHT/2+7-half, 0, 319)),
+        bar(120, 472, X_HEIGHT/2, weight*.88))
+    put('f', 376 + max(0, weight - 78), vertical(153, 0, 493), bar(54, 314, 387, weight*.9),
+        open_form(cubic((153, 486), ((153, 616), (169, top+7), (258, top+7)),
+                       ((287, top+7), (313, top), (331, 642)))))
+    put('g', 594, bowl(298, 177),
+        open_form(cubic((475, X_HEIGHT-half), ((475, 260), (475, 80), (475, -35)),
+            ((475, -165), (407 if curved else 394, -220), (283, -220)),
+            ((204, -220), (154, -206), (116, -172)))),
+        *([open_form([(441, 412), (515, x_top+22)])] if curved else []))
+    put('h', 592, vertical(114, 0, CAP), vertical(478, 0, 308), open_form(shoulder(114, 478)))
+    put('i', 224, vertical(112, 0, X_HEIGHT), point(112, 647, weight*.9))
+    put('ı', 224, vertical(112, 0, X_HEIGHT))
+    put('j', 250, open_form(cubic((129, x_top), ((129, 300), (129, 84), (129, -85)),
+        ((129, -159), (95, -196), (32, -196)))), point(129, 647, weight*.9))
+    put('k', 557, vertical(111, 0, CAP), line((111, 211), (485, x_top+11)), line((247, 322), (496, base-13)))
+    put('l', 226, vertical(113, 0, CAP))
+    put('m', 868, vertical(113, 0, X_HEIGHT), vertical(433, 0, 308), vertical(755, 0, 308),
+        open_form(shoulder(113, 433)), open_form(shoulder(433, 755)))
+    put('n', 592, vertical(114, 0, X_HEIGHT), vertical(478, 0, 308), open_form(shoulder(114, 478)))
+    put('o', 584, bowl(292, 181))
+    put('p', 591, vertical(112, -220, X_HEIGHT), bowl(291, 179))
+    put('q', 591, bowl(299, 179), vertical(478, -220, X_HEIGHT))
+    put('r', 410 + max(0, weight - 78), vertical(112, 0, X_HEIGHT), open_form(cubic((112, 302),
+        ((112, 437), (202, x_top+7), (306, x_top+7)), ((328, x_top+7), (352, x_top+7), (365, x_top)))))
+    put('s', 504, open_form(cubic((410, 429), ((373, 480), (308, x_top+7), (253, x_top+7)),
+        ((169, x_top+7), (105, 452), (105, 385)), ((105, 313), (191, 285), (263, 264)),
+        ((356, 235), (410, 208), (410, 140)), ((410, 64), (348, base-7), (250, base-7)),
+        ((173, base-7), (116, 56), (82, 102)))))
+    put('t', 398, open_form(cubic((152, 637), ((152, 456), (152, 229), (152, 165)),
+        ((152, 85), (186, base-6), (260, base-6)), ((291, base-6), (321, 54), (341, 69)))),
+        bar(55, 335, 409, weight*.9))
+    put('u', 588, vertical(474, 0, X_HEIGHT), vertical(114, 217, X_HEIGHT),
+        open_form(cubic((114, 228), ((114, 94), (180, base-7), (291, base-7)),
+                        ((391, base-7), (474, 97), (474, 223)))))
+    put('v', 555, line((74, x_top+14), (277, base-12), (481, x_top+14)))
+    put('w', 806, line((73, x_top+14), (228, base-12), (403, 385), (578, base-12), (733, x_top+14)))
+    put('x', 539, line((73, x_top+15), (466, base-14)), line((466, x_top+15), (73, base-14)))
+    put('y', 554, line((73, x_top+14), (269, 44)), line((482, x_top+14), (195, -216)))
+    put('z', 529, bar(59, 469, x_top), line((469, x_top), (59, base)), bar(59, 469, base))
+
+    put('0', 625, ring(312, 350, 194, 358-half))
+    put('1', 625, open_form([(179, 539), (330, top)]), vertical(330), bar(180, 488, base))
+    put('2', 625, open_form(cubic((98, 554), ((132, 627), (196, top+8), (308, top+8)),
+        ((429, top+8), (514, 606), (514, 502)), ((514, 410), (432, 346), (345, 272)),
+        ((242, 182), (154, 104), (102, base)), ((225, base), (408, base), (541, base)))))
+    put('3', 625, open_form(cubic((107, 596), ((152, 643), (228, top+9), (309, top+9)),
+        ((425, top+9), (512, 609), (512, 523)), ((512, 428), (429, 376), (318, 364)),
+        ((452, 365), (529, 305), (529, 198)), ((529, 91), (434, base-8), (309, base-8)),
+        ((212, base-8), (138, 72), (93, 120)))))
+    put('4', 625, line((435, top), (104, 243), (558, 243)), vertical(435))
+    put('5', 625, open_form(cubic((507, top), ((391, top), (268, top), (152, top)),
+        ((143, 563), (137, 475), (129, 391)), ((175, 416), (235, 434), (309, 434)),
+        ((436, 434), (528, 357), (528, 211)), ((528, 93), (443, base-8), (307, base-8)),
+        ((217, base-8), (146, 68), (101, 114)))))
+    put('6', 625, ring(320, 213, 192, 221-half),
+        open_form(cubic((131, 215), ((131, 405), (164, 577), (305, top-2)),
+                       ((382, top+18), (452, top-8), (500, 619)))))
+    put('7', 625, bar(79, 546, top), line((546, top), (249, base-14)))
+    put('8', 625, ring(312, 525, 175, 183-half), ring(312, 187, 200, 195-half))
+    put('9', 625, ring(305, 487, 192, 221-half),
+        open_form(cubic((494, 485), ((494, 295), (461, 123), (320, base+2)),
+                       ((243, base-18), (173, base+8), (125, 81)))))
+
+    mark_size = max(48, weight*.9)
+    put('.', 239, point(119, mark_size/2, mark_size))
+    put('·', 239, point(119, 271, mark_size))
+    put('•', 323, point(161, 271, 142))
+    put(',', 239, point(119, mark_size/2, mark_size),
+        open_form([(132, 35), (86, -75)], mark_size*.66))
+    put(':', 239, point(119, mark_size/2, mark_size), point(119, 367, mark_size))
+    put(';', 239, glyphs[','][1], point(119, 367, mark_size))
+    put('!', 254, vertical(127, 200, CAP), point(127, mark_size/2, mark_size))
+    put('?', 556, open_form(cubic((104, 559), ((123, 634), (188, top+5), (278, top+5)),
+        ((385, top+5), (449, 603), (449, 505)), ((449, 423), (382, 387), (312, 341)),
+        ((274, 315), (264, 281), (264, 217)))), point(264, mark_size/2, mark_size))
+    put('-', 415, bar(64, 351, 260, weight*.76))
+    put('–', 582, bar(58, 524, 260, weight*.76))
+    put('—', 911, bar(59, 852, 260, weight*.76))
+    put('_', 560, bar(0, 560, -127, weight*.76))
+    put('+', 574, bar(75, 499, 287, weight*.79), line((287, 85), (287, 489), thickness=weight*.79))
+    put('=', 574, bar(75, 499, 198, weight*.72), bar(75, 499, 376, weight*.72))
+    put('/', 450, line((79, -107), (371, 735), thickness=weight*.79))
+    put('\\', 450, line((371, -107), (79, 735), thickness=weight*.79))
+    put('(', 326, open_form(cubic((233, 738), ((136, 621), (104, 463), (104, 300)),
+        ((104, 137), (136, -11), (233, -131))), weight*.83))
+    put(')', 326, open_form(cubic((93, 738), ((190, 621), (222, 463), (222, 300)),
+        ((222, 137), (190, -11), (93, -131))), weight*.83))
+    put('[', 328, line((246, 704), (114, 704), (114, -103), (246, -103), thickness=weight*.82))
+    put(']', 328, line((82, 704), (214, 704), (214, -103), (82, -103), thickness=weight*.82))
+    brace = cubic((296, 717), ((215, 717), (185, 680), (185, 612)),
+                  ((185, 521), (216, 378), (87, 305)), ((216, 232), (185, 89), (185, -2)),
+                  ((185, -70), (215, -107), (296, -107)))
+    put('{', 374, open_form(brace, weight*.8))
+    put('}', 374, open_form([(374-x, y) for x, y in brace], weight*.8))
+    put('|', 234, vertical(117, -126, 740))
+    put("'", 190, open_form([(95, 696), (84, 555)], weight*.72))
+    put('"', 334, open_form([(91, 696), (80, 555)], weight*.72), open_form([(243, 696), (232, 555)], weight*.72))
+    put('’', 210, point(108, 654, mark_size), open_form([(118, 652), (79, 553)], mark_size*.7))
+    put('‘', 210, point(103, 596, mark_size), open_form([(92, 600), (129, 699)], mark_size*.7))
+    put('”', 363, point(106, 654, mark_size), open_form([(116, 652), (77, 553)], mark_size*.7),
+        point(255, 654, mark_size), open_form([(265, 652), (226, 553)], mark_size*.7))
+    put('“', 363, point(106, 596, mark_size), open_form([(95, 600), (132, 699)], mark_size*.7),
+        point(255, 596, mark_size), open_form([(244, 600), (281, 699)], mark_size*.7))
+    put('…', 474, *(point(x, mark_size/2, mark_size*.84) for x in (93, 237, 381)))
+    put('`', 260, open_form([(84, 735), (176, 635)], weight*.66))
+    put('^', 552, line((110, 481), (276, 670), (442, 481), thickness=weight*.73))
+    put('~', 571, open_form(cubic((89, 271), ((153, 365), (214, 363), (286, 303)),
+        ((363, 241), (423, 239), (482, 334))), weight*.7))
+    put('*', 456, bar(97, 359, 548, weight*.62),
+        line((158, 430), (298, 666), thickness=weight*.62),
+        line((298, 430), (158, 666), thickness=weight*.62))
+    put('<', 574, line((479, 461), (108, 296), (479, 131), thickness=weight*.77))
+    put('>', 574, line((95, 461), (466, 296), (95, 131), thickness=weight*.77))
+    put('@', 908, open_form(oval(459, 308, 339, 407-half, -36, 322), weight*.77),
+        line(*oval(437, 315, 131, 137), thickness=weight*.84),
+        open_form([(568, 448), (568, 188), (649, 188)], weight*.84))
+    put('&', 680, open_form(cubic((569, 50), ((420, 176), (211, 367), (186, 484)),
+        ((160, 599), (233, top+10), (323, top+10)), ((406, top+10), (476, 611), (476, 533)),
+        ((476, 446), (391, 395), (281, 333)), ((169, 272), (112, 217), (112, 146)),
+        ((112, 72), (190, base-8), (286, base-8)), ((434, base-8), (514, 137), (571, 273)))))
+    put('#', 654, line((184, 4), (310, 690), thickness=weight*.78),
+        line((373, 4), (499, 690), thickness=weight*.78),
+        bar(60, 593, 239, weight*.74), bar(60, 593, 461, weight*.74))
+    put('%', 832, line((224, 18), (605, 684), thickness=weight*.78),
+        line(*oval(183, 524, 107, 146), thickness=weight*.64),
+        line(*oval(648, 178, 107, 146), thickness=weight*.64))
+    put('€', 686, open_form(oval(374, 350, 240, 358-half, 47, 313)),
+        bar(54, 498, 285, weight*.68), bar(54, 498, 409, weight*.68))
+    put('$', 637, glyphs['S'][1], line((319, -75), (319, 776), thickness=weight*.58))
+
+    put(' ', 266)
+    put('\u00a0', 266)
+    put('\0', 635, bar(108, 527, top), bar(108, 527, base),
+        vertical(108), vertical(527))
+    for char in 'ĂÂÎȘȚăâîșțÀÁÄÇÉÈÊËÌÍÏÑÒÓÖÙÚÜàáäçéèêëìíïñòóöùúü':
+        letter, mark = unicodedata.normalize('NFD', char)
+        advance, shape = glyphs[letter]
+        if letter == 'i':
+            shape = glyphs['ı'][1]
+        cx = advance / (2 * width)
+        z = (CAP if letter.isupper() else X_HEIGHT) + 77
+        thin = weight*.59
+        if mark == '\u0302':
+            accent = line((cx-83, z), (cx, z+70), (cx+83, z), thickness=thin)
+        elif mark == '\u0306':
+            accent = open_form(oval(cx, z+83, 87, 79, 194, 346), thin)
+        elif mark == '\u0326':
+            accent = union_all([point(cx+16, -69, mark_size*.68),
+                                open_form([(cx+25, -68), (cx-23, -159)], thin)])
+        elif mark == '\u0327':
+            accent = open_form(cubic((cx+8, 8), ((cx, -22), (cx-12, -46), (cx-21, -64)),
+                ((cx+40, -59), (cx+52, -94), (cx+29, -121)),
+                ((cx+4, -152), (cx-34, -144), (cx-60, -125))), thin)
+        elif mark == '\u0308':
+            accent = union_all([point(cx-59, z+26, mark_size*.61), point(cx+59, z+26, mark_size*.61)])
+        elif mark == '\u0303':
+            accent = open_form(cubic((cx-96, z+10), ((cx-66, z+63), (cx-41, z+66), (cx, z+37)),
+                ((cx+40, z+8), (cx+63, z+8), (cx+96, z+60))), thin)
+        else:
+            direction = 1 if mark == '\u0301' else -1
+            accent = line((cx-39*direction, z), (cx+51*direction, z+89), thickness=thin)
+        glyphs[char] = (advance, set_precision(union_all([shape, accent]), 1))
+    return glyphs
+
+
+def glyph_name(char):
+    return '.notdef' if char == '\0' else agl.UV2AGL.get(ord(char), f'uni{ord(char):04X}')
+
+
+def contours_to_glyph(shape):
+    pen = TTGlyphPen(None)
+    polygons = [] if shape.is_empty else ([shape] if isinstance(shape, Polygon) else list(shape.geoms))
+    for surface in polygons:
+        polygon = orient(surface, sign=-1)
+        for ring in [polygon.exterior, *polygon.interiors]:
+            points = list(ring.coords)[:-1]
+            pen.moveTo(points[0])
+            for point in points[1:]:
+                pen.lineTo(point)
+            pen.closePath()
+    return pen.glyph()
+
+
+def kerning(glyphs, width):
+    examples = {
+        'A': {'V': -59, 'W': -48, 'T': -54, 'Y': -63},
+        'F': {'A': -40, 'a': -20, 'o': -25},
+        'L': {'V': -70, 'T': -68, 'Y': -72},
+        'T': {'A': -48, 'a': -54, 'e': -60, 'o': -59, 'u': -38},
+        'V': {'A': -59, 'a': -36, 'e': -33, 'o': -36},
+        'W': {'A': -48, 'a': -20, 'o': -27},
+        'Y': {'A': -56, 'a': -47, 'e': -45, 'o': -54},
+    }
+    names = {char: glyph_name(char) for char in glyphs}
+    lines = ['languagesystem DFLT dflt;', 'languagesystem latn dflt;', 'feature kern {']
+    for left, pairs in examples.items():
+        for right, value in pairs.items():
+            first = ' '.join(name for char, name in names.items() if unicodedata.normalize('NFD', char)[0] == left)
+            second = ' '.join(name for char, name in names.items() if unicodedata.normalize('NFD', char)[0] == right)
+            lines.append(f'  pos [{first}] [{second}] {round(value * width / 100)};')
+    return '\n'.join(lines + ['} kern;'])
+
+
+def build_font(settings, family, design_id, commercial=False):
+    outlines = draw_glyphs(settings)
+    by_name = {glyph_name(char): entry for char, entry in outlines.items()}
+    glyphs = {name: contours_to_glyph(shape) for name, (_, shape) in by_name.items()}
+    fb = FontBuilder(1000, isTTF=True)
+    order = ['.notdef', *sorted(set(glyphs) - {'.notdef'})]
+    fb.setupGlyphOrder(order)
+    fb.setupCharacterMap({ord(char): glyph_name(char) for char in outlines if char != '\0'})
+    fb.setupGlyf(glyphs)
+    fb.setupHorizontalMetrics({name: (advance, min((x for x, _ in glyphs[name].coordinates), default=0))
+                               for name, (advance, _) in by_name.items()})
+    fb.setupHorizontalHeader(ascent=934, descent=-285)
+    file_stem = re.sub(r'[ -]+', '-', family).strip('-')
+    ps_name = f'{file_stem[:40]}-{design_id[:12]}-Regular'
+    fb.setupNameTable({
+        'familyName': family,
+        'styleName': 'Regular',
+        'fullName': family + ' Regular',
+        'psName': ps_name,
+        'uniqueFontIdentifier': 'KRTV;' + ps_name,
+        'version': 'Version 1.000',
+        'manufacturer': 'Kreativ Font Foundry',
+        'copyright': 'Copyright 2026 Andrei Olaru / Kreativ Font. All rights reserved.',
+        'licenseDescription': (
+            'Kreativ Font Pro generated font. See the accompanying export record and applicable license terms.'
+            if commercial else 'Evaluation proof. No resale grant is attached.'
+        ),
+    })
+    fb.setupOS2(version=4, sTypoAscender=934, sTypoDescender=-285, sTypoLineGap=0, usWinAscent=960,
+                usWinDescent=285, achVendID='KRTV', sxHeight=X_HEIGHT, sCapHeight=CAP,
+                usWeightClass=round(300 + (settings['weight'] - 60) * 400 / 52),
+                usWidthClass=4 if settings['width'] < 94 else 6 if settings['width'] > 106 else 5,
+                fsSelection=0xC0)
+    fb.setupPost()
+    fb.setupMaxp()
+    addOpenTypeFeaturesFromString(fb.font, kerning(outlines, settings['width']))
+    fb.font['head'].created = fb.font['head'].modified = 3880396800
+    fb.font.recalcTimestamp = False
+    return fb.font, file_stem
+
+
+def save_font(font, flavor=None):
+    out = BytesIO()
+    font.flavor = flavor
+    font.save(out)
+    return out.getvalue()
+
+
+def design_identity(settings):
+    canonical = json.dumps({'generator': REVISION, 'settings': settings}, sort_keys=True, separators=(',', ':')).encode()
+    return sha256(canonical).hexdigest()
+
+
+def preview_font(weight, width, terminals, alternates):
+    settings, family = checked_settings(weight, width, terminals, alternates, DEFAULT_NAME)
+    font, _ = build_font(settings, family, design_identity(settings))
+    return save_font(font), ''.join(map(chr, sorted(font.getBestCmap())))
+
+
+def make_specimen(font, family):
+    cmap = font.getBestCmap()
+    glyphs = font.getGlyphSet()
+    paths = []
+    rows = [('MAKE ROOM', 112, 177), ('for new ideas.', 85, 286),
+            ('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 41, 410), ('abcdefghijklmnopqrstuvwxyz', 42, 474),
+            ('0123456789 · AV To Wa', 38, 548),
+            ('Ă Â Î Ș Ț   ă â î ș ț', 41, 618)]
+    for string, size, baseline in rows:
+        scale = size / 1000
+        left = 62
+        for char in string:
+            glyph = glyphs[cmap[ord(char)]]
+            pen = SVGPathPen(glyphs)
+            glyph.draw(pen)
+            if pen.getCommands():
+                paths.append(f'<path d="{pen.getCommands()}" transform="translate({left:.2f} {baseline}) scale({scale} {-scale})"/>')
+            left += glyph.width * scale
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="690" viewBox="0 0 1160 690" role="img">'
+        f'<title>{escape(family)} type specimen</title><rect width="1160" height="690" fill="#141830"/>'
+        f'<text x="62" y="58" fill="#b9afff" font-family="sans-serif" font-size="21">{escape(family)} · Regular</text>'
+        f'<g fill="#f7f4ed">{"".join(paths)}</g></svg>'
+    ).encode()
+
+
+def prepare_export(weight, width, terminals, alternates, family_name, commercial=False):
+    settings, family = checked_settings(weight, width, terminals, alternates, family_name)
+    design_id = design_identity(settings)
+    font, stem = build_font(settings, family, design_id, commercial)
+    fonts = {
+        f'{stem}-Regular.ttf': save_font(font),
+        f'{stem}-Regular.woff2': save_font(font, 'woff2'),
+    }
+    build_record = {
+        'family': family,
+        'style': 'Regular',
+        'generator_version': REVISION,
+        'design_id': design_id,
+        'settings': settings,
+        'mapped_characters': len(font.getBestCmap()),
+        'font_sha256': {name: sha256(data).hexdigest() for name, data in fonts.items()},
+    }
+    return stem, build_record, fonts | {'specimen.svg': make_specimen(font, family)}
+
+
+def package_export(prepared, issued=None):
+    stem, build_record, assets = prepared
+    assets = dict(assets)
+    suffix = '-proof'
+    build_record = dict(build_record)
+    if issued is None:
+        assets['EVALUATION.txt'] = PROOF_TERMS.encode()
+        build_record['license_status'] = 'evaluation'
+    else:
+        record = issued['record']
+        for field in ('family', 'generator_version', 'design_id', 'settings', 'font_sha256'):
+            if record[field] != build_record[field]:
+                raise ValueError('The export record does not match the built files.')
+        license_bytes = issued['license'].encode()
+        if sha256(license_bytes).hexdigest() != record['license_sha256']:
+            raise ValueError('The supplied resale license does not match the export record.')
+        assets['GENERATED-FONT-RESALE-LICENSE.txt'] = license_bytes
+        build_record.update(record)
+        suffix = ''
+    build_record['files_sha256'] = {name: sha256(data).hexdigest() for name, data in assets.items()}
+    out = BytesIO()
+    with ZipFile(out, 'w', compression=ZIP_DEFLATED) as archive:
+        for name, contents in (*assets.items(), ('build-record.json', json.dumps(build_record, indent=2).encode())):
+            archive.writestr(ZipInfo(name, (2026, 12, 14, 0, 0, 0)), contents, compress_type=ZIP_DEFLATED)
+    return out.getvalue(), f'{stem}-{build_record["design_id"][:8]}{suffix}.zip'
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='Build an original geometric display proof ZIP.')
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--weight', type=int, default=82)
+    parser.add_argument('--width', type=int, default=100)
+    parser.add_argument('--terminals', choices=['flat', 'round'], default='flat')
+    parser.add_argument('--alternates', choices=['upright', 'curved'], default='upright')
+    parser.add_argument('--family', default=DEFAULT_NAME)
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    package, filename = package_export(prepare_export(args.weight, args.width, args.terminals, args.alternates, args.family))
+    output = args.output / filename
+    output.write_bytes(package)
+    print(output)

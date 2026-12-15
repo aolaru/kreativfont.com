@@ -1,0 +1,17 @@
+Kreativ Font Pro Generated Font Resale License
+Version 1.0
+
+1. Who grants this license
+Andrei Olaru, operating as Kreativ Font, grants this license to the Pro member identified by the account in the export record. It takes effect when the member accepts these terms and Kreativ Font issues the record. The grant covers the original TTF and WOFF2 files produced by the Original Geometric Generator and identified in that record. Earlier evaluation proofs and other fonts or assets are outside this grant.
+
+2. What you can do
+You may install, use and reproduce the covered font files in personal and commercial projects, including embedding the WOFF2 file on websites. You may offer and sell copies of the generated font as a standalone product under a family name you are entitled to use, including through a marketplace acting as your sales agent. You may give your customers end-use licenses for their own desktop, design and web projects. Their licenses may allow embedding the font in published projects. Their licenses must exclude standalone font resale, sublicensing and redistribution of the font as a reusable asset.
+
+3. Territory, duration and payment
+The grant is worldwide, non-exclusive and lasts for the full term of the rights Kreativ Font controls in the covered files. It is included in your Pro access with no export fee, per-sale royalty or revenue share. The end of your access to Pro does not by itself end this grant or the licenses you have properly given to customers. The grant is personal to the member identified in the record and may be transferred only with Kreativ Font's written consent, subject to mandatory law.
+
+4. Ownership, naming and notices
+Kreativ Font retains its rights in the generator, its underlying designs and its existing releases. Other members may generate identical or similar outlines. You may market your font under your own family name and retain any rights you have in your own branding and promotional work. Use a name you have the right to use and avoid suggesting that Kreativ Font endorses your product. Preserve the font's embedded copyright and generator notices in copies you distribute, include your own end-use terms with those copies and keep the export record as your evidence of the grant. The record is for your files. You do not have to publish it. The grant applies to the font files as exported and does not authorize distribution of modified font files, the generator, its source, or any separate Kreativ Font release.
+
+5. Breach and mandatory rights
+Kreativ Font may terminate this grant for a material breach that you do not remedy within 30 days after written notice. End-use licenses properly granted before termination continue while the buyers comply with them. Mandatory rights and remedies under applicable law remain available. Direct license questions to https://kreativfont.com/blog/contact.

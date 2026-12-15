@@ -100,10 +100,14 @@ function kreativ_pro_workspace_page() {
 
         <section class="kfp-section kfp-lab" aria-labelledby="kfp-lab-title">
             <div>
-                <h2 id="kfp-lab-title">Font generator lab</h2>
-                <p>Try two early studies and see how weight and width change a typeface.</p>
+                <h2 id="kfp-lab-title">Font generators</h2>
+                <p>Create an original font, customize Roboto Flex or explore the geometric study.</p>
             </div>
             <div class="kfp-lab-links">
+                <a href="<?php echo esc_url( home_url( '/pro/geometric-generator/' ) ); ?>">
+                    <div><h3>Original geometric generator</h3><p>Shape a display font and download TTF and WOFF2 with a resale license.</p></div>
+                    <span aria-hidden="true">→</span>
+                </a>
                 <a href="<?php echo esc_url( kreativ_pro_workspace_link( 'geometric' ) ); ?>">
                     <div><h3>Geometric study</h3><p>Adjust six original letterforms.</p></div>
                     <span aria-hidden="true">→</span>
@@ -166,7 +170,7 @@ function kreativ_pro_front_route() {
     $base_path = '/' . trim( (string) $base_path, '/' );
     $base_path = '/' === $base_path ? '' : $base_path;
     $path = rtrim( (string) $request_path, '/' );
-    $routes = array( $base_path . '/pro' => 'landing', $base_path . '/pro/workspace' => 'overview', $base_path . '/pro/geometric' => 'geometric', $base_path . '/pro/generator' => 'generator', $base_path . '/pro/library' => 'library', $base_path . '/pro/fancy-text' => 'fancy-text', $base_path . '/pro/pairing' => 'pairing', $base_path . '/pro/naming' => 'naming' );
+    $routes = array( $base_path . '/pro' => 'landing', $base_path . '/pro/workspace' => 'overview', $base_path . '/pro/geometric' => 'geometric', $base_path . '/pro/generator' => 'generator', $base_path . '/pro/geometric-generator' => 'geometric-generator', $base_path . '/pro/library' => 'library', $base_path . '/pro/fancy-text' => 'fancy-text', $base_path . '/pro/pairing' => 'pairing', $base_path . '/pro/naming' => 'naming' );
     return $routes[ $path ] ?? '';
 }
 
@@ -242,6 +246,8 @@ function kreativ_pro_front_assets() {
         wp_enqueue_style( 'kreativ-geometric-study', $uri . '/css/kreativ-geometric-study.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-geometric-study.css' ) );
         wp_enqueue_script( 'kreativ-geometric-study', $uri . '/js/kreativ-geometric-study.js', array(), kreativ_asset_version( '/js/kreativ-geometric-study.js' ), true );
         wp_localize_script( 'kreativ-geometric-study', 'kreativGeometricStudy', array( 'workerUrl' => $uri . '/js/kreativ-geometric-study-worker.js', 'sourceUrl' => $uri . '/assets/font-generator/geometric-source.txt' ) );
+    } elseif ( 'geometric-generator' === $route ) {
+        kreativ_enqueue_original_geometric_generator();
     } else {
         wp_enqueue_style( 'kreativ-font-generator', $uri . '/css/kreativ-font-generator.css', array( 'kreativ-styles' ), kreativ_asset_version( '/css/kreativ-font-generator.css' ) );
         wp_enqueue_script( 'kreativ-font-generator', $uri . '/js/kreativ-font-generator.js', array(), kreativ_asset_version( '/js/kreativ-font-generator.js' ), true );
@@ -267,7 +273,7 @@ function kreativ_pro_front_render() {
         exit;
     }
     if ( ! is_user_logged_in() ) {
-        $paths = array( 'overview' => '/pro/workspace/', 'geometric' => '/pro/geometric/', 'generator' => '/pro/generator/', 'library' => '/pro/library/', 'fancy-text' => '/pro/fancy-text/', 'pairing' => '/pro/pairing/', 'naming' => '/pro/naming/' );
+        $paths = array( 'overview' => '/pro/workspace/', 'geometric' => '/pro/geometric/', 'generator' => '/pro/generator/', 'geometric-generator' => '/pro/geometric-generator/', 'library' => '/pro/library/', 'fancy-text' => '/pro/fancy-text/', 'pairing' => '/pro/pairing/', 'naming' => '/pro/naming/' );
         wp_safe_redirect( wp_login_url( home_url( $paths[ $route ] ) ) );
         exit;
     }
@@ -290,6 +296,8 @@ function kreativ_pro_front_render() {
         kreativ_pro_fancy_text_page();
     } elseif ( 'geometric' === $route ) {
         kreativ_geometric_study_admin_page();
+    } elseif ( 'geometric-generator' === $route ) {
+        kreativ_original_geometric_generator_page();
     } else {
         kreativ_font_generator_admin_page();
     }
