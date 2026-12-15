@@ -8,10 +8,15 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: Check production catalog without deploying
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-theme-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -38,6 +43,7 @@ jobs:
           php scripts/test-fancy-text-layout.php
           php scripts/test-tools-layout.php
           php scripts/test-ads.php
+          python3 scripts/test-pro-catalog.py
           php -l scripts/audit-production.php
 
   deploy:
@@ -72,7 +78,24 @@ jobs:
           timeout 5m sudo apt-get update -qq
           timeout 5m sudo apt-get install -y --no-install-recommends lftp php-curl php-xml
 
+      - name: Check that the release preserves the live Pro catalog
+        env:
+          WP_SSH_HOST: ${{ secrets.WP_SSH_HOST }}
+          WP_SSH_PORT: ${{ secrets.WP_SSH_PORT }}
+          WP_SSH_USER: ${{ secrets.WP_SSH_USER }}
+          WP_SSH_PASSWORD: ${{ secrets.WP_SSH_PASSWORD }}
+        run: |
+          live_theme="$(mktemp -d)"
+          trap 'rm -rf -- "${live_theme}"' EXIT
+          mkdir "${live_theme}/inc"
+          timeout --signal=TERM --kill-after=15s 2m lftp \
+            -u "${WP_SSH_USER},${WP_SSH_PASSWORD}" \
+            -e "set cmd:fail-exit yes; set sftp:auto-confirm yes; set net:max-retries 2; set net:timeout 20; cd ${WP_REMOTE_PATH}inc; get original-font-catalog.json -o ${live_theme}/inc/original-font-catalog.json; get pro-library.php -o ${live_theme}/inc/pro-library.php; get pro-workspace.php -o ${live_theme}/inc/pro-workspace.php; bye" \
+            "sftp://${WP_SSH_HOST}:${WP_SSH_PORT}"
+          php scripts/check-pro-catalog.php "${live_theme}" .
+
       - name: Deploy theme over SFTP
+        if: ${{ ! inputs.check_only }}
         env:
           WP_SSH_HOST: ${{ secrets.WP_SSH_HOST }}
           WP_SSH_PORT: ${{ secrets.WP_SSH_PORT }}
@@ -85,6 +108,7 @@ jobs:
             "sftp://${WP_SSH_HOST}:${WP_SSH_PORT}"
 
       - name: Verify deployed asset
+        if: ${{ ! inputs.check_only }}
         run: |
           expected_sha256="$(sha256sum assets/assets/components/init.js | awk '{print $1}')"
           deployed_sha256="$(curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 --retry 2 --retry-all-errors "https://kreativfont.com/wp-content/themes/kreativfont.com/assets/assets/components/init.js?deploy_check=${GITHUB_SHA}" | sha256sum | awk '{print $1}')"
@@ -94,4 +118,5 @@ jobs:
           }
 
       - name: Audit production
+        if: ${{ ! inputs.check_only }}
         run: timeout 12m php scripts/audit-production.php "https://kreativfont.com" "${GITHUB_SHA}"
