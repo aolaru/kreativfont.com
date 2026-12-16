@@ -135,7 +135,7 @@
 }
 
 .kfg-generator select,
-.kfg-export input[type="text"] {
+.kfg-generator #kgo-name {
     display: block;
     width: 100%;
     max-width: none;
@@ -249,6 +249,73 @@
 
 .kfg-axis {
     margin-top: 1rem;
+}
+
+.kfg-letterforms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: .5rem;
+    min-width: 0;
+    margin: 1rem 0 0;
+    padding: .5rem .75rem .75rem;
+    border: 1px solid var(--kfg-border);
+    border-radius: 8px;
+}
+
+.kfg-letterforms legend {
+    padding-inline: .25rem;
+    font-weight: 700;
+}
+
+.kfg-letterforms .kfg-axis {
+    margin-top: 0;
+}
+
+.kfg-spacing-preview,
+.kfg-drafts {
+    margin-top: 1.15rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--kfg-border);
+}
+
+.kfg-spacing-preview h3,
+.kfg-drafts h3 {
+    margin: 0 0 .4rem;
+    font-size: 1.05rem;
+}
+
+.kfg-spacing-preview label {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+#kgo-spacing-sample {
+    padding: .75rem;
+    border-radius: 8px;
+    background: var(--kfg-soft);
+    font-size: clamp(1.05rem, 3.2vw, 2rem);
+    font-kerning: normal;
+    overflow-wrap: anywhere;
+}
+
+#kgo-spacing-sample p {
+    margin: 0;
+}
+
+.kfg-draft-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.kfg-drafts .kfg-reset {
+    min-height: 44px;
+}
+
+.kfg-drafts .kfg-reset:disabled {
+    opacity: .6;
+    cursor: default;
 }
 
 .kfg-range-labels {

@@ -106,7 +106,7 @@ add_action( 'admin_post_nopriv_kreativ_original_resource', 'kreativ_original_res
 function kreativ_original_url( $slug, $resource ) {
     return html_entity_decode( wp_nonce_url( add_query_arg( array( 'action' => 'kreativ_original_resource', 'family' => $slug, 'resource' => $resource ), admin_url( 'admin-post.php' ) ), 'kreativ_original_resource' ), ENT_QUOTES, 'UTF-8' );
 }
-function kreativ_original_library_section() {
+function kreativ_original_library_section( $andrei_ready = false ) {
     $catalog = kreativ_original_catalog();
     $languages = kreativ_original_language_data();
     $analysis = json_decode( file_get_contents( __DIR__ . '/original-font-analysis.json' ), true );
@@ -120,20 +120,37 @@ function kreativ_original_library_section() {
     }
     ?>
     <section class="kpl-originals" aria-labelledby="kpl-originals-title">
-      <div class="kpl-section-top"><div><p class="kpl-eyebrow">ORIGINAL FONTS</p><h2 id="kpl-originals-title">The wider collection.</h2></div><p>Explore the original font collection and available styles.</p></div>
+      <div class="kpl-section-top"><div><p class="kpl-eyebrow">ORIGINAL FONTS</p><h2 id="kpl-originals-title">Browse the font library</h2></div></div>
       <?php if ( $installed < $collection_size && current_user_can( 'manage_options' ) ) : ?>
       <div class="kpl-setup"><h3>Install the private collection</h3><p>Upload the prepared original-font collection ZIP to enable the font previews and individual downloads. <?php echo esc_html( $installed . ' of ' . $collection_size ); ?> installed.</p>
         <?php $state = isset( $_GET['original_setup'] ) ? sanitize_key( wp_unslash( $_GET['original_setup'] ) ) : ''; if ( $state && 'installed' !== $state ) : ?><p role="alert">The collection could not be installed (<?php echo esc_html( $state ); ?>). Check the package and server upload limit.</p><?php endif; ?>
         <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" enctype="multipart/form-data"><input type="hidden" name="action" value="kreativ_original_install"><?php wp_nonce_field( 'kreativ_original_install' ); ?><label>Original font collection ZIP <input type="file" name="original_archive" accept=".zip,application/zip" required></label> <button type="submit">Install private collection</button></form></div>
       <?php endif; ?>
+      <div class="kpl-library-filters" hidden>
+        <div class="kpl-library-fields">
+          <label>Family name <input id="kpl-family-search" type="search" placeholder="Search fonts" autocomplete="off"></label>
+          <label>Language coverage <select id="kpl-family-language" aria-describedby="kpl-coverage-filter-note"><option value="">All languages</option></select></label>
+          <label>Style <select id="kpl-family-style"><option value="">All styles</option></select></label>
+          <button id="kpl-clear-filters" type="button" disabled>Clear filters</button>
+        </div>
+        <p id="kpl-coverage-filter-note">Matches use estimated character coverage for the selected style or any style when all styles are shown.</p>
+        <p id="kpl-library-status" role="status"></p>
+      </div>
       <div class="kpl-original-grid">
+      <?php if ( $andrei_ready ) : ?>
+        <article class="kpl-original-card" data-library-featured data-coverage="<?php echo esc_attr( wp_json_encode( $languages['andrei'] ?? array() ) ); ?>">
+          <div class="kpl-original-card-head"><h3>Andrei Pro</h3><span>3 styles</span></div>
+          <p>Regular, Bold, Italic</p>
+          <a href="#kpl-specimen-title">Preview Andrei Pro <span aria-hidden="true">↑</span></a>
+        </article>
+      <?php endif; ?>
       <?php foreach ( $catalog as $family ) :
           $ready = is_array( get_option( kreativ_original_key( $family['slug'] ), false ) );
           $family_languages = $family['languages'] ?? $languages['original'][ $family['slug'] ] ?? array();
           $family_analysis = $family['analysis'] ?? $analysis[ $family['slug'] ] ?? array();
       ?>
         <article class="kpl-original-card" id="kpl-family-<?php echo esc_attr( $family['slug'] ); ?>" data-original-font="<?php echo esc_attr( $family['slug'] ); ?>" tabindex="-1"><div class="kpl-original-card-head"><h3><?php echo esc_html( $family['name'] ); ?></h3><span><?php echo esc_html( count( $family['styles'] ) ); ?> <?php echo 1 === count( $family['styles'] ) ? 'style' : 'styles'; ?></span></div>
-          <?php if ( $ready ) : ?><label>Style <select class="kpl-original-style"><?php foreach ( $family['styles'] as $style ) : ?><option value="<?php echo esc_attr( $style['id'] ); ?>" data-font-url="<?php echo esc_url( kreativ_original_url( $family['slug'], $style['id'] ) ); ?>"><?php echo esc_html( $style['name'] ); ?></option><?php endforeach; ?></select></label><label class="kpl-original-preview-label">Preview text <textarea class="kpl-original-preview" rows="2"><?php echo esc_textarea( $family['name'] . ' makes an impression.' ); ?></textarea></label><details class="kpl-original-details" data-coverage="<?php echo esc_attr( wp_json_encode( $family_languages ) ); ?>" data-analysis="<?php echo esc_attr( wp_json_encode( $family_analysis ) ); ?>"><summary>Character set &amp; OpenType features</summary><div class="kpl-original-analysis"></div></details><a href="<?php echo esc_url( kreativ_original_url( $family['slug'], 'download' ) ); ?>">Download font files ↗</a>
+          <?php if ( $ready ) : ?><label>Style <select class="kpl-original-style"><?php foreach ( $family['styles'] as $style ) : ?><option value="<?php echo esc_attr( $style['id'] ); ?>" data-font-url="<?php echo esc_url( kreativ_original_url( $family['slug'], $style['id'] ) ); ?>"><?php echo esc_html( $style['name'] ); ?></option><?php endforeach; ?></select></label><label class="kpl-original-preview-label">Preview text <textarea class="kpl-original-preview" rows="2"><?php echo esc_textarea( $family['name'] . ' makes an impression.' ); ?></textarea></label><details class="kpl-original-details" data-coverage="<?php echo esc_attr( wp_json_encode( $family_languages ) ); ?>" data-analysis="<?php echo esc_attr( wp_json_encode( $family_analysis ) ); ?>"><summary>Character set &amp; OpenType features</summary><div class="kpl-original-analysis"></div></details><a href="<?php echo esc_url( kreativ_original_url( $family['slug'], 'download' ) ); ?>">Download font files ↗</a> <?php kreativ_pro_specimen_link( $family['slug'], $family['styles'][0]['id'], $family['name'] ); ?>
           <div class="kpl-package-info"><p><strong>Styles:</strong> <?php echo esc_html( implode( ', ', array_column( $family['styles'], 'name' ) ) ); ?>. Downloaded as a ZIP; open it to see the font files and included license.</p><p><strong>Commercial use:</strong> Up to 5 named users. Where webfonts are supplied: up to 3 domains and 100,000 combined monthly pageviews. Review the included license for full terms.</p></div>
           <?php else : ?>
             <p>Preview and download available after installation.</p>

@@ -5,9 +5,13 @@
   const weight = studio.querySelector('#kgo-weight');
   const width = studio.querySelector('#kgo-width');
   const terminals = studio.querySelector('#kgo-terminals');
-  const alternates = studio.querySelector('#kgo-alternates');
+  const aCrossbar = studio.querySelector('#kgo-a-crossbar');
+  const aForm = studio.querySelector('#kgo-a-form');
+  const gForm = studio.querySelector('#kgo-g-form');
+  const spacing = studio.querySelector('#kgo-spacing');
   const size = studio.querySelector('#kgo-size');
   const sample = studio.querySelector('#kgo-sample');
+  const spacingSample = studio.querySelector('#kgo-spacing-sample');
   const previewStatus = studio.querySelector('#kgo-preview-status');
   const coverageStatus = studio.querySelector('#kgo-coverage-status');
   const exportStatus = studio.querySelector('#kgo-status');
@@ -19,6 +23,7 @@
   let worker;
   let previewTimer;
   let desiredPreview = 0;
+  let readyPreview = 0;
   let requestId = 0;
   let loadedFace;
   let coverage;
@@ -31,7 +36,19 @@
 
   function settings() {
     return {weight: weight.valueAsNumber, width: width.valueAsNumber,
-      terminals: terminals.value, alternates: alternates.value};
+      terminals: terminals.value, a_crossbar: aCrossbar.value, a_form: aForm.value,
+      g_form: gForm.value, spacing: spacing.valueAsNumber};
+  }
+
+  function applySettings(chosen) {
+    weight.value = chosen.weight;
+    width.value = chosen.width;
+    terminals.value = chosen.terminals;
+    aCrossbar.value = chosen.a_crossbar;
+    aForm.value = chosen.a_form;
+    gForm.value = chosen.g_form;
+    spacing.value = chosen.spacing;
+    updateDesign();
   }
 
   function failWorker() {
@@ -94,10 +111,11 @@
       const face = await new FontFace(`KreativOriginalGeometric${id}`, result.bytes).load();
       if (id !== desiredPreview) return;
       document.fonts.add(face);
-      sample.style.fontFamily = `${face.family}, sans-serif`;
+      sample.style.fontFamily = spacingSample.style.fontFamily = `${face.family}, sans-serif`;
       if (loadedFace) document.fonts.delete(loadedFace);
       loadedFace = face;
       coverage = new Set(result.coverage);
+      readyPreview = id;
       showCoverage();
       if (download && !download.hasAttribute('aria-busy')) download.disabled = false;
       previewStatus.textContent = '';
@@ -111,13 +129,18 @@
   function updateDesign() {
     studio.querySelector('#kgo-weight-value').value = weight.value;
     studio.querySelector('#kgo-width-value').value = width.value + '%';
+    studio.querySelector('#kgo-spacing-value').value = spacing.value + ' units';
     const chosen = settings();
     presets.forEach(button => button.setAttribute('aria-pressed', String(
       Number(button.dataset.weight) === chosen.weight &&
       Number(button.dataset.width) === chosen.width &&
       button.dataset.terminals === chosen.terminals &&
-      button.dataset.alternates === chosen.alternates
+      button.dataset.aCrossbar === chosen.a_crossbar &&
+      button.dataset.aForm === chosen.a_form &&
+      button.dataset.gForm === chosen.g_form &&
+      Number(button.dataset.spacing) === chosen.spacing
     )));
+    if (download) download.disabled = true;
     previewStatus.textContent = loadedFace ? 'Updating letterforms…' : 'Loading the original font engine…';
     clearTimeout(previewTimer);
     const id = ++desiredPreview;
@@ -130,14 +153,15 @@
   }
 
   presets.forEach(button => button.addEventListener('click', () => {
-    weight.value = button.dataset.weight;
-    width.value = button.dataset.width;
-    terminals.value = button.dataset.terminals;
-    alternates.value = button.dataset.alternates;
-    updateDesign();
+    const preset = button.dataset;
+    applySettings({weight: preset.weight, width: preset.width, terminals: preset.terminals,
+      a_crossbar: preset.aCrossbar, a_form: preset.aForm, g_form: preset.gForm, spacing: preset.spacing});
   }));
-  [weight, width].forEach(input => input.addEventListener('input', updateDesign));
-  [terminals, alternates].forEach(input => input.addEventListener('change', updateDesign));
+  [weight, width, spacing].forEach(input => input.addEventListener('input', updateDesign));
+  [terminals, aCrossbar, aForm, gForm].forEach(input => input.addEventListener('change', updateDesign));
+  studio.querySelector('#kgo-kern').addEventListener('change', event => {
+    spacingSample.style.fontKerning = event.target.checked ? 'normal' : 'none';
+  });
   size.addEventListener('input', updateSize);
   sample.addEventListener('input', showCoverage);
   studio.querySelector('#kgo-alphabet').addEventListener('click', () => {
@@ -172,10 +196,76 @@
       exportStatus.textContent = error.message || 'The ZIP could not export. Try again.';
     } finally {
       download.removeAttribute('aria-busy');
-      download.disabled = false;
+      download.disabled = readyPreview !== desiredPreview;
     }
   });
 
+  const draftBox = studio.querySelector('#kgo-draft');
+  const openDraft = studio.querySelector('#kgo-open-draft');
+  const removeDraft = studio.querySelector('#kgo-remove-draft');
+  const draftStatus = studio.querySelector('#kgo-draft-status');
+  const draftKey = 'kreativ-geometric-drafts-v1:' + kreativOriginalGeometric.draftScope;
+  let drafts = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey));
+    if (Array.isArray(stored)) drafts = stored.filter(draft => draft && typeof draft.name === 'string' && draft.settings);
+  } catch { /* Draft storage may be unavailable. */ }
+
+  function refreshDrafts(selected = '') {
+    draftBox.replaceChildren(new Option('Choose a design', ''),
+      ...drafts.map(draft => new Option(draft.name, draft.name)));
+    draftBox.value = selected;
+    openDraft.disabled = removeDraft.disabled = !draftBox.value;
+  }
+
+  function storeDrafts(next, selected, message) {
+    try {
+      localStorage.setItem(draftKey, JSON.stringify(next));
+    } catch {
+      draftStatus.textContent = 'This browser could not save the change.';
+      return;
+    }
+    drafts = next;
+    refreshDrafts(selected);
+    draftStatus.textContent = message;
+  }
+
+  draftBox.addEventListener('change', () => {
+    openDraft.disabled = removeDraft.disabled = !draftBox.value;
+  });
+  studio.querySelector('#kgo-save-draft').addEventListener('click', () => {
+    const designName = name.value.trim().replace(/ +/g, ' ');
+    if (!/^[A-Za-z0-9][A-Za-z0-9 -]{0,39}$/.test(designName)) {
+      draftStatus.textContent = 'Enter a family name before saving.';
+      name.focus();
+      return;
+    }
+    const previous = drafts.filter(draft => draft.name.toLowerCase() !== designName.toLowerCase());
+    if (previous.length >= 20) {
+      draftStatus.textContent = 'Remove a saved design to make room for a new one.';
+      return;
+    }
+    name.value = designName;
+    storeDrafts([{name: designName, settings: settings(), sample: sample.value, size: size.value}, ...previous],
+      designName, 'Saved ' + designName + '.');
+  });
+  openDraft.addEventListener('click', () => {
+    const draft = drafts.find(item => item.name === draftBox.value);
+    if (!draft) return;
+    name.value = draft.name;
+    sample.value = (draft.sample || '').slice(0, sample.maxLength);
+    size.value = draft.size;
+    if (accept) accept.checked = false;
+    applySettings(draft.settings);
+    updateSize();
+    draftStatus.textContent = 'Opened ' + draft.name + '.';
+  });
+  removeDraft.addEventListener('click', () => {
+    const removed = draftBox.value;
+    if (removed) storeDrafts(drafts.filter(draft => draft.name !== removed), '', 'Removed ' + removed + '.');
+  });
+
+  refreshDrafts();
   updateSize();
   updateDesign();
 })();

@@ -317,3 +317,84 @@ function kreativCharacterInspector(scope, mount, glyphClass, onSelect) {
     } else { updateFont(); }
   });
 })();
+
+(() => {
+  for (const link of document.querySelectorAll('[data-specimen-family]')) {
+    const card = link.closest('[data-original-font]');
+    const style = card ? card.querySelector('.kpl-original-style') : document.querySelector('#kpl-style');
+    const text = card ? card.querySelector('.kpl-original-preview') : document.querySelector('#kpl-sample');
+    if (!style || !text) continue;
+    const url = new URL(link.href);
+    const update = () => {
+      const parameters = new URLSearchParams({layout: 'showcase', font: link.dataset.specimenFamily + '-' + style.value});
+      if (text.value.trim() && text.value !== text.defaultValue) parameters.set('text', text.value.slice(0, 500));
+      url.hash = parameters.toString();
+      link.href = url.href;
+    };
+    style.addEventListener('change', update);
+    text.addEventListener('input', update);
+    update();
+  }
+
+  const filters = document.querySelector('.kpl-library-filters');
+  if (!filters) return;
+  const search = document.querySelector('#kpl-family-search');
+  const language = document.querySelector('#kpl-family-language');
+  const style = document.querySelector('#kpl-family-style');
+  const clear = document.querySelector('#kpl-clear-filters');
+  const status = document.querySelector('#kpl-library-status');
+  const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const names = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], {type: 'language'}) : null;
+  const languageName = code => {
+    try { return names?.of(code) || code; } catch { return code; }
+  };
+  const labels = new Map(), codes = new Set();
+
+  const families = [...document.querySelectorAll('[data-original-font], [data-library-featured]')].map(card => {
+    const featured = card.hasAttribute('data-library-featured');
+    const source = featured ? card : card.querySelector('.kpl-original-details');
+    let coverage;
+    try { coverage = JSON.parse(source?.dataset.coverage || '{}'); } catch { coverage = {}; }
+    const options = featured ? document.querySelectorAll('#kpl-style option') : card.querySelectorAll('.kpl-original-style option');
+    const styles = [...options].map(option => {
+      const label = option.textContent.trim();
+      const key = normalize(label);
+      const languages = new Set(coverage?.[option.value] || []);
+      labels.set(key, label);
+      for (const code of languages) codes.add(code);
+      return {key, languages};
+    });
+    return {card, styles, name: normalize(card.querySelector('h3').textContent)};
+  });
+
+  for (const [code, label] of [...codes].map(code => [code, languageName(code)]).sort((a, b) => a[1].localeCompare(b[1]))) {
+    language.add(new Option(label, code));
+  }
+  for (const [key, label] of [...labels].sort((a, b) => a[1].localeCompare(b[1]))) {
+    style.add(new Option(label, key));
+  }
+
+  function applyFilters() {
+    const query = normalize(search.value.trim());
+    const filteredByStyle = style.value || language.value;
+    let visible = 0;
+    for (const family of families) {
+      const matchingStyle = !filteredByStyle || family.styles.some(item =>
+        (!style.value || item.key === style.value) && (!language.value || item.languages.has(language.value)));
+      family.card.hidden = !family.name.includes(query) || !matchingStyle;
+      if (!family.card.hidden) ++visible;
+    }
+    status.textContent = visible ? visible + (visible === 1 ? ' family' : ' families') : 'No families match these filters.';
+    clear.disabled = !query && !filteredByStyle;
+  }
+
+  search.addEventListener('input', applyFilters);
+  [language, style].forEach(input => input.addEventListener('change', applyFilters));
+  clear.addEventListener('click', () => {
+    search.value = language.value = style.value = '';
+    applyFilters();
+    search.focus();
+  });
+  filters.hidden = false;
+  applyFilters();
+})();

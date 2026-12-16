@@ -80,6 +80,22 @@ async function checkLibrary(page) {
     }
     assert.ok(entries.includes('KREATIV-FONT-PRO-LICENSE.txt'), 'Geometric Sans ZIP is missing the Pro license.');
     console.log('Kreativ Geometric Sans ZIP contains OTF, TTF, WOFF2 and the Pro license.');
+
+    await page.locator('#kpl-family-search').fill('Andrei Pro');
+    await page.locator('#kpl-family-language').selectOption('ro');
+    await page.locator('#kpl-family-style').selectOption('italic');
+    await expect(page.locator('#kpl-library-status')).toHaveText('1 family');
+    await expect(page.locator('[data-library-featured]')).toBeVisible();
+    await page.locator('#kpl-clear-filters').click();
+    await expect(page.locator('#kpl-library-status')).toHaveText(`${families.length + 1} families`);
+    await page.locator('#kpl-style').selectOption('italic');
+    await page.locator('#kpl-sample').fill('Type worth keeping.');
+    await page.getByRole('link', {name: 'Create specimen for Andrei Pro', exact: true}).click();
+    await expect(page.locator('#kftpro-font')).toHaveValue('andrei-italic');
+    await expect(page.locator('#kftpro-layout')).toHaveValue('showcase');
+    await expect(page.locator('#kftpro-text')).toHaveValue('Type worth keeping.');
+    await expect(page.getByRole('button', {name: 'Download PNG'})).toBeEnabled({timeout: 15000});
+    console.log('The Pro library filters by language and style and opens the selected font in Fancy Text Pro.');
 }
 
 async function checkAssetPacks(page) {
@@ -135,6 +151,20 @@ async function run() {
         assert.equal(wpAdmin.status(), 403, 'Use a Pro subscriber account that cannot open the WordPress Pro admin page.');
         await checkLibrary(page);
         await checkAssetPacks(page);
+        await openMemberPage(page, '/pro/geometric-generator/');
+        await page.locator('#kgo-a-crossbar').selectOption('low');
+        await page.locator('#kgo-a-form').selectOption('curved');
+        await expect(page.locator('#kgo-g-form')).toHaveValue('upright');
+        await page.locator('#kgo-spacing').fill('24');
+        await page.locator('#kgo-name').fill('Pro Smoke Test');
+        await page.getByRole('button', {name: 'Save current design'}).click();
+        await page.reload({waitUntil: 'domcontentloaded'});
+        await page.locator('#kgo-draft').selectOption('Pro Smoke Test');
+        await page.locator('#kgo-open-draft').click();
+        await expect(page.locator('#kgo-a-crossbar')).toHaveValue('low');
+        await expect(page.locator('#kgo-spacing')).toHaveValue('24');
+        await expect(page.locator('#kgo-spacing-sample')).toHaveCSS('font-family', /KreativOriginalGeometric/, {timeout: 60000});
+        console.log('The geometric generator loads independent forms and spacing from a saved design.');
     } finally {
         await browser.close();
     }

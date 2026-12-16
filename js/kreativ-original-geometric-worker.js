@@ -19,10 +19,11 @@ async function generate(data) {
   try {
     runtime ??= initialize(sourceUrl);
     const {pyodide, scope} = await runtime;
-    scope.set('weight', settings.weight);
-    scope.set('width', settings.width);
-    scope.set('terminals', settings.terminals);
-    scope.set('alternates', settings.alternates);
+    scope.set('settings_json', JSON.stringify(settings));
+    pyodide.runPython(`
+settings = json.loads(settings_json)
+font_settings = settings['weight'], settings['width'], settings['terminals'], settings.get('alternates', settings)
+`, {globals: scope});
     let name = '';
     let coverage = '';
     if (action === 'export') {
@@ -30,7 +31,7 @@ async function generate(data) {
       await loadedBrotli;
       scope.set('family', familyName);
       const buildRecord = await pyodide.runPythonAsync(`
-prepared = prepare_export(weight, width, terminals, alternates, family, commercial=True)
+prepared = prepare_export(*font_settings, family, commercial=True)
 json.dumps(prepared[1])
 `, {globals: scope});
       const {url, nonce, licenseHash, accepted} = data.authorization;
@@ -52,7 +53,7 @@ filename
 `, {globals: scope});
     } else {
       coverage = await pyodide.runPythonAsync(`
-preview, coverage = preview_font(weight, width, terminals, alternates)
+preview, coverage = preview_font(*font_settings)
 with open('/kreativ-result', 'wb') as result:
     result.write(preview)
 coverage

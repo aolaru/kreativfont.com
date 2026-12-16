@@ -21,10 +21,12 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from shapely import set_precision, union_all
+from shapely.affinity import translate
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.geometry.polygon import orient
 
-REVISION = '1.0.0'
+REVISION = '1.1.0'
+LEGACY_REVISION = '1.0.0'
 CAP = 700
 X_HEIGHT = 526
 DEFAULT_NAME = 'Geometric Display Proof'
@@ -35,12 +37,30 @@ PROOF_TERMS = 'Evaluation proof. A resale grant is issued only from the Pro gene
 def checked_settings(weight, width, terminals, alternates, family):
     if (type(weight) is not int or not 60 <= weight <= 112 or
             type(width) is not int or not 85 <= width <= 118 or
-            terminals not in ('flat', 'round') or alternates not in ('upright', 'curved')):
-        raise ValueError('Choose supported weight, width, terminals and letterforms.')
+            terminals not in ('flat', 'round')):
+        raise ValueError('Choose supported weight, width and terminals.')
+    settings = {'weight': weight, 'width': width, 'terminals': terminals}
+    if isinstance(alternates, dict):
+        crossbar = alternates.get('a_crossbar')
+        a_form = alternates.get('a_form')
+        g_form = alternates.get('g_form')
+        spacing = alternates.get('spacing')
+        if (crossbar not in ('high', 'low') or a_form not in ('upright', 'curved') or
+                g_form not in ('upright', 'curved') or type(spacing) is not int or not -16 <= spacing <= 80):
+            raise ValueError('Choose supported letterforms and spacing.')
+        settings.update(a_crossbar=crossbar, a_form=a_form, g_form=g_form, spacing=spacing)
+    elif alternates in ('upright', 'curved'):
+        settings['alternates'] = alternates
+    else:
+        raise ValueError('Choose supported letterforms.')
     family = ' '.join(family.split())
     if family and not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9 -]{0,39}', family):
         raise ValueError('Use up to 40 letters, numbers, spaces or hyphens for the family name.')
-    return {'weight': weight, 'width': width, 'terminals': terminals, 'alternates': alternates}, family or DEFAULT_NAME
+    return settings, family or DEFAULT_NAME
+
+
+def generator_revision(settings):
+    return LEGACY_REVISION if 'alternates' in settings else REVISION
 
 
 def cubic(start, *curves):
@@ -76,7 +96,10 @@ def draw_glyphs(settings):
     weight = settings['weight']
     width = settings['width'] / 100
     cap = 'round' if settings['terminals'] == 'round' else 'flat'
-    curved = settings['alternates'] == 'curved'
+    legacy_curved = settings.get('alternates') == 'curved'
+    crossbar_low = settings.get('a_crossbar', 'low' if legacy_curved else 'high') == 'low'
+    curved_a = settings.get('a_form', settings.get('alternates')) == 'curved'
+    curved_g = settings.get('g_form', settings.get('alternates')) == 'curved'
     half = weight / 2
     glyphs = {}
 
@@ -114,7 +137,7 @@ def draw_glyphs(settings):
     mid = 342
 
     put('A', 674, line((77, 12), (337, top), (597, 12)),
-        bar(152, 522, 231 if curved else 282, weight * .94))
+        bar(152, 522, 231 if crossbar_low else 282, weight * .94))
     put('B', 655, vertical(123), open_form(cubic((123, top),
         ((260, top), (537, top + 20), (537, 512)), ((537, 367), (325, mid), (123, mid)),
         ((298, mid), (568, mid + 20), (568, 178)), ((568, 30), (365, base), (123, base)))))
@@ -160,8 +183,8 @@ def draw_glyphs(settings):
     shoulder = lambda left, right: cubic((left, 316), ((left, 425), (left+61, x_top+6), ((left+right)/2, x_top+6)),
                                                 ((right-55, x_top+6), (right, 433), (right, 303)))
     tail_a = open_form(cubic((475, x_top), ((475, 312), (475, 227), (475, 127)),
-        ((475, 71), (494, 51), (538, 49)))) if curved else vertical(475, 0, X_HEIGHT)
-    put('a', 625 if curved else 584, bowl(298, 177), tail_a)
+        ((475, 71), (494, 51), (538, 49)))) if curved_a else vertical(475, 0, X_HEIGHT)
+    put('a', 625 if curved_a else 584, bowl(298, 177), tail_a)
     put('b', 591, vertical(112, 0, CAP), bowl(291, 179))
     put('c', 544, open_form(oval(287, X_HEIGHT/2, 177, X_HEIGHT/2+7-half, 47, 313)))
     put('d', 591, bowl(299, 179), vertical(478, 0, CAP))
@@ -172,9 +195,9 @@ def draw_glyphs(settings):
                        ((287, top+7), (313, top), (331, 642)))))
     put('g', 594, bowl(298, 177),
         open_form(cubic((475, X_HEIGHT-half), ((475, 260), (475, 80), (475, -35)),
-            ((475, -165), (407 if curved else 394, -220), (283, -220)),
+            ((475, -165), (407 if curved_g else 394, -220), (283, -220)),
             ((204, -220), (154, -206), (116, -172)))),
-        *([open_form([(441, 412), (515, x_top+22)])] if curved else []))
+        *([open_form([(441, 412), (515, x_top+22)])] if curved_g else []))
     put('h', 592, vertical(114, 0, CAP), vertical(478, 0, 308), open_form(shoulder(114, 478)))
     put('i', 224, vertical(112, 0, X_HEIGHT), point(112, 647, weight*.9))
     put('ı', 224, vertical(112, 0, X_HEIGHT))
@@ -371,6 +394,10 @@ def kerning(glyphs, width):
 
 def build_font(settings, family, design_id, commercial=False):
     outlines = draw_glyphs(settings)
+    spacing = settings.get('spacing', 0)
+    if spacing:
+        outlines = {char: (advance + spacing, translate(shape, xoff=spacing // 2))
+                    for char, (advance, shape) in outlines.items()}
     by_name = {glyph_name(char): entry for char, entry in outlines.items()}
     glyphs = {name: contours_to_glyph(shape) for name, (_, shape) in by_name.items()}
     fb = FontBuilder(1000, isTTF=True)
@@ -389,7 +416,7 @@ def build_font(settings, family, design_id, commercial=False):
         'fullName': family + ' Regular',
         'psName': ps_name,
         'uniqueFontIdentifier': 'KRTV;' + ps_name,
-        'version': 'Version 1.000',
+        'version': 'Version 1.000' if 'alternates' in settings else 'Version 1.100',
         'manufacturer': 'Kreativ Font Foundry',
         'copyright': 'Copyright 2026 Andrei Olaru / Kreativ Font. All rights reserved.',
         'licenseDescription': (
@@ -418,7 +445,7 @@ def save_font(font, flavor=None):
 
 
 def design_identity(settings):
-    canonical = json.dumps({'generator': REVISION, 'settings': settings}, sort_keys=True, separators=(',', ':')).encode()
+    canonical = json.dumps({'generator': generator_revision(settings), 'settings': settings}, sort_keys=True, separators=(',', ':')).encode()
     return sha256(canonical).hexdigest()
 
 
@@ -428,7 +455,7 @@ def preview_font(weight, width, terminals, alternates):
     return save_font(font), ''.join(map(chr, sorted(font.getBestCmap())))
 
 
-def make_specimen(font, family):
+def make_specimen(font, family, fit=False):
     cmap = font.getBestCmap()
     glyphs = font.getGlyphSet()
     paths = []
@@ -438,6 +465,8 @@ def make_specimen(font, family):
             ('Ă Â Î Ș Ț   ă â î ș ț', 41, 618)]
     for string, size, baseline in rows:
         scale = size / 1000
+        if fit:
+            scale = min(scale, 1036 / sum(glyphs[cmap[ord(char)]].width for char in string))
         left = 62
         for char in string:
             glyph = glyphs[cmap[ord(char)]]
@@ -465,13 +494,13 @@ def prepare_export(weight, width, terminals, alternates, family_name, commercial
     build_record = {
         'family': family,
         'style': 'Regular',
-        'generator_version': REVISION,
+        'generator_version': generator_revision(settings),
         'design_id': design_id,
         'settings': settings,
         'mapped_characters': len(font.getBestCmap()),
         'font_sha256': {name: sha256(data).hexdigest() for name, data in fonts.items()},
     }
-    return stem, build_record, fonts | {'specimen.svg': make_specimen(font, family)}
+    return stem, build_record, fonts | {'specimen.svg': make_specimen(font, family, fit='alternates' not in settings)}
 
 
 def package_export(prepared, issued=None):
@@ -507,11 +536,16 @@ if __name__ == '__main__':
     parser.add_argument('--weight', type=int, default=82)
     parser.add_argument('--width', type=int, default=100)
     parser.add_argument('--terminals', choices=['flat', 'round'], default='flat')
-    parser.add_argument('--alternates', choices=['upright', 'curved'], default='upright')
+    parser.add_argument('--alternates', choices=['upright', 'curved'], help='Build a legacy 1.0 design')
+    parser.add_argument('--a-form', choices=['upright', 'curved'], default='upright')
+    parser.add_argument('--g-form', choices=['upright', 'curved'], default='upright')
+    parser.add_argument('--a-crossbar', choices=['high', 'low'], default='high')
+    parser.add_argument('--spacing', type=int, default=0)
     parser.add_argument('--family', default=DEFAULT_NAME)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    package, filename = package_export(prepare_export(args.weight, args.width, args.terminals, args.alternates, args.family))
+    letterforms = args.alternates or dict(a_crossbar=args.a_crossbar, a_form=args.a_form, g_form=args.g_form, spacing=args.spacing)
+    package, filename = package_export(prepare_export(args.weight, args.width, args.terminals, letterforms, args.family))
     output = args.output / filename
     output.write_bytes(package)
     print(output)
