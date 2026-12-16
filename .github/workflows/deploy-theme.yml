@@ -36,6 +36,8 @@ jobs:
           node --check assets/assets/components/init.js
           find js -maxdepth 1 -type f -name '*.js' -print0 | xargs -0 -r -n 1 node --check
           node scripts/test-cj-impressions.cjs
+          node scripts/test-measurement-pilot.cjs
+          python3 scripts/test-theme-drift.py
           php scripts/test-cj-enqueue.php
           php scripts/test-search-ranking.php
           php scripts/test-font-licensing.php
@@ -59,6 +61,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Validate deployment secrets
         env:
@@ -95,6 +99,36 @@ jobs:
             "sftp://${WP_SSH_HOST}:${WP_SSH_PORT}"
           php scripts/check-pro-catalog.php "${live_theme}" .
 
+      - name: Back up the live theme before deployment
+        if: ${{ ! inputs.check_only }}
+        env:
+          WP_SSH_HOST: ${{ secrets.WP_SSH_HOST }}
+          WP_SSH_PORT: ${{ secrets.WP_SSH_PORT }}
+          WP_SSH_USER: ${{ secrets.WP_SSH_USER }}
+          WP_SSH_PASSWORD: ${{ secrets.WP_SSH_PASSWORD }}
+        run: |
+          mkdir -p theme-backup
+          timeout --signal=TERM --kill-after=15s 5m lftp \
+            -u "${WP_SSH_USER},${WP_SSH_PASSWORD}" \
+            -e "set cmd:fail-exit yes; set sftp:auto-confirm yes; set net:max-retries 2; set net:timeout 20; mirror --verbose=1 ${WP_REMOTE_PATH} theme-backup/; bye" \
+            "sftp://${WP_SSH_HOST}:${WP_SSH_PORT}"
+          test -s theme-backup/functions.php
+
+      - name: Retain the pre-deployment theme backup
+        if: ${{ ! inputs.check_only }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: theme-before-${{ github.sha }}
+          path: theme-backup/
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Stop if the release would overwrite unreviewed live edits
+        if: ${{ ! inputs.check_only }}
+        env:
+          DEPLOY_BASE_SHA: ${{ github.event.before }}
+        run: python3 scripts/check-theme-drift.py theme-backup
+
       - name: Deploy theme over SFTP
         if: ${{ ! inputs.check_only }}
         env:
@@ -105,18 +139,20 @@ jobs:
         run: |
           timeout --signal=TERM --kill-after=15s 5m lftp \
             -u "${WP_SSH_USER},${WP_SSH_PASSWORD}" \
-            -e "set cmd:fail-exit yes; set sftp:auto-confirm yes; set net:max-retries 2; set net:timeout 20; set net:reconnect-interval-base 2; set net:reconnect-interval-max 8; mirror --reverse --delete --verbose=1 --only-newer --exclude-glob .git/ --exclude-glob .git/** --exclude-glob .github/ --exclude-glob .github/** --exclude-glob scripts/ --exclude-glob scripts/** --exclude .gitignore --exclude README.md --exclude robots.txt ./ ${WP_REMOTE_PATH}; put robots.txt -o ${WP_ROOT_PATH}robots.txt; bye" \
+            -e "set cmd:fail-exit yes; set sftp:auto-confirm yes; set net:max-retries 2; set net:timeout 20; set net:reconnect-interval-base 2; set net:reconnect-interval-max 8; mirror --reverse --verbose=1 --only-newer --exclude-glob .git/ --exclude-glob .git/** --exclude-glob .github/ --exclude-glob .github/** --exclude-glob scripts/ --exclude-glob scripts/** --exclude-glob theme-backup/ --exclude-glob theme-backup/** --exclude .gitignore --exclude README.md --exclude robots.txt ./ ${WP_REMOTE_PATH}; put robots.txt -o ${WP_ROOT_PATH}robots.txt; bye" \
             "sftp://${WP_SSH_HOST}:${WP_SSH_PORT}"
 
       - name: Verify deployed asset
         if: ${{ ! inputs.check_only }}
         run: |
-          expected_sha256="$(sha256sum assets/assets/components/init.js | awk '{print $1}')"
-          deployed_sha256="$(curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 --retry 2 --retry-all-errors "https://kreativfont.com/wp-content/themes/kreativfont.com/assets/assets/components/init.js?deploy_check=${GITHUB_SHA}" | sha256sum | awk '{print $1}')"
-          test "${deployed_sha256}" = "${expected_sha256}" || {
-            echo "Deployed init.js does not match this revision."
-            exit 1
-          }
+          for asset in assets/assets/components/init.js js/kreativ-analytics-events.js; do
+            expected_sha256="$(sha256sum "${asset}" | awk '{print $1}')"
+            deployed_sha256="$(curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 --retry 2 --retry-all-errors "https://kreativfont.com/wp-content/themes/kreativfont.com/${asset}?deploy_check=${GITHUB_SHA}" | sha256sum | awk '{print $1}')"
+            test "${deployed_sha256}" = "${expected_sha256}" || {
+              echo "Deployed ${asset} does not match this revision."
+              exit 1
+            }
+          done
 
       - name: Audit production
         run: timeout 12m php scripts/audit-production.php "https://kreativfont.com" "${GITHUB_SHA}"
