@@ -110,7 +110,7 @@ jobs:
           mkdir -p theme-backup
           timeout --signal=TERM --kill-after=15s 5m lftp \
             -u "${WP_SSH_USER},${WP_SSH_PASSWORD}" \
-            -e "set cmd:fail-exit yes; set sftp:auto-confirm yes; set net:max-retries 2; set net:timeout 20; mirror --verbose=1 ${WP_REMOTE_PATH} theme-backup/; bye" \
+            -e "set cmd:fail-exit yes; set sftp:auto-confirm yes; set net:max-retries 2; set net:timeout 20; mirror --verbose=1 --exclude-glob .git/ --exclude-glob .git/** --exclude-glob .github/ --exclude-glob .github/** ${WP_REMOTE_PATH} theme-backup/; bye" \
             "sftp://${WP_SSH_HOST}:${WP_SSH_PORT}"
           test -s theme-backup/functions.php
 
