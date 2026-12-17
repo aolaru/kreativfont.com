@@ -9,13 +9,12 @@ from tempfile import TemporaryDirectory
 
 from paramiko import AutoAddPolicy, SSHClient
 
-BASE = 'a5acf2c0b9ff7fd04166410dd6a0f10c01fb5a71'
+BASE = 'a694528c81f92dcfe6d44ec2fd9f33d301a253c1'
 ROOT = PurePosixPath('/htdocs/wp-content/themes/kreativfont.com')
 ORDER = [
-    'css/kreativ-pro-landing.css',
     'inc/pro-landing.php',
 ]
-RELEASE = subprocess.check_output(['git', 'rev-parse', 'HEAD^1'], text=True).strip()
+RELEASE = subprocess.check_output(['git', 'rev-parse', 'HEAD^2'], text=True).strip()
 
 
 def require_release_on_main():
