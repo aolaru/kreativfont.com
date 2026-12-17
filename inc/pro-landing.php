@@ -14,6 +14,34 @@ $holiday_cover = 'kreativ-pro-holiday-greetings.webp';
 $holiday_cover_attachment = 237207;
 $has_holiday_cover = is_file( get_theme_file_path( '/assets/pro-landing/' . $holiday_cover ) ) || wp_get_attachment_url( $holiday_cover_attachment );
 
+$tool_comparison = [
+    [
+        'Fancy Text',
+        'Copy Unicode styles or download a styled PNG.',
+        'Make PNG font specimens with original Kreativ fonts, ready-made layouts, and photo or texture backgrounds.',
+    ],
+    [
+        'Font Pairing',
+        'Find pairings, explore similar fonts, and compare typefaces.',
+        'Pair fonts from the original library, style headlines and body text independently, and save pairings in your browser.',
+    ],
+    [
+        'Font Name Generator',
+        'Generate names, save favorites, and explore family variants.',
+        'Build a shortlist from a starting word and a creative direction, then try names in a Fancy Text Pro specimen.',
+    ],
+    [
+        'Font Identifier',
+        'Upload a lettering image to find possible font matches.',
+        'The same free tool is available to members.',
+    ],
+    [
+        'Original Geometric Generator',
+        'Pro membership required.',
+        'Shape letterforms, adjust spacing, and download TTF and WOFF2 with a non-exclusive resale license.',
+    ],
+];
+
 $example_image = static function ( $filename, $attachment_id, $alt, $featured = false, $width = 960, $height = 540 ) {
     $path = '/assets/pro-landing/' . $filename;
     $src = get_theme_file_uri( $path );
@@ -52,7 +80,7 @@ $example_image = static function ( $filename, $attachment_id, $alt, $featured = 
             </ul>
             <div class="kpro-landing-actions">
                 <a class="kpro-landing-button" href="<?php echo esc_url( $checkout_url ); ?>">Get Pro for €29 <span aria-hidden="true">→</span></a>
-                <a class="kpro-landing-link" href="#included">See what’s included <span aria-hidden="true">↓</span></a>
+                <a class="kpro-landing-link" href="#compare">Compare Free and Pro <span aria-hidden="true">↓</span></a>
             </div>
             <p class="kpro-landing-member">
                 <?php if ( $has_pro ) : ?>
@@ -106,6 +134,29 @@ $example_image = static function ( $filename, $attachment_id, $alt, $featured = 
                 </div>
             </article>
         </div>
+    </section>
+
+    <section class="kpro-landing-section" id="compare" aria-labelledby="kpro-compare-title">
+        <h2 id="kpro-compare-title">Free vs. Pro tools</h2>
+        <table class="kpro-landing-compare" role="table" aria-labelledby="kpro-compare-title">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th scope="col" role="columnheader">Tool</th>
+                    <th scope="col" role="columnheader">Free</th>
+                    <th scope="col" role="columnheader">Pro</th>
+                </tr>
+            </thead>
+            <tbody role="rowgroup">
+                <?php foreach ( $tool_comparison as [ $tool, $free, $pro ] ) : ?>
+                    <tr role="row">
+                        <th scope="row" role="rowheader"><?php echo esc_html( $tool ); ?></th>
+                        <td role="cell"><span class="kpro-compare-label" aria-hidden="true">Free</span><?php echo esc_html( $free ); ?></td>
+                        <td role="cell"><span class="kpro-compare-label" aria-hidden="true">Pro</span><?php echo esc_html( $pro ); ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+        <p class="kpro-landing-help"><a class="kpro-landing-link" href="<?php echo esc_url( home_url( '/tools' ) ); ?>">Browse the free tools <span aria-hidden="true">→</span></a></p>
     </section>
 
     <section class="kpro-landing-section" aria-labelledby="kpro-access-title">

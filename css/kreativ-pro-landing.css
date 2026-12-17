@@ -286,6 +286,95 @@ body.dark-mode .kpro-landing {
     margin-top: .35rem;
 }
 
+.kpro-landing-compare {
+    overflow: hidden;
+    width: 100%;
+    margin: 0;
+    border: 1px solid var(--kpro-border);
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 14px;
+    background: var(--kpro-surface);
+    table-layout: fixed;
+    line-height: 1.5;
+}
+
+.kpro-landing-compare th,
+.kpro-landing-compare td {
+    padding: .8rem 1rem;
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.kpro-landing-compare thead th {
+    border-bottom: 1px solid var(--kpro-border);
+    background: var(--kpro-tint);
+}
+
+.kpro-landing-compare thead th:first-child {
+    width: 23%;
+}
+
+.kpro-landing-compare tbody tr + tr > * {
+    border-top: 1px solid var(--kpro-border);
+}
+
+.kpro-landing-compare td {
+    color: var(--kpro-copy);
+}
+
+.kpro-landing-compare td:last-child {
+    background: var(--kpro-tint);
+}
+
+.kpro-landing-compare thead th:last-child,
+.kpro-compare-label {
+    color: var(--kpro-link);
+}
+
+.kpro-compare-label {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .kpro-landing-compare,
+    .kpro-landing-compare tbody,
+    .kpro-landing-compare tbody tr,
+    .kpro-landing-compare tbody th,
+    .kpro-landing-compare td {
+        display: block;
+    }
+
+    .kpro-landing-compare thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .kpro-landing-compare tbody tr + tr {
+        border-top: 1px solid var(--kpro-border);
+    }
+
+    .kpro-landing-compare tbody tr + tr > * {
+        border-top: 0;
+    }
+
+    .kpro-landing-compare tbody th {
+        padding-bottom: 0;
+    }
+
+    .kpro-compare-label {
+        display: block;
+        margin-bottom: .15rem;
+        font-size: .86rem;
+        font-weight: 750;
+    }
+}
+
 .kpro-landing-steps {
     margin: 0;
     padding: 0;
