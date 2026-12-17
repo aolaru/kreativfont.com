@@ -207,9 +207,10 @@ function kreativCharacterInspector(scope, mount, glyphClass, onSelect) {
   document.querySelectorAll('[data-original-font]').forEach(card => {
     const select = card.querySelector('.kpl-original-style');
     const preview = card.querySelector('.kpl-original-preview');
+    const previewPanel = card.querySelector('.kpl-family-preview');
     const details = card.querySelector('.kpl-original-details');
     const panel = card.querySelector('.kpl-original-analysis');
-    if (!select || !preview || !details || !panel || !window.FontFace) return;
+    if (!select || !preview || !previewPanel || !details || !panel || !window.FontFace) return;
     const loaded = new Map();
     let analysis = {};
     let coverage = {};
@@ -309,13 +310,17 @@ function kreativCharacterInspector(scope, mount, glyphClass, onSelect) {
     }
     select.addEventListener('change', () => { renderAnalysis(); updateFont(); });
     details.addEventListener('toggle', () => { if (details.open) { renderAnalysis(); updateFont(); } });
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(entries => {
-        if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); updateFont(); }
-      }, {rootMargin: '300px'});
-      observer.observe(card);
-    } else { updateFont(); }
+    previewPanel.addEventListener('toggle', () => { if (previewPanel.open) updateFont(); });
+    if (previewPanel.open) updateFont();
   });
+
+  function openLinkedFamily() {
+    const target = document.getElementById(location.hash.slice(1));
+    const panel = target?.querySelector(':scope > .kpl-family-preview');
+    if (panel) panel.open = true;
+  }
+  window.addEventListener('hashchange', openLinkedFamily);
+  openLinkedFamily();
 })();
 
 (() => {
