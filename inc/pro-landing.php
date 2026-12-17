@@ -156,7 +156,10 @@ $example_image = static function ( $filename, $attachment_id, $alt, $featured = 
                 <?php endforeach; ?>
             </tbody>
         </table>
-        <p class="kpro-landing-help"><a class="kpro-landing-link" href="<?php echo esc_url( home_url( '/tools' ) ); ?>">Browse the free tools <span aria-hidden="true">→</span></a></p>
+        <div class="kpro-landing-actions kpro-landing-help">
+            <a class="kpro-landing-button" href="<?php echo esc_url( $checkout_url ); ?>">Get Pro for €29 <span aria-hidden="true">→</span></a>
+            <a class="kpro-landing-link" href="<?php echo esc_url( home_url( '/tools' ) ); ?>">Browse the free tools <span aria-hidden="true">→</span></a>
+        </div>
     </section>
 
     <section class="kpro-landing-section" aria-labelledby="kpro-access-title">
