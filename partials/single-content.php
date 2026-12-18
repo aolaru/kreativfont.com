@@ -63,6 +63,28 @@ $article_hero_image = $featured_image_id ? get_the_post_thumbnail( $post, 'large
     'fetchpriority' => 'high',
 ) ) : '';
 
+$holiday_guides = array(
+    237453 => 'Free Christmas fonts',
+    237463 => 'Free New Year fonts',
+    237454 => 'Paid Christmas fonts',
+    237464 => 'Paid New Year fonts',
+);
+$holiday_guide_links = array();
+if ( 'article' === $content_kind && isset( $holiday_guides[ $post->ID ] ) ) {
+    foreach ( $holiday_guides as $guide_id => $guide_label ) {
+        if ( (int) $post->ID === $guide_id ) {
+            continue;
+        }
+        $guide = get_post( $guide_id );
+        if ( $guide instanceof WP_Post && 'publish' === $guide->post_status && '' === $guide->post_password ) {
+            $permalink = get_permalink( $guide );
+            if ( $permalink ) {
+                $holiday_guide_links[ $guide_label ] = $permalink;
+            }
+        }
+    }
+}
+
 // Older articles often embed the cover in the body as well as assigning it as the thumbnail.
 $remove_featured_image = static function ( $content ) use ( $featured_image_id ) {
     // The related-posts plugin appends its own cards to the article HTML.
@@ -212,6 +234,16 @@ $remove_featured_image = static function ( $content ) use ( $featured_image_id )
         <?php endif; ?>
 
         <article class="kreativ-post-content">
+            <?php if ( $holiday_guide_links ) : ?>
+                <nav aria-labelledby="holiday-font-guides-heading">
+                    <h2 id="holiday-font-guides-heading">More holiday font guides</h2>
+                    <ul>
+                        <?php foreach ( $holiday_guide_links as $label => $permalink ) : ?>
+                            <li><a href="<?php echo esc_url( $permalink ); ?>"><?php echo esc_html( $label ); ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </nav>
+            <?php endif; ?>
             <?php
             if ( 'article' === $content_kind ) {
                 ob_start();
