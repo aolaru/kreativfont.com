@@ -522,11 +522,11 @@ $welcome_page = kreativ_audit_fetch( kreativ_audit_url( $base_url, $welcome_path
 list( , $checkout_xpath ) = 200 === $checkout_page['status'] && '' !== $checkout_page['body'] ? kreativ_audit_document( $checkout_page['body'] ) : array( null, null );
 list( , $welcome_xpath ) = 200 === $welcome_page['status'] && '' !== $welcome_page['body'] ? kreativ_audit_document( $welcome_page['body'] ) : array( null, null );
 $checkout_form = $checkout_xpath ? $checkout_xpath->query( '//sc-checkout[@success-url]' )->item( 0 ) : null;
-$editable_line_items = $checkout_xpath ? $checkout_xpath->query( '//sc-checkout//sc-line-items[@editable or @removable]' ) : null;
+$fixed_line_items = $checkout_xpath ? $checkout_xpath->query( '//sc-checkout//sc-line-items[@editable="false" and @removable="false"]' ) : null;
 if ( 200 === $checkout_page['status'] && $checkout_form
     && $welcome_path === rtrim( (string) parse_url( $checkout_form->getAttribute( 'success-url' ), PHP_URL_PATH ), '/' )
     && 1 === $checkout_xpath->query( '//sc-checkout//sc-line-items' )->length
-    && 0 === $editable_line_items->length
+    && 1 === $fixed_line_items->length
     && 0 === $checkout_xpath->query( '//*[@id="sc-saved-items-picker"]' )->length ) {
     kreativ_audit_pass( 'Pro: checkout uses the welcome page and has fixed line items without the saved-items dialog' );
 } else {
