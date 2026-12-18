@@ -56,7 +56,89 @@ $page_summary = 'article' === $content_kind && ! has_excerpt( $post )
     ? ''
     : kreativ_get_content_summary( $post, 28, false );
 $is_fancy_generator = 224093 === (int) ( $post->ID ?? 0 ) && has_shortcode( $post->post_content, 'kreativ_font_translator' );
-$show_article_hero_image = 225572 === (int) $post->ID && has_post_thumbnail( $post );
+$featured_image_id = 'article' === $content_kind && ! $is_fancy_generator ? (int) get_post_thumbnail_id( $post ) : 0;
+$article_hero_image = $featured_image_id ? get_the_post_thumbnail( $post, 'large', array(
+    'class'         => 'kreativ-single-hero-image',
+    'loading'       => 'eager',
+    'fetchpriority' => 'high',
+) ) : '';
+
+// Older articles often embed the cover in the body as well as assigning it as the thumbnail.
+$remove_featured_image = static function ( $content ) use ( $featured_image_id ) {
+    // The related-posts plugin appends its own cards to the article HTML.
+    $related_offset = preg_match( '/<div\b[^>]*\bdata-ksrp-related="/', $content, $related, PREG_OFFSET_CAPTURE )
+        ? $related[0][1]
+        : strlen( $content );
+    $body = substr( $content, 0, $related_offset );
+    $attachment_url = wp_get_attachment_url( $featured_image_id );
+    $attachment = wp_parse_url( (string) $attachment_url );
+    $normalize_path = static function ( $url ) use ( $attachment ) {
+        $parts = wp_parse_url( (string) $url );
+        $path = rawurldecode( $parts['path'] ?? '' );
+        $host = strtolower( $parts['host'] ?? '' );
+        $origin = strtolower( $attachment['host'] ?? '' );
+
+        if ( preg_match( '/^i[0-9]+\.wp\.com$/', $host ) && str_starts_with( $path, '/' . $origin . '/' ) ) {
+            return substr( $path, strlen( $origin ) + 1 );
+        }
+
+        return '' === $host || $host === $origin ? $path : '';
+    };
+
+    $featured_path = $normalize_path( $attachment_url );
+    $metadata = wp_get_attachment_metadata( $featured_image_id );
+    $featured_paths = array( $featured_path );
+    if ( $featured_path ) {
+        $directory = trailingslashit( dirname( $featured_path ) );
+        foreach ( $metadata['sizes'] ?? array() as $size ) {
+            if ( ! empty( $size['file'] ) ) {
+                $featured_paths[] = $directory . $size['file'];
+            }
+        }
+        if ( ! empty( $metadata['original_image'] ) ) {
+            $featured_paths[] = $directory . $metadata['original_image'];
+        }
+    }
+
+    // Match only the image and wrappers that contain no other content except a caption.
+    $attributes = '(?:"[^"]*"|\'[^\']*\'|[^<>"\'])*+';
+    $pattern = '~<!--.*?-->(*SKIP)(*F)|<(?P<raw>script|style|textarea|template|noscript)\b' . $attributes . '>.*?</\k<raw>\s*>(*SKIP)(*F)|'
+        . '(?:<(?P<block>figure|p|div|center)\b' . $attributes . '>\s*)?'
+        . '(?P<link><a\b' . $attributes . '>\s*)?'
+        . '(?P<span><span\b' . $attributes . '>\s*)?'
+        . '(?P<picture><picture\b' . $attributes . '>\s*(?:<source\b' . $attributes . '>\s*)*)?'
+        . '(?P<image><img\b' . $attributes . '>)'
+        . '(?(picture)\s*</picture\s*>)(?(span)\s*</span\s*>)(?(link)\s*</a\s*>)'
+        . '(?(block)(?:\s*<figcaption\b' . $attributes . '>(?P<caption>.*?)</figcaption\s*>)?\s*</\k<block>\s*>)~is';
+
+    $updated_body = preg_replace_callback( $pattern, static function ( $match ) use ( $featured_image_id, $featured_paths, $normalize_path ) {
+        $image = new WP_HTML_Tag_Processor( $match['image'] );
+        $image->next_tag( 'IMG' );
+        $src = $normalize_path( $image->get_attribute( 'src' ) );
+        $lazy_src = $normalize_path( $image->get_attribute( 'data-src' ) );
+        if ( ! $image->has_class( 'wp-image-' . $featured_image_id )
+            && ! ( $src && in_array( $src, $featured_paths, true ) )
+            && ! ( $lazy_src && in_array( $lazy_src, $featured_paths, true ) ) ) {
+            return $match[0];
+        }
+
+        $caption = empty( $match['caption'] ) ? '' : '<div class="wp-element-caption">' . $match['caption'] . '</div>';
+        if ( empty( $match['link'] ) ) {
+            return $caption;
+        }
+        $link = new WP_HTML_Tag_Processor( $match['link'] );
+        $link->next_tag( 'A' );
+        $href = $link->get_attribute( 'href' );
+        if ( ! $href || in_array( $normalize_path( $href ), $featured_paths, true ) ) {
+            return $caption;
+        }
+
+        $label = $image->get_attribute( 'alt' ) ?: __( 'Image link', 'kreativfont' );
+        return '<p>' . $match['link'] . esc_html( $label ) . '</a></p>' . $caption;
+    }, $body );
+
+    return ( $updated_body ?? $body ) . substr( $content, $related_offset );
+};
 ?>
 
 <div class="<?php echo esc_attr( 'kreativ-page-shell' . $view['shell_class'] . ( $is_fancy_generator ? ' kft-tool-page' : '' ) ); ?>">
@@ -85,7 +167,7 @@ $show_article_hero_image = 225572 === (int) $post->ID && has_post_thumbnail( $po
             </div>
         </section>
     <?php else : ?>
-    <section class="kreativ-page-hero <?php echo $show_article_hero_image ? 'kreativ-single-hero' : 'kreativ-page-hero-compact'; ?>">
+    <section class="kreativ-page-hero <?php echo $article_hero_image ? 'kreativ-single-hero' : 'kreativ-page-hero-compact'; ?>">
         <div class="kreativ-page-hero-main">
             <div class="kreativ-page-eyebrow">
                 <i class="<?php echo esc_attr( $view['icon'] ); ?>" aria-hidden="true"></i>
@@ -107,10 +189,10 @@ $show_article_hero_image = 225572 === (int) $post->ID && has_post_thumbnail( $po
                 <?php endforeach; ?>
             </div>
         </div>
-        <?php if ( $show_article_hero_image ) : ?>
+        <?php if ( $article_hero_image ) : ?>
             <div class="kreativ-page-hero-side kreativ-single-hero-media">
                 <div class="kreativ-single-hero-image-frame">
-                    <?php echo get_the_post_thumbnail( $post, 'large', array( 'class' => 'kreativ-single-hero-image', 'loading' => 'eager', 'fetchpriority' => 'high' ) ); ?>
+                    <?php echo $article_hero_image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                 </div>
             </div>
         <?php endif; ?>
@@ -131,10 +213,17 @@ $show_article_hero_image = 225572 === (int) $post->ID && has_post_thumbnail( $po
 
         <article class="kreativ-post-content">
             <?php
-            if ( 'article' === $content_kind && function_exists( 'kreativ_ads_article_content' ) ) {
+            if ( 'article' === $content_kind ) {
                 ob_start();
                 the_content();
-                echo kreativ_ads_article_content( ob_get_clean(), $post ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                $article_content = ob_get_clean();
+                if ( $article_hero_image ) {
+                    $article_content = $remove_featured_image( $article_content );
+                }
+                if ( function_exists( 'kreativ_ads_article_content' ) ) {
+                    $article_content = kreativ_ads_article_content( $article_content, $post );
+                }
+                echo $article_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             } else {
                 the_content();
             }
