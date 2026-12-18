@@ -2,6 +2,11 @@
 require_once __DIR__ . '/pro-fancy-text.php';
 require_once __DIR__ . '/pro-pairing.php';
 require_once __DIR__ . '/pro-naming.php';
+
+add_filter( 'render_block_surecart/saved-items-dialog', static function ( $markup ) {
+    return is_page( array( 'checkout', 'checkout-2', 'welcome-to-kreativ-font-pro' ) ) ? '' : $markup;
+} );
+
 /** Fail closed unless a published SureMembers group has explicitly been selected. */
 function kreativ_pro_has_access() {
     if ( current_user_can( 'manage_options' ) ) { return true; }

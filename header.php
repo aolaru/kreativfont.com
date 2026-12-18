@@ -155,7 +155,7 @@
 </header>
 
 <?php
-$is_pro_purchase_page = is_page( array( 'checkout', 'checkout-2', 'customer-dashboard', 'pro-welcome' ) )
+$is_pro_purchase_page = is_page( array( 'checkout', 'checkout-2', 'customer-dashboard', 'pro-welcome', 'welcome-to-kreativ-font-pro' ) )
     || ( is_singular( 'sc_product' ) && 237073 === get_queried_object_id() );
 if ( ! $is_pro_purchase_page && ! kreativ_pro_front_route() && ! kreativ_pro_has_access() ) :
     $pro_art_path = '/assets/pro-landing/kreativ-pro-merry-and-bright.webp';

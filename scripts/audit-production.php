@@ -516,6 +516,30 @@ if ( '/checkout-2' === parse_url( $checkout_url, PHP_URL_PATH ) && '1' === ( $li
     kreativ_audit_fail( 'Pro: missing single-item checkout link' );
 }
 
+$welcome_path = '/welcome-to-kreativ-font-pro';
+$checkout_page = kreativ_audit_fetch( kreativ_audit_url( $base_url, '/checkout-2', $cache_token ) );
+$welcome_page = kreativ_audit_fetch( kreativ_audit_url( $base_url, $welcome_path, $cache_token ) );
+list( , $checkout_xpath ) = 200 === $checkout_page['status'] && '' !== $checkout_page['body'] ? kreativ_audit_document( $checkout_page['body'] ) : array( null, null );
+list( , $welcome_xpath ) = 200 === $welcome_page['status'] && '' !== $welcome_page['body'] ? kreativ_audit_document( $welcome_page['body'] ) : array( null, null );
+$checkout_form = $checkout_xpath ? $checkout_xpath->query( '//sc-checkout[@success-url]' )->item( 0 ) : null;
+$editable_line_items = $checkout_xpath ? $checkout_xpath->query( '//sc-checkout//sc-line-items[@editable or @removable]' ) : null;
+if ( 200 === $checkout_page['status'] && $checkout_form
+    && $welcome_path === rtrim( (string) parse_url( $checkout_form->getAttribute( 'success-url' ), PHP_URL_PATH ), '/' )
+    && 1 === $checkout_xpath->query( '//sc-checkout//sc-line-items' )->length
+    && 0 === $editable_line_items->length
+    && 0 === $checkout_xpath->query( '//*[@id="sc-saved-items-picker"]' )->length ) {
+    kreativ_audit_pass( 'Pro: checkout uses the welcome page and has fixed line items without the saved-items dialog' );
+} else {
+    kreativ_audit_fail( 'Pro: checkout confirmation destination or checkout controls differ from the expected flow' );
+}
+if ( 200 === $welcome_page['status'] && $welcome_xpath
+    && 1 === $welcome_xpath->query( '//sc-order-confirmation//sc-order-confirmation-details' )->length
+    && 1 === $welcome_xpath->query( '//main//a[@href="' . $base_url . '/pro/workspace/"]' )->length ) {
+    kreativ_audit_pass( 'Pro: welcome page renders native SureCart order details and a workspace link' );
+} else {
+    kreativ_audit_fail( 'Pro: welcome page is missing SureCart order details or the workspace link' );
+}
+
 $header_source = file_get_contents( __DIR__ . '/../header.php' );
 if ( str_contains( $header_source, 'kreativ-pro-announcement-team' ) ) {
     $home_response = $pages['Home']['response']['body'] ?? '';

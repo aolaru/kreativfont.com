@@ -259,6 +259,10 @@
     color: var(--kf-primary);
 }
 
+.kreativ-pro-welcome.kreativ-page-content a.btn-primary {
+    color: #fff;
+}
+
 .kreativ-collections-hub .kreativ-page-content {
     max-width: none;
     padding: 0;
