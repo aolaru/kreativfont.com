@@ -21,7 +21,12 @@ function esc_html($text) { return esc_attr($text); }
 function esc_url($text) { return esc_attr($text); }
 function wp_strip_all_tags($text) { return strip_tags($text); }
 function has_post_thumbnail(...$args) { return $GLOBALS['fancy_test_artwork']; }
+function get_post_thumbnail_id(...$args) { return has_post_thumbnail() ? 123 : 0; }
 function get_the_post_thumbnail(...$args) { return '<img src="artwork.jpg" alt="Tool artwork">'; }
+function wp_get_attachment_url($id) { return 'https://kreativfont.com/artwork.jpg'; }
+function wp_get_attachment_metadata($id) { return array(); }
+function wp_parse_url($url) { return parse_url($url); }
+function trailingslashit($path) { return rtrim($path, '/') . '/'; }
 function the_content() { echo '<div id="test-generator">Tool content</div>'; }
 function edit_post_link(...$args) {}
 function check($condition, $message) {
@@ -49,7 +54,9 @@ foreach (['tool', 'article', 'information'] as $kind) {
     $html = render(999, '[kreativ_font_translator]', $kind);
     check(!str_contains($html, 'kft-tool-page') && str_contains($html, 'kreativ-page-hero'), 'Keep unrelated page layouts');
     check(str_contains($html, 'Generic page summary') && substr_count($html, '<h1') === 1, 'Keep unrelated headings and summaries');
+    check(str_contains($html, 'kreativ-single-hero-media') === ('article' === $kind), 'Only articles use the generic featured-image hero');
 }
+check(str_contains(render(999, 'Article content', 'article', false), 'kreativ-page-hero-compact'), 'Articles without an assigned image keep the compact hero');
 $GLOBALS['fancy_test_has_excerpt'] = false;
 check(!str_contains(render(999, 'Article content', 'article'), 'Generic page summary'), 'Do not use a font-oriented fallback as an article summary');
 check(str_contains(render(999, 'Tool content', 'tool'), 'Generic page summary'), 'Keep tool summaries without an authored excerpt');
