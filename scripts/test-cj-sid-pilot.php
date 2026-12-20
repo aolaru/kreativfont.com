@@ -1,4 +1,5 @@
 <?php
+function home_url( $path ) { return 'https://kreativfont.com' . $path; }
 function wp_parse_url( $url ) { return parse_url( $url ); }
 function add_shortcode( ...$args ) {}
 function shortcode_atts( $defaults, $atts, $tag ) { return array_merge( $defaults, $atts ); }
@@ -37,4 +38,6 @@ $html = kreativ_font_cta_shortcode( array( 'url' => $destination, 'secondary_url
 check_pilot( false !== strpos( $html, 'sid=p94746f94746c' ), 'Commercial in-content CTA uses its placement SID' );
 $html = kreativ_font_cta_shortcode( array( 'type' => 'free', 'url' => $destination, 'secondary_url' => 'https://example.com' ) );
 check_pilot( false === strpos( $html, 'jdoqocy.com' ), 'Free CTA must not be rewritten' );
+$pro_html = kreativ_font_cta_shortcode( array( 'url' => home_url( '/pro/' ), 'secondary_url' => home_url( '/pro/library/' ) ) );
+check_pilot( false === strpos( $pro_html, 'sponsored' ) && false === strpos( $pro_html, 'jdoqocy.com' ), 'First-party Pro links are organic' );
 echo "PASS: CJ SID pilot allowlist, attribution, destination encoding and safe fallback\n";

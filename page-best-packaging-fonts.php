@@ -5,6 +5,7 @@ Template Name: Best Packaging Fonts
 
 kreativ_render_dynamic_font_collection_page(
     array(
+        'packaging_guide' => true,
         'eyebrow'        => 'Use-case collection',
         'eyebrow_icon'   => 'fa-solid fa-box-open',
         'title'          => 'Best Packaging Fonts',

@@ -506,10 +506,75 @@ function kreativ_filter_dynamic_collection_posts( $posts = array(), $config = ar
             continue;
         }
 
+        $mode = $config['free_mode'] ?? '';
+        if ( $mode && ( 'include' === $mode ) !== kreativ_post_has_category_slugs( $post, kreativ_get_free_fonts_category_slugs() ) ) {
+            continue;
+        }
+        if ( ! empty( $config['usage_rights'] ) && kreativ_get_font_usage_rights( $post ) !== $config['usage_rights'] ) {
+            continue;
+        }
         $filtered_posts[] = $post;
     }
 
     return $filtered_posts;
+}
+
+/**
+ * Keep the editorial order. Resolve only published, unprotected font posts,
+ * even when a plugin changes a query or the same family has two editions.
+ */
+function kreativ_collection_unique_posts( $posts, &$seen ) {
+    $result = array();
+    foreach ( $posts as $post ) {
+        if ( 'publish' !== $post->post_status || '' !== $post->post_password || ! kreativ_is_font_post( $post ) ) {
+            continue;
+        }
+        $url = get_permalink( $post );
+        $family = kreativ_original_post_key( $post );
+        $key = $family ? 'original-' . $family : 'title-' . sanitize_title( $post->post_title );
+        if ( ! $url || isset( $seen[ $url ] ) || isset( $seen[ $key ] ) ) {
+            continue;
+        }
+        $seen[ $url ] = $seen[ $key ] = true;
+        $result[] = $post;
+    }
+    return $result;
+}
+
+function kreativ_collection_posts( $config ) {
+    $seen = array();
+    if ( ! empty( $config['picks'] ) ) {
+        $ids = array_keys( $config['picks'] );
+        $posts = get_posts( array(
+            'post__in' => $ids, 'orderby' => 'post__in', 'posts_per_page' => count( $ids ),
+            'post_status' => 'publish', 'has_password' => false,
+        ) );
+        $posts = array_intersect_key( array_column( $posts, null, 'ID' ), $config['picks'] );
+        return array( kreativ_collection_unique_posts( $posts, $seen ), array() );
+    }
+
+    $free_picks_count   = max( 0, (int) $config['free_picks_count'] );
+    $show_free_picks    = ! empty( $config['free_picks_enabled'] ) && 'include' !== $config['free_mode'] && $free_picks_count > 0;
+    $main_query_config  = $config;
+    $free_picks_query   = null;
+
+    if ( $show_free_picks ) {
+        $main_query_config['free_mode']      = 'exclude';
+        $main_query_config['posts_per_page'] = max( 1, (int) $config['posts_per_page'] - $free_picks_count );
+
+        $free_query_config                   = $config;
+        $free_query_config['free_mode']      = 'include';
+        $free_query_config['posts_per_page'] = $free_picks_count;
+        $free_picks_query                    = new WP_Query( kreativ_get_dynamic_font_collection_query_args( $free_query_config ) );
+    }
+
+    $query = new WP_Query( kreativ_get_dynamic_font_collection_query_args( $main_query_config ) );
+    $main_posts       = kreativ_filter_dynamic_collection_posts( $query->posts, $main_query_config );
+    $free_picks_posts = $free_picks_query instanceof WP_Query ? kreativ_filter_dynamic_collection_posts( $free_picks_query->posts, $free_query_config ?? $config ) : array();
+    return array(
+        kreativ_collection_unique_posts( $main_posts, $seen ),
+        kreativ_collection_unique_posts( $free_picks_posts, $seen ),
+    );
 }
 
 function kreativ_render_dynamic_font_collection_page( $config = array() ) {
@@ -546,24 +611,7 @@ function kreativ_render_dynamic_font_collection_page( $config = array() ) {
     );
 
     $config = wp_parse_args( $config, $defaults );
-    $free_picks_count   = max( 0, (int) $config['free_picks_count'] );
-    $show_free_picks    = ! empty( $config['free_picks_enabled'] ) && 'include' !== $config['free_mode'] && $free_picks_count > 0;
-    $main_query_config  = $config;
-    $free_picks_query   = null;
-
-    if ( $show_free_picks ) {
-        $main_query_config['free_mode']      = 'exclude';
-        $main_query_config['posts_per_page'] = max( 1, (int) $config['posts_per_page'] - $free_picks_count );
-
-        $free_query_config                   = $config;
-        $free_query_config['free_mode']      = 'include';
-        $free_query_config['posts_per_page'] = $free_picks_count;
-        $free_picks_query                    = new WP_Query( kreativ_get_dynamic_font_collection_query_args( $free_query_config ) );
-    }
-
-    $query = new WP_Query( kreativ_get_dynamic_font_collection_query_args( $main_query_config ) );
-    $main_posts       = kreativ_filter_dynamic_collection_posts( $query->posts, $config );
-    $free_picks_posts = $free_picks_query instanceof WP_Query ? kreativ_filter_dynamic_collection_posts( $free_picks_query->posts, $free_query_config ?? $config ) : array();
+    list( $main_posts, $free_picks_posts ) = kreativ_collection_posts( $config );
     $meta_description = $config['summary'] ? $config['summary'] : $config['intro_copy'];
     $meta_description = wp_trim_words( wp_strip_all_tags( (string) $meta_description ), 30, '...' );
     $collection_items = array();
@@ -584,7 +632,7 @@ function kreativ_render_dynamic_font_collection_page( $config = array() ) {
         '@type'       => 'CollectionPage',
         'name'        => $config['title'],
         'description' => $meta_description,
-        'url'         => get_permalink() ? get_permalink() : home_url( add_query_arg( array(), $GLOBALS['wp']->request ?? '' ) ),
+        'url'         => kreativ_get_canonical_url(),
         'isPartOf'    => array(
             '@type' => 'WebSite',
             'name'  => 'Kreativ Font',
@@ -706,6 +754,9 @@ function kreativ_render_dynamic_font_collection_page( $config = array() ) {
                     <?php endif; ?>
 
                     <div class="kreativ-collection-actions">
+                        <?php if ( ! empty( $config['packaging_guide'] ) ) : ?>
+                            <a href="<?php echo esc_url( home_url( '/blog/best-fonts-for-luxury-packaging' ) ); ?>">Compare five fonts for luxury packaging</a>
+                        <?php endif; ?>
                         <a href="<?php echo esc_url( home_url( '/fonts' ) ); ?>">Browse all fonts</a>
                         <a href="<?php echo esc_url( home_url( '/collections' ) ); ?>">View all collections</a>
                     </div>
@@ -761,7 +812,7 @@ function kreativ_render_dynamic_font_collection_page( $config = array() ) {
                                 'post_id'         => $collection_post->ID,
                                 'badge_text'      => $config['badge_text'],
                                 'badge_slug'      => $config['badge_slug'],
-                                'context_note'    => $config['context_note'],
+                                'context_note'    => $config['picks'][ $collection_post->ID ] ?? $config['context_note'],
                                 'column_classes'  => 'col-md-4 col-lg-3 col-sm-6',
                                 'animation_class' => 'kreativ-card-animate',
                             )

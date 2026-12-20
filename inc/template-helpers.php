@@ -588,6 +588,11 @@ function kreativ_get_single_font_primary_action_data( $post = null ) {
         return array();
     }
 
+    $original = kreativ_public_original( $post );
+    if ( $original ) {
+        return kreativ_public_original_action( $original );
+    }
+
     $is_free = kreativ_post_has_category_slugs( $post, kreativ_get_free_fonts_category_slugs() );
 
     if ( $is_free ) {
@@ -707,15 +712,20 @@ function kreativ_get_single_font_facts( $post = null ) {
         );
     }
 
+    $family = kreativ_public_original( $post );
+    $license = kreativ_font_license_record( $post );
+    $listing = kreativ_post_has_category_slugs( $post, kreativ_get_free_fonts_category_slugs() ) ? 'Listed in Free Fonts' : 'Check price at source';
+    if ( $family ) {
+        $listing = 'Included in Kreativ Font Pro';
+        $facts[] = array( 'label' => 'Pro styles', 'value' => $family['styles'] );
+    }
+    $facts[] = array( 'label' => 'Listing', 'value' => $listing );
+    if ( $family && 'kreativ-geometric-sans' !== $family['slug'] ) {
+        $facts[] = array( 'label' => 'Pro edition', 'value' => 'Commercial use under the Pro license' );
+    }
     $facts[] = array(
-        'label' => 'Listing',
-        'value' => kreativ_post_has_category_slugs( $post, kreativ_get_free_fonts_category_slugs() ) ? 'Listed in Free Fonts' : 'Check price at source',
-    );
-    $rights = kreativ_get_font_usage_rights( $post );
-    $rights_options = kreativ_get_font_usage_rights_options();
-    $facts[] = array(
-        'label' => 'Usage rights',
-        'value' => $rights_options[ $rights ],
+        'label' => $family && 'kreativ-geometric-sans' !== $family['slug'] ? 'Earlier edition rights' : 'Usage rights',
+        'value' => $license['label'],
     );
 
     return $facts;

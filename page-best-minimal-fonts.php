@@ -30,21 +30,21 @@ kreativ_render_dynamic_font_collection_page(
             ),
             array(
                 'icon' => 'fa-solid fa-rotate',
-                'text' => 'Updated regularly',
+                'text' => 'Editor picks',
             ),
         ),
         'badge_text'     => 'Minimal',
         'badge_slug'     => 'fonts',
         'context_note'   => 'Minimal mood',
-        'posts_per_page' => 24,
-        'orderby'        => array(
-            'date' => 'DESC',
-        ),
-        'branch_filters' => array(
-            array(
-                'branch' => 'font_mood',
-                'slugs'  => array( 'minimal' ),
-            ),
+        'picks' => array(
+            237185 => 'Start with the round forms of Geometric Sans on sparse product labels.',
+            231006 => 'Check Inter on real navigation labels, prices and small interface controls.',
+            227041 => 'Try DM Sans for short product descriptions with generous margins.',
+            232281 => 'Give Josefin Sans room in a short, widely spaced headline.',
+            229320 => 'Use Raleway at display size where its distinctive letterforms stay visible.',
+            226278 => 'Build a simple hierarchy with two Poppins weights and one accent colour.',
+            236133 => 'Compare Barlow at small sizes on restrained packaging and instructions.',
+            234425 => 'Inter Tight helps a longer headline fit a narrow hero without adding decoration.',
         ),
     )
 );

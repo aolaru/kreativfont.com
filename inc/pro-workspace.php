@@ -325,14 +325,20 @@ function kreativ_pro_front_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'kreativ_pro_front_assets', 30 );
 
+function kreativ_pro_public_title() {
+    return 'Kreativ Font Pro | Original Fonts and Typography Tools for Commercial Projects';
+}
+
 function kreativ_pro_front_render() {
     $route = kreativ_pro_front_route();
     if ( ! $route ) {
         return;
     }
     nocache_headers();
-    header( 'X-Robots-Tag: noindex, nofollow', true );
     if ( 'landing' === $route ) {
+        // Only this public offer can appear in search. Keep private routes below fail-closed.
+        add_filter( 'pre_get_document_title', 'kreativ_pro_public_title' );
+        $GLOBALS['kreativ_meta_description_override'] = 'Explore original Kreativ Font families, compare free and Pro typography tools, and get lifetime access to fonts and design assets for commercial projects.';
         global $wp_query;
         $wp_query->is_404 = false;
         status_header( 200 );
@@ -341,6 +347,7 @@ function kreativ_pro_front_render() {
         get_footer();
         exit;
     }
+    header( 'X-Robots-Tag: noindex, nofollow', true );
     if ( ! is_user_logged_in() ) {
         $paths = array( 'overview' => '/pro/workspace/', 'geometric' => '/pro/geometric/', 'generator' => '/pro/generator/', 'geometric-generator' => '/pro/geometric-generator/', 'library' => '/pro/library/', 'fancy-text' => '/pro/fancy-text/', 'pairing' => '/pro/pairing/', 'naming' => '/pro/naming/' );
         wp_safe_redirect( wp_login_url( home_url( $paths[ $route ] ) ) );

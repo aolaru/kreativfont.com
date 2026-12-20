@@ -547,3 +547,25 @@ body.dark-mode .kpro-landing {
         gap: .75rem;
     }
 }
+
+.kpro-gallery {
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid currentColor;
+    border-radius: 1rem;
+}
+.kpro-gallery summary { cursor: pointer; font-weight: 700; }
+.kpro-gallery ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 1.5rem 1rem;
+    list-style: none;
+    margin: 1rem 0;
+    padding: 0;
+}
+.kpro-gallery li { min-width: 0; overflow-wrap: anywhere; }
+.kpro-gallery img { display: block; width: 100%; height: auto; margin-bottom: .5rem; border-radius: .6rem; }
+.kpro-gallery a { color: inherit; text-decoration: underline; text-underline-offset: .2em; font-weight: 700; }
+.kpro-gallery small { display: block; margin-top: .15rem; }
+
+.kpro-gallery #font-library, .kpro-landing #kpro-details-title { scroll-margin-top: 7rem; }

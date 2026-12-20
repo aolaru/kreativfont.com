@@ -66,21 +66,21 @@ kreativ_render_dynamic_font_collection_page(
             ),
             array(
                 'icon' => 'fa-solid fa-rotate',
-                'text' => 'Updated regularly',
+                'text' => 'Editor picks',
             ),
         ),
         'badge_text'     => 'Branding',
         'badge_slug'     => 'fonts',
         'context_note'   => 'Branding use case',
-        'posts_per_page' => 24,
-        'orderby'        => array(
-            'date' => 'DESC',
-        ),
-        'branch_filters' => array(
-            array(
-                'branch' => 'font_use_case',
-                'slugs'  => array( 'branding' ),
-            ),
+        'picks' => array(
+            231088 => 'IBM Plex Sans can carry product copy and navigation alongside a distinctive brand mark.',
+            237185 => 'Use Kreativ Geometric Sans for a consistent rhythm across packaging and signage.',
+            221692 => 'Try The Silver Editorial for the campaign headline and a quiet sans for supporting copy.',
+            226306 => 'Compare Montserrat weights across storefront signs, headings and short captions.',
+            234272 => 'Work Sans is a practical starting point for a brand with long digital guidelines.',
+            232213 => 'Use Nunito Sans to soften interface labels and customer communications.',
+            231307 => 'Sora pairs geometric headings with a digital product identity.',
+            229450 => 'Bitter adds sturdy serifs to an editorial brand with a lot of reading.',
         ),
     )
 );

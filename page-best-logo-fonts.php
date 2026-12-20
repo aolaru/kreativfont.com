@@ -66,21 +66,21 @@ kreativ_render_dynamic_font_collection_page(
             ),
             array(
                 'icon' => 'fa-solid fa-rotate',
-                'text' => 'Updated regularly',
+                'text' => 'Editor picks',
             ),
         ),
         'badge_text'     => 'Logo',
         'badge_slug'     => 'fonts',
         'context_note'   => 'Logo use case',
-        'posts_per_page' => 24,
-        'orderby'        => array(
-            'date' => 'DESC',
-        ),
-        'branch_filters' => array(
-            array(
-                'branch' => 'font_use_case',
-                'slugs'  => array( 'logo' ),
-            ),
+        'picks' => array(
+            221700 => 'TAN Tangkiwood gives a short, retro wordmark a bold silhouette. Check the gaps between rounded letters.',
+            220153 => 'TAN Waverly suits a decorative perfume name. Keep the supporting line simple.',
+            237185 => 'Try Geometric Sans for a minimal wordmark with repeated round letters.',
+            222428 => 'Test Collidge ligatures on the exact name before choosing a custom-looking lockup.',
+            232944 => 'Use Space Grotesk for a technical identity and compare the distinctive lowercase forms.',
+            234609 => 'Cinzel brings inscription-style capitals to a formal mark. Test wider spacing.',
+            226246 => 'Compare Montserrat Alternates with a plain sans to find a memorable initial.',
+            234138 => 'Quicksand adds rounded terminals to a friendly lowercase logo.',
         ),
     )
 );

@@ -138,6 +138,10 @@ function kreativ_get_meta_description() {
     $singular_post = is_singular() ? get_post( get_queried_object_id() ) : null;
 
     if ( $singular_post instanceof WP_Post ) {
+        $font_summary = kreativ_public_font_summary( $singular_post );
+        if ( $font_summary ) {
+            return $font_summary;
+        }
         $fallback_description = kreativ_get_singular_meta_description_fallback( $singular_post );
 
         if ( '' !== $fallback_description ) {
@@ -207,6 +211,10 @@ function kreativ_get_meta_description() {
 }
 
 function kreativ_get_canonical_url() {
+    if ( 'landing' === kreativ_pro_front_route() ) {
+        return home_url( '/pro/' );
+    }
+
     if ( ! empty( $GLOBALS['kreativ_virtual_collection_url'] ) ) {
         return $GLOBALS['kreativ_virtual_collection_url'];
     }
@@ -294,7 +302,7 @@ function kreativ_filter_wp_robots( $robots ) {
     // invite them to compete with primary font, collection, or taxonomy pages.
     $noindex_archive = is_tag() || is_date() || ( is_archive() && is_paged() );
 
-    if ( is_search() || is_404() || kreativ_is_legacy_template() || $noindex_archive || kreativ_request_has_query_parameters() ) {
+    if ( kreativ_is_transaction_path( $GLOBALS['wp']->request ?? '' ) || is_search() || is_404() || kreativ_is_legacy_template() || $noindex_archive || kreativ_request_has_query_parameters() ) {
         unset( $robots['index'], $robots['nofollow'] );
         $robots['noindex'] = true;
         $robots['follow']  = true;
@@ -332,7 +340,7 @@ function kreativ_get_document_meta() {
         'title'       => wp_get_document_title(),
         'description' => kreativ_get_meta_description(),
         'canonical'   => kreativ_get_canonical_url(),
-        'url'         => kreativ_get_current_url(),
+        'url'         => 'landing' === kreativ_pro_front_route() ? home_url( '/pro/' ) : kreativ_get_current_url(),
         'image'       => kreativ_get_open_graph_image(),
     );
 }
@@ -371,3 +379,51 @@ function kreativ_get_document_schemas() {
 
     return $schemas;
 }
+
+/** Utility routes have no useful standalone search result. Authentication stays separate. */
+function kreativ_is_transaction_path( $path ) {
+    $root = explode( '/', trim( $path, '/' ) )[0];
+    return in_array( $root, array(
+        'member', 'members', 'membership-login', 'membership-registration', 'logout',
+        'portal-login', 'portal-register', 'checkout', 'checkout-2', 'purchase-confirmation',
+        'customer-dashboard', 'dashboard', 'saved-items', 'thank-you', 'welcome-to-kreativ-font-pro',
+    ), true );
+}
+
+// XML Sitemap Generator for Google. Only change the current build, never its stored options.
+function kreativ_sitemap_settings( $generator ) {
+    $generator->set_option( 'in_arch', false );
+}
+add_action( 'sm_build_index', 'kreativ_sitemap_settings', 1 );
+
+function kreativ_sitemap_excluded_posts( $ids ) {
+    static $excluded = null;
+    if ( null === $excluded ) {
+        $excluded = array();
+        foreach ( get_pages( array( 'hierarchical' => false ) ) as $page ) {
+            $path = get_page_uri( $page );
+            // Graphics and Photos already have the same canonical URLs in the category map.
+            if ( kreativ_is_transaction_path( $path ) || in_array( $path, array( 'graphics', 'photos' ), true ) ) {
+                $excluded[] = $page->ID;
+            }
+        }
+    }
+    return array_unique( array_merge( (array) $ids, $excluded ) );
+}
+add_filter( 'sm_exclude_from_sitemap_by_post_ids', 'kreativ_sitemap_excluded_posts' );
+
+function kreativ_sitemap_public_routes( $generator, $type ) {
+    if ( 'misc' !== $type ) {
+        return;
+    }
+    $generator->add_url( home_url( '/pro/' ) );
+    foreach ( kreativ_get_font_collection_links() as $collection ) {
+        $slug = $collection['slug'];
+        // Published WordPress pages are already in the page map. Add only virtual routes.
+        $page = get_page_by_path( 'collections/' . $slug, OBJECT, array( 'page' ) );
+        if ( ! $page && is_file( get_template_directory() . '/page-' . $slug . '.php' ) ) {
+            $generator->add_url( $collection['url'] );
+        }
+    }
+}
+add_action( 'sm_build_content', 'kreativ_sitemap_public_routes', 20, 2 );

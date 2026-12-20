@@ -51,6 +51,7 @@ function kreativ_font_cta_shortcode( $atts = array(), $content = null, $shortcod
 
     $secondary_url   = esc_url_raw( $atts['secondary_url'] );
     $secondary_label = sanitize_text_field( $atts['secondary_label'] );
+    $pro_offer       = rtrim( $url, '/' ) === home_url( '/pro' );
     $primary_rel     = $is_free ? 'nofollow noopener' : 'nofollow sponsored noopener';
 
     if ( '' === $secondary_url && ! $is_free ) {
@@ -75,7 +76,7 @@ function kreativ_font_cta_shortcode( $atts = array(), $content = null, $shortcod
         </div>
 
         <div class="kreativ-font-cta-actions">
-            <a href="<?php echo esc_url( $url ); ?>" class="kreativ-font-cta-button" target="_blank" rel="<?php echo esc_attr( $primary_rel ); ?>">
+            <a href="<?php echo esc_url( $url ); ?>" class="kreativ-font-cta-button"<?php if ( ! $pro_offer ) : ?> target="_blank" rel="<?php echo esc_attr( $primary_rel ); ?>"<?php endif; ?>>
                 <?php echo esc_html( $label ); ?>
                 <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
             </a>

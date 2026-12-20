@@ -5,6 +5,7 @@ Template Name: Best Luxury Fonts
 
 kreativ_render_dynamic_font_collection_page(
     array(
+        'packaging_guide' => true,
         'eyebrow'        => 'Mood collection',
         'eyebrow_icon'   => 'fa-solid fa-gem',
         'title'          => 'Best Luxury Fonts',

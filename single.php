@@ -15,7 +15,10 @@ if ( 'font' !== $content_kind ) {
     continue;
 }
 
-$page_summary = kreativ_get_content_summary( get_post(), 24, false );
+$original = kreativ_public_original( get_post() );
+$historical = $original && 'kreativ-geometric-sans' !== $original['slug'];
+$license = kreativ_font_license_record( get_post() );
+$page_summary = kreativ_public_font_summary( get_post() ) ?: kreativ_get_content_summary( get_post(), 24, false );
 $font_credits = kreativ_get_font_credit_data( get_post() );
 $primary_cat  = kreativ_get_single_font_eyebrow( get_post() );
 $hero_image_data = has_post_thumbnail() ? wp_get_attachment_image_src( get_post_thumbnail_id( get_the_ID() ), 'large' ) : false;
@@ -31,6 +34,9 @@ $residual_tags   = kreativ_get_single_residual_tags( get_post() );
 $breadcrumb_items = kreativ_get_single_breadcrumb_items( get_post() );
 $primary_taxonomy_groups = array_intersect_key( $taxonomy_groups, array_flip( array( 'font_style', 'designer', 'foundry' ) ) );
 $secondary_taxonomy_groups = array_diff_key( $taxonomy_groups, $primary_taxonomy_groups );
+if ( 'Google Fonts' === $font_credits['foundry'] && isset( $primary_taxonomy_groups['foundry'] ) ) {
+    $primary_taxonomy_groups['foundry']['label'] = 'Source';
+}
 $related_collections = kreativ_get_single_related_font_collections( get_post(), 4 );
 $primary_action      = kreativ_get_single_font_primary_action_data( get_post() );
 $font_facts          = kreativ_get_single_font_facts( get_post() );
@@ -61,7 +67,7 @@ if ( $page_summary && preg_match( '/view\\s*&?\\s*purchase|important notice/i', 
                     <span class="kreativ-page-badge"><i class="fa-solid fa-pen-nib"></i> <?php echo esc_html( 'Designer: ' . $font_credits['designer'] ); ?></span>
                 <?php endif; ?>
                 <?php if ( ! empty( $font_credits['foundry'] ) ) : ?>
-                    <span class="kreativ-page-badge"><i class="fa-solid fa-building"></i> <?php echo esc_html( 'Foundry: ' . $font_credits['foundry'] ); ?></span>
+                    <span class="kreativ-page-badge"><i class="fa-solid fa-building"></i> <?php echo esc_html( ( 'Google Fonts' === $font_credits['foundry'] ? 'Source: ' : 'Foundry: ' ) . $font_credits['foundry'] ); ?></span>
                 <?php endif; ?>
                 <?php if ( empty( $font_credits['designer'] ) && empty( $font_credits['foundry'] ) ) : ?>
                     <span class="kreativ-page-badge"><i class="fa-solid fa-calendar"></i> <?php echo esc_html( get_the_date( 'F j, Y' ) ); ?></span>
@@ -105,7 +111,7 @@ if ( $page_summary && preg_match( '/view\\s*&?\\s*purchase|important notice/i', 
 
                 <div class="kreativ-single-quick-actions">
                     <?php if ( ! empty( $primary_action['primary_url'] ) ) : ?>
-                        <a href="<?php echo esc_url( $primary_action['primary_url'] ); ?>" class="kreativ-font-cta-button" target="_blank" rel="<?php echo esc_attr( $primary_action['primary_rel'] ); ?>">
+                        <a href="<?php echo esc_url( $primary_action['primary_url'] ); ?>" class="kreativ-font-cta-button"<?php if ( ! $original ) : ?> target="_blank" rel="<?php echo esc_attr( $primary_action['primary_rel'] ); ?>"<?php endif; ?>>
                             <?php echo esc_html( $primary_action['primary_label'] ); ?>
                             <i class="<?php echo esc_attr( $primary_action['primary_icon'] ); ?>" aria-hidden="true"></i>
                         </a>
@@ -147,10 +153,11 @@ if ( $page_summary && preg_match( '/view\\s*&?\\s*purchase|important notice/i', 
                     </dl>
                 <?php endif; ?>
 
-                <?php $license_source = esc_url( get_post_meta( get_the_ID(), '_kreativ_font_license_source', true ), array( 'http', 'https' ) ); ?>
-                <?php if ( $license_source && 'unknown' !== kreativ_get_font_usage_rights( get_post() ) ) : ?>
-                    <?php $license_checked = get_post_meta( get_the_ID(), '_kreativ_font_license_checked', true ); ?>
-                    <p>Usage rights depend on the exact license and intended use. <a href="<?php echo $license_source; ?>" rel="nofollow noopener">Review the license source</a><?php echo $license_checked ? esc_html( ' (checked ' . $license_checked . ')' ) : ''; ?>.</p>
+                <?php if ( $original ) : ?>
+                    <p><a href="<?php echo esc_url( home_url( '/pro/' ) . '#kpro-details-title' ); ?>">Review the Pro license</a> for the current edition. Each earlier download keeps its own terms.</p>
+                <?php endif; ?>
+                <?php if ( $license['source'] && ( ! $original || $historical ) ) : ?>
+                    <p><a href="<?php echo esc_url( $license['source'] ); ?>" rel="nofollow noopener"><?php echo $license['package'] === $license['source'] ? 'Read the included OFL.txt' : 'Review the license source'; ?></a><?php echo $license['checked'] ? esc_html( ' (checked ' . $license['checked'] . ')' ) : ''; ?>.</p>
                 <?php endif; ?>
 
                 <div class="kreativ-research-board" data-kreativ-research-board data-pairing-url="<?php echo esc_url( $pairing_tool_url ); ?>">
@@ -165,9 +172,20 @@ if ( $page_summary && preg_match( '/view\\s*&?\\s*purchase|important notice/i', 
             </section>
         <?php endif; ?>
 
+        <?php if ( $historical ) : ?>
+            <section class="kreativ-post-content">
+                <h2><?php echo esc_html( $original['name'] ); ?> specimen</h2>
+                <img src="<?php echo esc_url( get_theme_file_uri( '/assets/pro-library/' . $original['slug'] . '.webp' ) ); ?>" width="960" height="540" alt="<?php echo esc_attr( $original['name'] . ' Pro edition lettering sample' ); ?>" loading="lazy">
+                <p><a href="<?php echo esc_url( home_url( '/pro/' ) . '#font-library' ); ?>">Compare all Pro fonts and styles</a></p>
+            </section>
+            <details class="kreativ-post-content">
+                <summary>Earlier release notes and original download links</summary>
+                <p>These archived details may include past prices and membership offers. If you obtained an earlier edition, use the terms supplied with that download.</p>
+        <?php endif; ?>
         <article class="kreativ-post-content">
             <?php ob_start(); the_content(); $font_content = ob_get_clean(); echo $font_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
         </article>
+        <?php if ( $historical ) : ?></details><?php endif; ?>
 
         <?php echo function_exists( 'kreativ_ads_markup' ) ? kreativ_ads_markup( get_post(), 80, $font_content ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 

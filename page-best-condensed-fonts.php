@@ -30,21 +30,21 @@ kreativ_render_dynamic_font_collection_page(
             ),
             array(
                 'icon' => 'fa-solid fa-rotate',
-                'text' => 'Updated regularly',
+                'text' => 'Editor picks',
             ),
         ),
         'badge_text'     => 'Condensed',
         'badge_slug'     => 'fonts',
         'context_note'   => 'Condensed style',
-        'posts_per_page' => 24,
-        'orderby'        => array(
-            'date' => 'DESC',
-        ),
-        'branch_filters' => array(
-            array(
-                'branch' => 'font_style',
-                'slugs'  => array( 'condensed', 'narrow', 'compressed', 'narrow-type' ),
-            ),
+        'picks' => array(
+            226388 => 'Set a short poster headline in the tall capitals of Bebas Neue.',
+            231607 => 'Try Barlow Condensed for event titles and tightly stacked schedules.',
+            226550 => 'Use League Gothic for a narrow masthead with strong vertical strokes.',
+            226574 => 'Check Archivo Narrow on small labels before reducing the type size.',
+            230889 => 'Roboto Condensed works well for compact interface labels and captions.',
+            231272 => 'Test IBM Plex Sans Condensed with mixed letters and numbers in data tables.',
+            232810 => 'Try Oswald on upright signs where the available line width is fixed.',
+            232399 => 'Reserve Anton for a few emphatic words on a poster or cover.',
         ),
     )
 );

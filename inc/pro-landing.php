@@ -7,9 +7,9 @@ $has_pro = kreativ_pro_has_access();
 $design_packs = array_filter( kreativ_pro_design_packs(), 'kreativ_pro_design_pack_ready' );
 $design_pack_count = count( $design_packs );
 // Count the families actually listed in the library, including the featured Andrei Pro.
-$geometric_family = kreativ_original_family( 'kreativ-geometric-sans' );
-$geometric_ready = $geometric_family && is_array( get_option( kreativ_original_key( 'kreativ-geometric-sans' ), false ) );
-$pro_font_family_count = 1 + count( kreativ_original_catalog() ) - (int) ( $geometric_family && ! $geometric_ready );
+$public_families = kreativ_public_pro_families();
+$geometric_ready = isset( $public_families['kreativ-geometric-sans'] );
+$pro_font_family_count = count( $public_families );
 $holiday_cover = 'kreativ-pro-holiday-greetings.webp';
 $holiday_cover_attachment = 237207;
 $has_holiday_cover = is_file( get_theme_file_path( '/assets/pro-landing/' . $holiday_cover ) ) || wp_get_attachment_url( $holiday_cover_attachment );
@@ -134,6 +134,7 @@ $example_image = static function ( $filename, $attachment_id, $alt, $featured = 
                 </div>
             </article>
         </div>
+        <?php kreativ_pro_family_gallery( $public_families ); ?>
     </section>
 
     <section class="kpro-landing-section" id="compare" aria-labelledby="kpro-compare-title">

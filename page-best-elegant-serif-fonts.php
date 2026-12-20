@@ -30,25 +30,21 @@ kreativ_render_dynamic_font_collection_page(
             ),
             array(
                 'icon' => 'fa-solid fa-rotate',
-                'text' => 'Updated regularly',
+                'text' => 'Editor picks',
             ),
         ),
         'badge_text'     => 'Serif',
         'badge_slug'     => 'fonts',
         'context_note'   => 'Elegant serif',
-        'posts_per_page' => 24,
-        'orderby'        => array(
-            'date' => 'DESC',
-        ),
-        'branch_filters' => array(
-            array(
-                'branch' => 'font_style',
-                'slugs'  => array( 'serif' ),
-            ),
-            array(
-                'branch' => 'font_mood',
-                'slugs'  => array( 'elegant' ),
-            ),
+        'picks' => array(
+            221692 => 'Use The Silver Editorial on a skincare label and proof its fine strokes at print size.',
+            230788 => 'Try Cormorant Garamond in invitations with a mix of capitals and lowercase.',
+            237125 => 'Give DM Serif Display a large headline and a quieter companion for the text.',
+            228714 => 'Choose Libre Baskerville when the design also needs longer passages.',
+            237410 => 'Test Literata on an editorial spread with both headings and running text.',
+            231628 => 'Bodoni Moda SC adds strong contrast to a short small-caps label.',
+            231036 => 'Try Playfair Display SC for a formal heading above a simple subtitle.',
+            234573 => 'Abril Fatface gives a fashion masthead substantial weight and curved details.',
         ),
     )
 );
