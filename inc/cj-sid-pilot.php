@@ -5,6 +5,8 @@ function kreativ_cj_50_product_destinations() {
         4 => array( 'www.myfonts.com', '/fonts/reserves/sorren' ),
         28 => array( 'www.myfonts.com', '/fonts/harald-geisler/conspired-lovers' ),
         43 => array( 'www.myfonts.com', '/fonts/latinotype/andes-condensed' ),
+        51 => array( 'www.myfonts.com', '/collections/pluto-sans-font-hvd-fonts' ),
+        60 => array( 'www.myfonts.com', '/collections/samo-sans-pro-font-carnoky-type' ),
         66 => array( 'www.myfonts.com', '/collections/clio-font-letype' ),
         71 => array( 'www.myfonts.com', '/collections/clio-xs-font-letype' ),
         76 => array( 'www.myfonts.com', '/collections/clio-condensed-font-letype' ),
@@ -20,6 +22,7 @@ function kreativ_cj_50_product_destinations() {
         169 => array( 'www.myfonts.com', '/collections/york-handwriting-font-thinkdust' ),
         179 => array( 'www.myfonts.com', '/collections/lhf-billhead-1890-font-letterhead-fonts' ),
         185 => array( 'www.myfonts.com', '/collections/wide-display-font-gaslight' ),
+        198 => array( 'www.myfonts.com', '/collections/diamonds-font-hvd-fonts' ),
         212 => array( 'www.myfonts.com', '/collections/enamel-font-reserves' ),
         217 => array( 'www.myfonts.com', '/collections/desoto-font-stephen-rapp' ),
         226 => array( 'www.myfonts.com', '/fonts/durotype/simplo-soft' ),
@@ -82,6 +85,45 @@ function kreativ_cj_50_content_links( $content ) {
     return $html->get_updated_html();
 }
 add_filter( 'the_content', 'kreativ_cj_50_content_links', 30 );
+
+/** Additional verified sources for reviewed pages without an existing product CTA. */
+function kreativ_cj_remaining_sources( $content ) {
+    if ( ! is_string( $content ) || ! is_singular( 'post' ) || ! is_main_query() || ! in_the_loop() ) {
+        return $content;
+    }
+    $id = (int) get_queried_object_id();
+    if ( (int) get_the_ID() !== $id ) {
+        return $content;
+    }
+    $sources = array(
+        51  => array( 'https://www.myfonts.com/collections/pluto-sans-font-hvd-fonts', 'View Pluto Sans at MyFonts', true ),
+        60  => array( 'https://www.myfonts.com/collections/samo-sans-pro-font-carnoky-type', 'View Samo Sans Pro at MyFonts', true ),
+        115 => array( 'https://www.fontbros.com/font-family/valuco', 'View Valuco at Font Bros', false ),
+        160 => array( 'https://www.fontspring.com/fonts/liebefonts/liebeklara', 'View LiebeKlara at Fontspring', false ),
+        174 => array( 'https://pintassilgoprints.com/fonts/card-o-mat/', 'View Card-O-Mat at PintassilgoPrints', false ),
+        198 => array( 'https://www.myfonts.com/collections/diamonds-font-hvd-fonts', 'View Diamonds at MyFonts', true ),
+        221 => array( 'https://scannerlicker.net/about/', 'Learn about the designer', false ),
+    );
+    if ( ! isset( $sources[ $id ] ) ) {
+        return $content;
+    }
+    if ( 174 === $id ) {
+        $content = str_replace(
+            'We have not verified a current authorized seller; contact PintassilgoPrints about availability and licensing.',
+            'PintassilgoPrints lists the family directly; check its current licensing terms before purchasing.',
+            $content
+        );
+    }
+    list( $url, $label, $affiliate ) = $sources[ $id ];
+    if ( $affiliate ) {
+        $url = kreativ_cj_50_url( $url, $id, 'c' );
+    }
+    $note = 221 === $id ? '<p>We have not verified a current purchase source for this exact font.</p>' : '';
+    return $content . '<section class="kreativ-font-source"><h2>Find the font</h2>' . $note
+        . '<p><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer' . ( $affiliate ? ' sponsored' : '' ) . '">'
+        . esc_html( $label ) . '</a></p></section>';
+}
+add_filter( 'the_content', 'kreativ_cj_remaining_sources', 40 );
 
 /** Existing three-page Creative Market SID pilot and the 50-page extension. */
 function kreativ_cj_pilot_url( $url, $post_id, $placement ) {

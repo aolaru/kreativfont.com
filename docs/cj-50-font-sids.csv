@@ -2,9 +2,9 @@ page_id,page_url,sid_content,sid_quick,implementation
 4,https://kreativfont.com/fonts/sorren-bold-condensed-sans-serif-review,p4f4c,p4f4q,Exact eligible product URL
 28,https://kreativfont.com/fonts/conspired-lovers,p28f28c,p28f28q,Exact eligible product URL
 43,https://kreativfont.com/fonts/andes-condensed-latino-typeface-review,p43f43c,p43f43q,Exact eligible product URL
-51,https://kreativfont.com/fonts/pluto-sans,,,No eligible product URL found; unchanged
+51,https://kreativfont.com/fonts/pluto-sans,p51f51c,,Added exact MyFonts product CTA
 55,https://kreativfont.com/fonts/kohinoor-latin,,,No eligible product URL found; unchanged
-60,https://kreativfont.com/fonts/samo-sans-pro,,,No eligible product URL found; unchanged
+60,https://kreativfont.com/fonts/samo-sans-pro,p60f60c,,Added exact MyFonts product CTA
 66,https://kreativfont.com/fonts/clio,p66f66c,p66f66q,Exact eligible product URL
 71,https://kreativfont.com/fonts/clio-xs,p71f71c,p71f71q,Exact eligible product URL
 76,https://kreativfont.com/fonts/clio-condensed,p76f76c,p76f76q,Exact eligible product URL
@@ -26,7 +26,7 @@ page_id,page_url,sid_content,sid_quick,implementation
 179,https://kreativfont.com/fonts/lhf-billhead,p179f179c,p179f179q,Exact eligible product URL
 185,https://kreativfont.com/fonts/wide-display,p185f185c,p185f185q,Exact eligible product URL
 190,https://kreativfont.com/fonts/cocobella,,,No eligible product URL found; unchanged
-198,https://kreativfont.com/fonts/diamonds,,,No eligible product URL found; unchanged
+198,https://kreativfont.com/fonts/diamonds,p198f198c,,Added exact MyFonts product CTA
 203,https://kreativfont.com/fonts/san-rafael,,,No eligible product URL found; unchanged
 207,https://kreativfont.com/fonts/clio-icons,,,No eligible product URL found; unchanged
 212,https://kreativfont.com/fonts/enamel,p212f212c,p212f212q,Exact eligible product URL

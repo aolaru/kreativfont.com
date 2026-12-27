@@ -5,6 +5,7 @@ if ( ! $core || ! is_file( $core . '/wp-includes/html-api/class-wp-html-tag-proc
     fwrite( STDERR, "Set WP_CORE_DIR to an unpacked WordPress directory.\n" ); exit( 2 );
 }
 $dir = $core . '/wp-includes';
+if ( is_file( $dir . '/utf8.php' ) ) { require_once $dir . '/utf8.php'; }
 foreach ( array( 'span', 'attribute-token', 'text-replacement', 'token', 'tag-processor', 'decoder' ) as $file ) {
     $path = $dir . '/html-api/class-wp-html-' . $file . '.php';
     if ( is_file( $path ) ) { require_once $path; }

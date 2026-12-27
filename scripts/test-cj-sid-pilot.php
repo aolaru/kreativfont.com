@@ -11,7 +11,10 @@ function esc_url( $value ) { return htmlspecialchars( $value, ENT_QUOTES ); }
 function esc_attr( $value ) { return htmlspecialchars( $value, ENT_QUOTES ); }
 function esc_html( $value ) { return htmlspecialchars( $value, ENT_QUOTES ); }
 function is_singular( $type ) { return 'post' === $type; }
-function get_queried_object_id() { return 94746; }
+function get_queried_object_id() { return $GLOBALS['test_post_id'] ?? 94746; }
+function get_the_ID() { return $GLOBALS['test_post_id'] ?? 94746; }
+function is_main_query() { return $GLOBALS['test_main_query'] ?? true; }
+function in_the_loop() { return true; }
 require dirname( __DIR__ ) . '/inc/cj-sid-pilot.php';
 require dirname( __DIR__ ) . '/inc/shortcodes.php';
 
@@ -42,7 +45,7 @@ check_pilot( false === strpos( $html, 'jdoqocy.com' ), 'Free CTA must not be rew
 $pro_html = kreativ_font_cta_shortcode( array( 'url' => home_url( '/pro/' ), 'secondary_url' => home_url( '/pro/library/' ) ) );
 check_pilot( false === strpos( $pro_html, 'sponsored' ) && false === strpos( $pro_html, 'jdoqocy.com' ), 'First-party Pro links are organic' );
 $all = kreativ_cj_50_product_destinations();
-check_pilot( 36 === count( $all ), 'Expected reviewed merchant destinations' );
+check_pilot( 39 === count( $all ), 'Expected reviewed merchant destinations' );
 foreach ( $all as $id => $target ) {
     list( $host, $path ) = $target;
     $url = 'https://' . $host . $path . '?a=one%26two&x=3#specimen';
@@ -61,4 +64,21 @@ foreach ( $all as $id => $target ) {
 }
 check_pilot( 'https://www.myfonts.com/fonts/reserves/sorren/' === kreativ_cj_50_url( 'https://www.myfonts.com/fonts/reserves/sorren/', 43, 'c' ), 'Do not misattribute another font' );
 check_pilot( 'https://www.myfonts.com/person/Mike_Jarboe/' === kreativ_cj_50_url( 'https://www.myfonts.com/person/Mike_Jarboe/', 4, 'c' ), 'Designer links remain unchanged' );
+foreach ( array( 51, 60, 198 ) as $id ) {
+    $GLOBALS['test_post_id'] = $id;
+    $html = kreativ_cj_remaining_sources( '<p>Original content</p>' );
+    check_pilot( false !== strpos( $html, 'sid=p' . $id . 'f' . $id . 'c' ), 'New product source carries the correct SID' );
+    check_pilot( false !== strpos( $html, 'sponsored' ), 'Affiliate link is marked sponsored' );
+}
+foreach ( array( 115, 160, 174, 221 ) as $id ) {
+    $GLOBALS['test_post_id'] = $id;
+    $html = kreativ_cj_remaining_sources( '<p>Original content</p>' );
+    check_pilot( false === strpos( $html, 'jdoqocy.com' ), 'Unverified partners must not be presented as CJ links' );
+}
+$GLOBALS['test_post_id'] = 174;
+$old = 'We have not verified a current authorized seller; contact PintassilgoPrints about availability and licensing.';
+check_pilot( false === strpos( kreativ_cj_remaining_sources( $old ), $old ), 'Replace obsolete Card-O-Mat availability text' );
+$GLOBALS['test_post_id'] = 51;
+$GLOBALS['test_main_query'] = false;
+check_pilot( 'unchanged' === kreativ_cj_remaining_sources( 'unchanged' ), 'Secondary query content must not change' );
 echo "PASS: CJ SID pilot allowlist, attribution, destination encoding and safe fallback\n";
