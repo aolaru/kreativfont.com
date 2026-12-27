@@ -2,6 +2,7 @@
 function home_url( $path ) { return 'https://kreativfont.com' . $path; }
 function wp_parse_url( $url ) { return parse_url( $url ); }
 function add_shortcode( ...$args ) {}
+function add_filter( ...$args ) {}
 function shortcode_atts( $defaults, $atts, $tag ) { return array_merge( $defaults, $atts ); }
 function sanitize_key( $value ) { return strtolower( $value ); }
 function sanitize_text_field( $value ) { return $value; }
@@ -40,4 +41,24 @@ $html = kreativ_font_cta_shortcode( array( 'type' => 'free', 'url' => $destinati
 check_pilot( false === strpos( $html, 'jdoqocy.com' ), 'Free CTA must not be rewritten' );
 $pro_html = kreativ_font_cta_shortcode( array( 'url' => home_url( '/pro/' ), 'secondary_url' => home_url( '/pro/library/' ) ) );
 check_pilot( false === strpos( $pro_html, 'sponsored' ) && false === strpos( $pro_html, 'jdoqocy.com' ), 'First-party Pro links are organic' );
+$all = kreativ_cj_50_product_destinations();
+check_pilot( 36 === count( $all ), 'Expected reviewed merchant destinations' );
+foreach ( $all as $id => $target ) {
+    list( $host, $path ) = $target;
+    $url = 'https://' . $host . $path . '?a=one%26two&x=3#specimen';
+    foreach ( array( 'q', 'c' ) as $placement ) {
+        $parts = parse_url( kreativ_cj_pilot_url( $url, $id, $placement ) );
+        parse_str( $parts['query'], $query );
+        check_pilot( $url === $query['url'], 'Exact merchant destination must survive' );
+        check_pilot( 'p' . $id . 'f' . $id . $placement === $query['sid'], 'Correct page and placement SID' );
+        check_pilot( '/click-100743026-' . ( 'www.myfonts.com' === $host ? '15735335' : '15736042' ) === $parts['path'], 'Correct merchant link' );
+    }
+    foreach ( array( 'https://' . $host . $path . '/suffix', str_replace( 'https://', 'http://', $url ), 'https://' . $host . '.evil.invalid' . $path ) as $bad ) {
+        check_pilot( $bad === kreativ_cj_50_url( $bad, $id, 'c' ), 'Non-matching or unsafe URL unchanged' );
+    }
+    $already = kreativ_cj_50_url( $url, $id, 'c' );
+    check_pilot( $already === kreativ_cj_50_url( $already, $id, 'c' ), 'Never double-wrap' );
+}
+check_pilot( 'https://www.myfonts.com/fonts/reserves/sorren/' === kreativ_cj_50_url( 'https://www.myfonts.com/fonts/reserves/sorren/', 43, 'c' ), 'Do not misattribute another font' );
+check_pilot( 'https://www.myfonts.com/person/Mike_Jarboe/' === kreativ_cj_50_url( 'https://www.myfonts.com/person/Mike_Jarboe/', 4, 'c' ), 'Designer links remain unchanged' );
 echo "PASS: CJ SID pilot allowlist, attribution, destination encoding and safe fallback\n";
