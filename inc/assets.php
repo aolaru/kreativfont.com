@@ -134,6 +134,7 @@ function kreativ_enqueue_theme_assets() {
     wp_add_inline_style(
         'kreativ-styles',
         ':root{--kf-fixed-header-offset:72px}' .
+        'dialog:not([open]){display:none}' .
         'body{padding-top:var(--kf-fixed-header-offset)}' .
         '.kreativ-header{box-sizing:border-box;min-height:var(--kf-fixed-header-offset);padding:0!important}' .
         '.kreativ-header .navbar{box-sizing:border-box;min-height:var(--kf-fixed-header-offset);height:var(--kf-fixed-header-offset)}' .
