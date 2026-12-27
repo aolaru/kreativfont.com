@@ -45,7 +45,7 @@ check_pilot( false === strpos( $html, 'jdoqocy.com' ), 'Free CTA must not be rew
 $pro_html = kreativ_font_cta_shortcode( array( 'url' => home_url( '/pro/' ), 'secondary_url' => home_url( '/pro/library/' ) ) );
 check_pilot( false === strpos( $pro_html, 'sponsored' ) && false === strpos( $pro_html, 'jdoqocy.com' ), 'First-party Pro links are organic' );
 $all = kreativ_cj_50_product_destinations();
-check_pilot( 39 === count( $all ), 'Expected reviewed merchant destinations' );
+check_pilot( 41 === count( $all ), 'Expected reviewed merchant destinations' );
 foreach ( $all as $id => $target ) {
     list( $host, $path ) = $target;
     $url = 'https://' . $host . $path . '?a=one%26two&x=3#specimen';
@@ -54,7 +54,8 @@ foreach ( $all as $id => $target ) {
         parse_str( $parts['query'], $query );
         check_pilot( $url === $query['url'], 'Exact merchant destination must survive' );
         check_pilot( 'p' . $id . 'f' . $id . $placement === $query['sid'], 'Correct page and placement SID' );
-        check_pilot( '/click-100743026-' . ( 'www.myfonts.com' === $host ? '15735335' : '15736042' ) === $parts['path'], 'Correct merchant link' );
+        $merchant_links = array( 'www.myfonts.com' => array( 'www.jdoqocy.com', '15735335' ), 'creativemarket.com' => array( 'www.jdoqocy.com', '15736042' ), 'www.fontspring.com' => array( 'www.anrdoezrs.net', '15736601' ) );
+        check_pilot( $merchant_links[$host][0] === $parts['host'] && '/click-100743026-' . $merchant_links[$host][1] === $parts['path'], 'Correct merchant link' );
     }
     foreach ( array( 'https://' . $host . $path . '/suffix', str_replace( 'https://', 'http://', $url ), 'https://' . $host . '.evil.invalid' . $path ) as $bad ) {
         check_pilot( $bad === kreativ_cj_50_url( $bad, $id, 'c' ), 'Non-matching or unsafe URL unchanged' );
@@ -64,16 +65,17 @@ foreach ( $all as $id => $target ) {
 }
 check_pilot( 'https://www.myfonts.com/fonts/reserves/sorren/' === kreativ_cj_50_url( 'https://www.myfonts.com/fonts/reserves/sorren/', 43, 'c' ), 'Do not misattribute another font' );
 check_pilot( 'https://www.myfonts.com/person/Mike_Jarboe/' === kreativ_cj_50_url( 'https://www.myfonts.com/person/Mike_Jarboe/', 4, 'c' ), 'Designer links remain unchanged' );
-foreach ( array( 51, 60, 198 ) as $id ) {
+foreach ( array( 51, 60, 160, 198, 278 ) as $id ) {
     $GLOBALS['test_post_id'] = $id;
     $html = kreativ_cj_remaining_sources( '<p>Original content</p>' );
     check_pilot( false !== strpos( $html, 'sid=p' . $id . 'f' . $id . 'c' ), 'New product source carries the correct SID' );
     check_pilot( false !== strpos( $html, 'sponsored' ), 'Affiliate link is marked sponsored' );
 }
-foreach ( array( 115, 160, 174, 221 ) as $id ) {
+foreach ( array( 115, 174, 221 ) as $id ) {
     $GLOBALS['test_post_id'] = $id;
     $html = kreativ_cj_remaining_sources( '<p>Original content</p>' );
     check_pilot( false === strpos( $html, 'jdoqocy.com' ), 'Unverified partners must not be presented as CJ links' );
+    check_pilot( false === strpos( $html, 'anrdoezrs.net' ), 'Unverified partners must not use Fontspring tracking' );
 }
 $GLOBALS['test_post_id'] = 174;
 $old = 'We have not verified a current authorized seller; contact PintassilgoPrints about availability and licensing.';

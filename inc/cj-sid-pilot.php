@@ -19,6 +19,7 @@ function kreativ_cj_50_product_destinations() {
         144 => array( 'www.myfonts.com', '/collections/hipster-script-pro-font-sudtipos' ),
         150 => array( 'www.myfonts.com', '/collections/headlined-font-thinkdust' ),
         154 => array( 'www.myfonts.com', '/collections/kahlo-font-latinotype' ),
+        160 => array( 'www.fontspring.com', '/fonts/liebefonts/liebeklara' ),
         169 => array( 'www.myfonts.com', '/collections/york-handwriting-font-thinkdust' ),
         179 => array( 'www.myfonts.com', '/collections/lhf-billhead-1890-font-letterhead-fonts' ),
         185 => array( 'www.myfonts.com', '/collections/wide-display-font-gaslight' ),
@@ -35,6 +36,7 @@ function kreativ_cj_50_product_destinations() {
         263 => array( 'www.myfonts.com', '/fonts/phospho/aquus' ),
         267 => array( 'www.myfonts.com', '/fonts/adobe/helvetica-rounded' ),
         273 => array( 'www.myfonts.com', '/fonts/cultivated-mind/luella' ),
+        278 => array( 'www.myfonts.com', '/collections/okojo-pro-font-wordshape' ),
         283 => array( 'www.myfonts.com', '/fonts/dootype/delicatta' ),
         287 => array( 'www.myfonts.com', '/fonts/pintassilgo/sundowners' ),
         294 => array( 'www.myfonts.com', '/fonts/stawix/soin-sans' ),
@@ -59,9 +61,15 @@ function kreativ_cj_50_url( $url, $post_id, $placement ) {
     if ( strtolower( $parts['host'] ?? '' ) !== $host || rtrim( $parts['path'] ?? '', '/' ) !== $path ) {
         return $url;
     }
-    $link_id = 'www.myfonts.com' === $host ? '15735335' : '15736042';
+    $advertisers = array(
+        'www.myfonts.com' => array( 'www.jdoqocy.com', '15735335' ),
+        'creativemarket.com' => array( 'www.jdoqocy.com', '15736042' ),
+        'www.fontspring.com' => array( 'www.anrdoezrs.net', '15736601' ),
+    );
+    if ( ! isset( $advertisers[ $host ] ) ) { return $url; }
+    list( $tracking_host, $link_id ) = $advertisers[ $host ];
     $sid = 'p' . $post_id . 'f' . $post_id . $placement;
-    return 'https://www.jdoqocy.com/click-100743026-' . $link_id . '?sid=' . rawurlencode( $sid ) . '&url=' . rawurlencode( $url );
+    return 'https://' . $tracking_host . '/click-100743026-' . $link_id . '?sid=' . rawurlencode( $sid ) . '&url=' . rawurlencode( $url );
 }
 
 /** Update only matching authored product links on the main single-post content. */
@@ -99,10 +107,11 @@ function kreativ_cj_remaining_sources( $content ) {
         51  => array( 'https://www.myfonts.com/collections/pluto-sans-font-hvd-fonts', 'View Pluto Sans at MyFonts', true ),
         60  => array( 'https://www.myfonts.com/collections/samo-sans-pro-font-carnoky-type', 'View Samo Sans Pro at MyFonts', true ),
         115 => array( 'https://www.fontbros.com/font-family/valuco', 'View Valuco at Font Bros', false ),
-        160 => array( 'https://www.fontspring.com/fonts/liebefonts/liebeklara', 'View LiebeKlara at Fontspring', false ),
+        160 => array( 'https://www.fontspring.com/fonts/liebefonts/liebeklara', 'View LiebeKlara at Fontspring', true ),
         174 => array( 'https://pintassilgoprints.com/fonts/card-o-mat/', 'View Card-O-Mat at PintassilgoPrints', false ),
         198 => array( 'https://www.myfonts.com/collections/diamonds-font-hvd-fonts', 'View Diamonds at MyFonts', true ),
         221 => array( 'https://scannerlicker.net/about/', 'Learn about the designer', false ),
+        278 => array( 'https://www.myfonts.com/collections/okojo-pro-font-wordshape', 'Explore the related Okojo Pro family at MyFonts', true ),
     );
     if ( ! isset( $sources[ $id ] ) ) {
         return $content;

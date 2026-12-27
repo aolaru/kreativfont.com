@@ -19,7 +19,7 @@ page_id,page_url,sid_content,sid_quick,implementation
 144,https://kreativfont.com/fonts/hipster-script,p144f144c,p144f144q,Exact eligible product URL
 150,https://kreativfont.com/fonts/headlined,p150f150c,p150f150q,Exact eligible product URL
 154,https://kreativfont.com/fonts/kahlo,p154f154c,p154f154q,Exact eligible product URL
-160,https://kreativfont.com/fonts/liebeklara,,,No eligible product URL found; unchanged
+160,https://kreativfont.com/fonts/liebeklara,p160f160c,,Added exact Fontspring product CTA
 164,https://kreativfont.com/fonts/petit-lisa,,,No eligible product URL found; unchanged
 169,https://kreativfont.com/fonts/york-handwriting,p169f169c,p169f169q,Exact eligible product URL
 174,https://kreativfont.com/fonts/cart-o-mat,,,No eligible product URL found; unchanged
@@ -42,7 +42,7 @@ page_id,page_url,sid_content,sid_quick,implementation
 263,https://kreativfont.com/fonts/aquus,p263f263c,p263f263q,Exact eligible product URL
 267,https://kreativfont.com/fonts/helvetica-rounded,p267f267c,p267f267q,Exact eligible product URL
 273,https://kreativfont.com/fonts/luella,p273f273c,p273f273q,Exact eligible product URL
-278,https://kreativfont.com/fonts/okojo-display,,,No eligible product URL found; unchanged
+278,https://kreativfont.com/fonts/okojo-display,p278f278c,,Added MyFonts CTA for clearly labelled related Okojo Pro family
 283,https://kreativfont.com/fonts/delicatta,p283f283c,p283f283q,Exact eligible product URL
 287,https://kreativfont.com/fonts/sundowners,p287f287c,p287f287q,Exact eligible product URL
 294,https://kreativfont.com/fonts/soin-sans,p294f294c,p294f294q,Exact eligible product URL
