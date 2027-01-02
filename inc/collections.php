@@ -577,6 +577,39 @@ function kreativ_collection_posts( $config ) {
     );
 }
 
+function kreativ_render_collection_guide( $sections ) {
+    if ( empty( $sections ) || ! is_array( $sections ) ) {
+        return;
+    }
+    ?>
+    <div class="kreativ-collection-guide" aria-label="Collection guide">
+        <?php foreach ( $sections as $section ) : ?>
+            <?php
+            $title = trim( (string) ( $section['title'] ?? '' ) );
+            $paragraphs = ! empty( $section['paragraphs'] ) && is_array( $section['paragraphs'] ) ? $section['paragraphs'] : array();
+            $points = ! empty( $section['points'] ) && is_array( $section['points'] ) ? $section['points'] : array();
+            if ( '' === $title && empty( $paragraphs ) && empty( $points ) ) {
+                continue;
+            }
+            ?>
+            <section class="kreativ-collection-guide-section">
+                <?php if ( '' !== $title ) : ?><h2><?php echo esc_html( $title ); ?></h2><?php endif; ?>
+                <?php foreach ( $paragraphs as $paragraph ) : ?>
+                    <?php if ( '' !== trim( (string) $paragraph ) ) : ?><p><?php echo esc_html( $paragraph ); ?></p><?php endif; ?>
+                <?php endforeach; ?>
+                <?php if ( ! empty( $points ) ) : ?>
+                    <ul>
+                        <?php foreach ( $points as $point ) : ?>
+                            <?php if ( '' !== trim( (string) $point ) ) : ?><li><?php echo esc_html( $point ); ?></li><?php endif; ?>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+            </section>
+        <?php endforeach; ?>
+    </div>
+    <?php
+}
+
 function kreativ_render_dynamic_font_collection_page( $config = array() ) {
     $defaults = array(
         'eyebrow'        => 'Font collection',
@@ -594,6 +627,7 @@ function kreativ_render_dynamic_font_collection_page( $config = array() ) {
         'intro_points'   => array(),
         'related_slugs'  => array(),
         'guide_sections' => array(),
+        'guide_after_posts' => false,
         'faq_items'      => array(),
         'faq_title'      => 'Frequently asked questions',
         'empty_title'    => 'No matching fonts yet.',
@@ -765,42 +799,7 @@ function kreativ_render_dynamic_font_collection_page( $config = array() ) {
 
             <?php if ( $has_main_posts || $has_free_picks ) { echo function_exists( 'kreativ_ads_markup' ) ? kreativ_ads_markup( get_queried_object() ) : ''; } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
-            <?php if ( ! empty( $config['guide_sections'] ) && is_array( $config['guide_sections'] ) ) : ?>
-                <div class="kreativ-collection-guide" aria-label="Collection guide">
-                    <?php foreach ( $config['guide_sections'] as $guide_section ) : ?>
-                        <?php
-                        $guide_title      = trim( (string) ( $guide_section['title'] ?? '' ) );
-                        $guide_paragraphs = ! empty( $guide_section['paragraphs'] ) && is_array( $guide_section['paragraphs'] ) ? $guide_section['paragraphs'] : array();
-                        $guide_points     = ! empty( $guide_section['points'] ) && is_array( $guide_section['points'] ) ? $guide_section['points'] : array();
-
-                        if ( '' === $guide_title && empty( $guide_paragraphs ) && empty( $guide_points ) ) {
-                            continue;
-                        }
-                        ?>
-                        <section class="kreativ-collection-guide-section">
-                            <?php if ( '' !== $guide_title ) : ?>
-                                <h2><?php echo esc_html( $guide_title ); ?></h2>
-                            <?php endif; ?>
-
-                            <?php foreach ( $guide_paragraphs as $guide_paragraph ) : ?>
-                                <?php if ( '' !== trim( (string) $guide_paragraph ) ) : ?>
-                                    <p><?php echo esc_html( $guide_paragraph ); ?></p>
-                                <?php endif; ?>
-                            <?php endforeach; ?>
-
-                            <?php if ( ! empty( $guide_points ) ) : ?>
-                                <ul>
-                                    <?php foreach ( $guide_points as $guide_point ) : ?>
-                                        <?php if ( '' !== trim( (string) $guide_point ) ) : ?>
-                                            <li><?php echo esc_html( $guide_point ); ?></li>
-                                        <?php endif; ?>
-                                    <?php endforeach; ?>
-                                </ul>
-                            <?php endif; ?>
-                        </section>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
+            <?php if ( ! $config['guide_after_posts'] ) { kreativ_render_collection_guide( $config['guide_sections'] ); } ?>
 
             <?php if ( $has_main_posts ) : ?>
                 <div class="row kreativ-results-grid">
@@ -861,6 +860,8 @@ function kreativ_render_dynamic_font_collection_page( $config = array() ) {
                     </div>
                 </section>
             <?php endif; ?>
+
+            <?php if ( $config['guide_after_posts'] ) { kreativ_render_collection_guide( $config['guide_sections'] ); } ?>
 
             <?php if ( ! empty( $config['faq_items'] ) && is_array( $config['faq_items'] ) ) : ?>
                 <section class="kreativ-collection-faq" aria-labelledby="kreativ-collection-faq-title">

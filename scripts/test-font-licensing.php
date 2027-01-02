@@ -20,6 +20,7 @@ function sanitize_text_field( $value ) { return trim( $value ); }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $value ) ); }
 function esc_url_raw( $value, $protocols = null ) { return filter_var( $value, FILTER_VALIDATE_URL ) ? $value : ''; }
 function wp_http_validate_url( $value ) { return filter_var( $value, FILTER_VALIDATE_URL ); }
+function esc_html( $value ) { return htmlspecialchars( $value, ENT_QUOTES, 'UTF-8' ); }
 
 require __DIR__ . '/../inc/font-taxonomy.php';
 require __DIR__ . '/../inc/admin.php';
@@ -55,4 +56,10 @@ expect_same( 'commercial_use', $query['meta_query'][0]['value'], 'commercial col
 $query = kreativ_get_font_archive_rights_meta_query( array( 'usage_rights' => 'personal_use' ) );
 expect_same( 'OR', $query[0]['relation'], 'personal-use filter includes legacy values' );
 expect_same( array(), kreativ_get_font_archive_rights_meta_query( array( 'usage_rights' => 'invalid' ) ), 'invalid filter ignored' );
+ob_start();
+kreativ_render_collection_guide( array( array( 'title' => 'License <check>', 'paragraphs' => array( 'Read the terms.' ), 'points' => array( 'Verify the source.' ) ) ) );
+$guide = ob_get_clean();
+expect_same( true, false !== strpos( $guide, 'License &lt;check&gt;' ) && false !== strpos( $guide, 'Read the terms.' ) && false !== strpos( $guide, 'Verify the source.' ), 'collection guide preserves and escapes content' );
+$collection_template = file_get_contents( __DIR__ . '/../page-best-free-fonts-commercial-use.php' );
+expect_same( true, false !== strpos( $collection_template, "'guide_after_posts' => true" ), 'commercial collection places results before guide' );
 echo "Font licensing checks passed.\n";

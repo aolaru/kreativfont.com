@@ -133,6 +133,10 @@ $kreativ_featured_font = $kreativ_featured_font_candidates
                 <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                 Identify a Font
             </a>
+            <a href="https://andreikreativ.substack.com/p/coming-soon" class="kreativ-hero-cta kreativ-hero-cta-secondary">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                Read the Font Journal
+            </a>
         </div>
 
         <div class="kreativ-hero-notes">

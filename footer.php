@@ -46,7 +46,7 @@
 				</div>
 
 				<div class="kreativ-footer-meta">
-					<p>Kreativ Font does not host or distribute commercial fonts. Font names, trademarks, and copyrights belong to their respective owners.</p>
+					<p>Kreativ Font offers its own original fonts and links to fonts from other publishers. Third-party fonts and trademarks belong to their respective owners; check each font's license before use.</p>
 					<p>Some links may be affiliate links, which can earn a commission at no extra cost to you.</p>
 					<p>&copy; 2026 <a href="https://madebykreativ.com" target="_blank" rel="noopener">Made by KREATIV</a> · Independent creative tools and assets by Andrei Olaru</p>
 				</div>

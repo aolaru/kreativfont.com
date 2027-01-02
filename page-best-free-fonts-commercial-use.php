@@ -19,6 +19,7 @@ kreativ_render_dynamic_font_collection_page(
             'Test the family, language coverage, and export workflow before launch.',
         ),
         'related_slugs'  => array( 'best-modern-sans-serif-fonts', 'best-logo-fonts', 'best-fonts-for-branding' ),
+        'guide_after_posts' => true,
         'guide_sections' => array(
             array(
                 'title'      => 'Start with the license, not the word “free”',
